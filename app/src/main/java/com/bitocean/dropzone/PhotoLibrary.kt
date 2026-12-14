@@ -1,3 +1,4 @@
+// 管理手动授权与相册索引两种照片来源。
 package com.bitocean.dropzone
 
 import android.Manifest.permission
@@ -85,8 +86,7 @@ internal class PhotoLibrary(private val context:Context,private val store:Store)
   return ContentUris.withAppendedId(MediaStore.Images.Media.getContentUri(volume),id)
  }
 
- // This picker provider uses the MediaStore image ID for local items. Other providers
- // and other profiles keep their independent URI unless Android resolves it directly.
+ // 只有本地选择器能直接对应媒体库编号，其他来源和用户空间保留各自的 URI。
  private fun localPickerIdentity(uri:Uri):Uri? {
   val parts=uri.pathSegments
   if(!fullPermission()||parts.size!=5||parts[1]!="0"||
@@ -112,6 +112,7 @@ internal class PhotoLibrary(private val context:Context,private val store:Store)
   Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate().toString()
  }
 
+ // 仅释放已无引用的持久授权。
  fun releaseUnused(uri:String){
   if(uri.isNotBlank()&&!store.usesManualUri(uri)){
    runCatching{resolver.releasePersistableUriPermission(Uri.parse(uri),readFlag)}
@@ -129,6 +130,7 @@ internal class PhotoLibrary(private val context:Context,private val store:Store)
   }
  }
 
+ // 对照现有授权修正可用状态，恢复时通知调用方。
  fun reconcile(onRecovered:(Long)->Unit):Boolean{
   var changed=false
   val grants=manualGrants()
@@ -173,6 +175,7 @@ internal class PhotoLibrary(private val context:Context,private val store:Store)
   return changed
  }
 
+ // 扫描时记录授权周期，避免旧任务跨越开关切换。
  fun scan(forceFull:Boolean,onProgress:(Int)->Unit,onPhoto:(Long)->Unit):Int{
   var count=0
   val cycle=preferences.getLong("album_cycle",0)

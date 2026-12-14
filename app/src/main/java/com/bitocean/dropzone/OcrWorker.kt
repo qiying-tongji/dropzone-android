@@ -1,3 +1,4 @@
+// 后台提取照片文字与图像标签。
 package com.bitocean.dropzone
 
 import android.content.Context
@@ -24,6 +25,7 @@ class OcrWorker(context:Context,params:WorkerParameters):Worker(context,params) 
   val photos=PhotoLibrary(applicationContext,store)
   val recognizer=TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build())
   val labeler=ImageLabeling.getClient(ImageLabelerOptions.Builder().setConfidenceThreshold(0.6f).build())
+  // 写回前检查任务对应的照片是否仍有效。
   fun current(uri:String?=null):Memory?{
    if(isStopped||!prefs.getBoolean("ocr",false)||prefs.getLong("epoch",0)!=epoch)return null
    return store.get(id)?.takeIf{(uri==null||it.uri==uri)&&photos.accessible(it,includeUnavailable=true)}
@@ -81,6 +83,7 @@ class OcrWorker(context:Context,params:WorkerParameters):Worker(context,params) 
   finally{recognizer.close();labeler.close();store.close()}
  }
  companion object {
+  // 为待识别照片安排后台工作。
   fun enqueue(context:Context,id:Long,epoch:Long){
    val request=OneTimeWorkRequestBuilder<OcrWorker>().setInputData(workDataOf("id" to id,"epoch" to epoch)).addTag("ocr").build()
    WorkManager.getInstance(context).enqueueUniqueWork("ocr-$id",ExistingWorkPolicy.KEEP,request)

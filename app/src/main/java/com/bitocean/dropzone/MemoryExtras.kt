@@ -1,3 +1,4 @@
+// 管理主题、标尺、提醒与照片分组的扩展表。
 package com.bitocean.dropzone
 
 import android.database.sqlite.SQLiteDatabase
@@ -54,6 +55,7 @@ internal class MemoryExtras(private val store: Store) {
         "SELECT collection FROM milestone_collection WHERE milestone=? ORDER BY collection", arrayOf(id.toString())
     ).use { c -> buildSet { while (c.moveToNext()) add(c.getString(0)) } }
 
+    // 同步标尺关联的条目、日期规则和合集。
     fun setLinks(id: Long, items: Set<Long>, byDate: Boolean, collections: Set<String> = emptySet()) = synchronized(Store.photoLock) {
         transaction {
             db.execSQL("DELETE FROM milestone_link WHERE milestone=?", arrayOf<Any?>(id))
@@ -165,6 +167,7 @@ internal class MemoryExtras(private val store: Store) {
         else db.execSQL("UPDATE photo_group_member SET group_id=?,manual=1,lat=NULL,lon=NULL WHERE group_id=? AND item=? AND suppressed=0", arrayOf<Any?>(destination, group, item))
     }
 
+    // 在照片锁内合并分组，避免与后台分组交错。
     fun mergeGroups(group: Long, destination: Long) = synchronized(Store.photoLock) {
         transaction {
             db.execSQL("UPDATE photo_group_member SET group_id=?,manual=1,lat=NULL,lon=NULL WHERE group_id=?", arrayOf<Any?>(destination, group))
@@ -185,6 +188,7 @@ internal class MemoryExtras(private val store: Store) {
         }
     }
 
+    // 将相关写入作为一个整体提交。
     fun transaction(block: () -> Unit) {
         val database = db
         database.beginTransaction()

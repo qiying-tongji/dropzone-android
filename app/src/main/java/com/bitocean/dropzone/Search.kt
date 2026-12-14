@@ -1,3 +1,4 @@
+// 本地日期解析、字段加权检索与命中解释。
 package com.bitocean.dropzone
 
 import android.icu.text.BreakIterator
@@ -12,6 +13,7 @@ internal object Search {
  private val relativeDate=Regex("上个月|本周|上周|昨天|今天")
  private val stopWords=setOf("的","了","找","查找")
 
+ // 先分离日期条件，再拆分剩余关键词。
  fun parse(text:String,today:LocalDate=LocalDate.now()):Query{
   val word=relativeDate.find(text)
   val monday=today.minusDays((today.dayOfWeek.value-1).toLong())
@@ -53,6 +55,7 @@ internal object Search {
   start<=dates.endInclusive&&end>=dates.start
  }.getOrDefault(false)
 
+ // 按命中字段累加权重，同名字段不重复计分。
  private fun match(store:Store,item:Memory,query:Query):Match?{
   if(query.terms.isEmpty())return Match(item,"日期：${item.dateLabel}",0)
   val fields=listOf(
@@ -111,6 +114,7 @@ internal object Search {
   return (if(start>0)"…" else "")+text.drop(start).take(95)
  }
 
+ // 生成链接比较用的键，不改写原始网址。
  fun linkKey(value:String):String?{
   val uri=runCatching{URI(value.trim())}.getOrNull()?:return null
   val scheme=uri.scheme?.lowercase(Locale.ROOT)

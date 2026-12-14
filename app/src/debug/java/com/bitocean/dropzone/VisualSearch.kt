@@ -1,3 +1,4 @@
+// 调试版画面检索与后台向量索引。
 package com.bitocean.dropzone
 
 import android.content.Context
@@ -47,6 +48,7 @@ internal class VisualSearch(private val context:Context,private val store:Store,
    .setInputData(workDataOf("epoch" to preferences.getLong("visual_epoch",0))).build()
   WorkManager.getInstance(context).enqueueUniqueWork(VisualIndexWorker.NAME,ExistingWorkPolicy.KEEP,request)
  }
+ // 先保留文本命中；模型未准备好或筛选排除照片时直接回退。
  fun merge(textHits:List<Search.Match>,items:List<Memory>,query:Search.Query,kind:String?,tag:String):List<Search.Match>{
   if(!enabled||!models.ready||query.terms.isEmpty()||kind!=null&&kind!="photo")return textHits
   val dateRange=query.dates
@@ -84,6 +86,7 @@ class VisualIndexWorker(context:Context,parameters:WorkerParameters):Worker(cont
   val context=applicationContext
   val preferences=context.getSharedPreferences("settings",0)
   val epoch=inputData.getLong("epoch",-1)
+  // 用版本号识别过期任务，避免关闭后继续写入。
   fun active()=!isStopped&&preferences.getBoolean("visual_search",false)&&preferences.getLong("visual_epoch",0)==epoch
   val models=ClipModels(context)
   if(!active()||!models.ready)return Result.success()

@@ -1,41 +1,58 @@
-# DropZone Android
+# DropZone
 
-原生 Android 本地个人记忆库。当前 APK 已在 Android 35 Pixel 模拟器完成编译、安装和主要页面检查。
+DropZone 是一个本地优先的 Android 个人记忆库。把照片、链接、文字和日记关联到事件，再按日期、标签、文字或画面查找。
 
-## 环境
+## 功能与限制
 
-- JDK 17 或 Android Studio 自带 JBR
-- Android SDK Platform 35、Build Tools 35.0.0
-- Gradle 8.13（JDK 17）
-- 模拟器或 Android 10+ 真机
+- **合集**：手动导入照片或授权索引相册，按人物、地点及标签浏览。
+- **搜索**：检索标题、正文、网址、OCR 文字与标签，并展示匹配依据。不会自动抓取网页全文。
+- **流沙**：查看往年今日、年度回顾、提醒、日记、事件与记忆标尺。
+- **设置**：管理授权、识别与本地数据。照片依赖原始 URI，撤销权限或移动原图后可能无法读取。
 
-在项目根目录创建 `local.properties`，设置 `sdk.dir` 为 Android SDK 路径。
-执行 `gradle :app:assembleDebug`，再用 `adb install -r app/build/outputs/apk/debug/app-debug.apk` 安装。
+应用不申请网络权限，文字识别与检索均在设备上完成。正式版支持文字、标签和日期检索；按画面内容搜索仅在另装 Chinese-CLIP 模型的调试版中可用。
 
-## 当前实现
+## 快速开始
 
-本地 SQLite 数据、照片长期 URI 引用、系统文档选择器多选、链接及文字分享、中文 ML Kit OCR、ML Kit 本地图像标签、字段关键词匹配与依据、事件多对多附件、独立日记、周年回顾隐藏、文字导出、全相册枚举及排除项、关闭识别与清空数据。图像标签保留置信度并可参与搜索。
+需要 JDK 17、Android SDK Platform 37、Platform Tools，以及 Android 10（API 29）或更高版本的设备。项目使用 Gradle Wrapper 9.6.0，目标 API 为 35。
 
-界面参考 SRS UI Mockups 重构：首页提供搜索与四个低门槛入口，未整理和合集承担浏览；搜索页提供类型筛选、示例查询和匹配依据；详情页展示原始内容、标签、保存文字、OCR 和来源入口；导入页单独呈现处理状态。整体使用参考图的深蓝、亮蓝、浅蓝灰配色和统一线性矢量图标。
+用 Android Studio 打开仓库根目录并同步，或配置 `ANDROID_HOME` 和 `PATH`，确保能运行 `adb`。也可以用 Android Studio 生成本机的 `local.properties`。首次构建需要下载依赖。
 
-所有二级页面的左上角返回按钮使用 48dp 点击区域，并避开系统状态栏；Android 系统返回键采用相同的页面返回逻辑。
+```sh
+sh ./gradlew :app:assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb shell am start -n com.bitocean.dropzone/.MainActivity
+```
 
-## 尚待完成与验证
+Windows 下将 `sh ./gradlew` 换成 `.\gradlew.bat`，也可在连接设备后执行 `.\scripts\run.ps1`。多台设备时先设置 `ANDROID_SERIAL`。
 
-- 当前是 SQLiteOpenHelper 原型，尚需迁移为设计稿中的 Room + FTS；搜索已加入昨天、上周、本周、上个月的日期规则，尚不支持中文分词与加权排序。
-- OCR 与通用图像标签已接入 WorkManager 持久任务与重试，尚未验证进程重启恢复；未持久保存文字块坐标，通用标签模型只输出英文类别。
-- 全相册当前每次手动全扫，尚未实现增量 generation、ContentObserver 与完整的失效类型区分。
-- 图片分享目前提示从相册重选，尚未尝试核实持久授权与同源身份。
-- 日记当前独立保存，尚未实现条目、事件、日期的三类挂载。
-- 自定义领域视觉模型、相关资料建议、提醒、稍后处理、图片 ZIP/HTML 导出尚未实现。
-- UI 为原生 View 实现，尚未迁移 Compose；模拟器中保留一条明确标注的演示链接。
-- 未验证第三方 SDK 的实际联网诊断行为及设备迁移备份排除行为。
-- 所有性能、质量与隐私指标均待真机验收，不应视为已通过。
+## 仓库结构
 
-## 验收重点
+```text
+DropZone/
+├── app/
+│   ├── build.gradle.kts          应用配置与依赖
+│   └── src/
+│       ├── main/
+│       │   ├── AndroidManifest.xml
+│       │   ├── java/com/bitocean/dropzone/
+│       │   │   ├── MainActivity.kt          生命周期和系统回调
+│       │   │   ├── Navigation.kt、UiKit.kt  导航与基础控件
+│       │   │   ├── *Screen.kt               页面与交互
+│       │   │   ├── Store.kt、MemoryExtras.kt 数据与关联
+│       │   │   ├── Search.kt、PhotoLibrary.kt 检索与相册授权
+│       │   │   └── *Worker.kt               识别、分组及提醒
+│       │   ├── assets/           人脸模型、离线地名与声明
+│       │   └── res/drawable/     矢量图标
+│       ├── debug/                调试版画面检索
+│       └── release/              正式版检索适配
+├── scripts/run.ps1               Windows 构建与启动
+├── gradle/wrapper/               Gradle Wrapper 配置
+├── gradlew、gradlew.bat          构建入口
+├── gradle.properties             项目构建属性
+├── build.gradle.kts              插件版本
+└── settings.gradle.kts           模块与仓库声明
+```
 
-重启后引用、拒绝权限、部分授权、关闭全库、删除与 OCR 并发、原图暂时离线、离线 OCR、事件附件删除、跨年和闰日、导出失败。禁止通过 UI 外观替代这些行为验证。
+## 许可
 
-## PxHere 测试照片
-
-`test-images/pxhere` 保存了 50 张来自 `nyuuzyou/pxhere` 的 CC0 测试照片（约 146 MB）。`manifest.csv` 记录每张照片的原始下载地址、数据集行号和测试类型；同一批照片也已写入模拟器的 `Pictures/DropZoneTest` 相册。
+仓库尚未声明项目源码许可证，公开可见不等于允许自由分发。第三方资源请分别查阅 [人脸模型许可](app/src/main/assets/face/LICENSE.txt) 和 [地名数据声明](app/src/main/assets/places/NOTICE.txt)。

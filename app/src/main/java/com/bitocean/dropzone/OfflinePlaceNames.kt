@@ -1,3 +1,4 @@
+// 用离线城市表将经纬度转换为地名。
 package com.bitocean.dropzone
 
 import android.content.res.AssetManager
@@ -15,6 +16,7 @@ internal class OfflinePlaceNames(assets: AssetManager) {
     }
     private val simplify = Transliterator.getInstance("Traditional-Simplified")
 
+    // 最近城市只用于粗略分组，不代表拍摄地址。
     fun nearbyCity(latitude: Double, longitude: Double): String? {
         val distance = FloatArray(1)
         var best = 50_000f

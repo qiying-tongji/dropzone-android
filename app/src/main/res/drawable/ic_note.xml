@@ -1,1 +1,2 @@
+<!-- 笔记图标：使用矢量路径适配不同屏幕密度。 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#18365F" android:pathData="M6,3h9l4,4v14H6zM15,5v3h3M9,11h7v2H9zM9,15h7v2H9z"/></vector>

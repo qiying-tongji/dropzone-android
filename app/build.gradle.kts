@@ -1,3 +1,4 @@
+// 设置应用的 Android 版本范围、编译目标和端侧识别依赖。
 plugins { id("com.android.application") }
 android {
     namespace = "com.bitocean.dropzone"

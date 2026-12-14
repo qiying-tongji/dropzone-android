@@ -1,3 +1,4 @@
+// 按日期生成年度与周年回顾。
 package com.bitocean.dropzone
 
 import java.time.LocalDate
@@ -6,6 +7,7 @@ internal object MemoryReview {
  enum class Basis(val label:String){OCCURRED("发生或拍摄"),ADDED("加入记忆库")}
  data class Dated(val item:Memory,val date:LocalDate)
 
+ // 按回顾口径取日期，跳过缺失或不合法的数据。
  fun date(item:Memory,basis:Basis):LocalDate? {
   val value=if(basis==Basis.OCCURRED)item.occurredDate else item.addedDate
   return if(value.isBlank())null else runCatching{LocalDate.parse(value)}.getOrNull()
@@ -18,6 +20,7 @@ internal object MemoryReview {
   eligible(items).mapNotNull{item->date(item,basis)?.takeIf{it.year==year}?.let{Dated(item,it)}}
    .sortedWith(compareByDescending<Dated>{it.date}.thenByDescending{it.item.id})
 
+ // 组织往年同日资料，避免重复列出已归组的条目。
  fun anniversary(items:List<Memory>,today:LocalDate,attachments:Map<Long,List<Long>>):List<Memory>{
   val sameDay=eligible(items).filter{item->
    val date=date(item,Basis.OCCURRED)

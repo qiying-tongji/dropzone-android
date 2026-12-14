@@ -1,3 +1,4 @@
+// 管理本地资料表、版本升级和关联数据。
 package com.bitocean.dropzone
 
 import android.content.*
@@ -25,6 +26,7 @@ class Store(context:Context): SQLiteOpenHelper(context,"memories.db",null,9) {
   MemoryExtras.create(db)
   MemoryExtras.addPreviewsAndCollections(db)
  }
+ // 按旧版本依次补齐结构，保留已有资料。
  override fun onUpgrade(db:SQLiteDatabase,old:Int,new:Int) {
   if(old<2) db.execSQL("ALTER TABLE memory ADD COLUMN labels TEXT DEFAULT ''")
   if(old<3){
@@ -60,6 +62,7 @@ class Store(context:Context): SQLiteOpenHelper(context,"memories.db",null,9) {
    put("memory_id",id);put("model",model);put("vector",vector)
   },SQLiteDatabase.CONFLICT_REPLACE)
  }
+ // 逐条读取指定模型的向量，避免混用不同版本。
  fun scanVisualEmbeddings(model:String,read:(Long,ByteArray)->Unit){
   readableDatabase.rawQuery("SELECT memory_id,vector FROM visual_embedding WHERE model=?",arrayOf(model)).use{rows->
    while(rows.moveToNext())read(rows.getLong(0),rows.getBlob(1))
@@ -147,6 +150,7 @@ class Store(context:Context): SQLiteOpenHelper(context,"memories.db",null,9) {
    existing.id
   }
  }
+ // 将手动导入和相册扫描得到的同源照片归并。
  fun savePhoto(uri:String,key:String,title:String,date:String,fromAlbum:Boolean,verifiedAlias:String="",takenDate:String?=null):Long?=synchronized(photoLock){
   if(fromAlbum&&(excluded(uri)||(key.isNotEmpty()&&excluded(key)))) return@synchronized null
   val matches=readableDatabase.rawQuery("SELECT * FROM memory WHERE kind='photo' AND (uri=? OR manual_uri=? OR album_uri=? OR (photo_key!='' AND photo_key IN (?,?)) OR (album_uri!='' AND album_uri IN (?,?))) ORDER BY automatic,id",arrayOf(uri,uri,uri,key,verifiedAlias,key,verifiedAlias)).use{rows->
@@ -183,6 +187,7 @@ class Store(context:Context): SQLiteOpenHelper(context,"memories.db",null,9) {
  fun resolveManualIdentity(id:Long,manualUri:String,key:String){
   writableDatabase.update("memory",ContentValues().apply{put("photo_key",key)},"id=? AND manual_uri=?",arrayOf(id.toString(),manualUri))
  }
+ // 合并重复记录时保留关联关系。
  private fun mergePhotos(primary:Memory,duplicates:List<Memory>,values:ContentValues){
   val entries=listOf(primary)+duplicates
   val tags=entries.flatMap{it.tags.split(Regex("[ ,，]+"))}.filter{it.isNotBlank()}.distinct()

@@ -1,3 +1,4 @@
+// 调度本地提醒并发送通知。
 package com.bitocean.dropzone
 
 import android.Manifest
@@ -21,6 +22,7 @@ import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 class ReminderWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
+    // 执行时重新读取提醒状态，以处理等待期间的修改。
     override fun doWork(): Result {
         val target = ReminderTarget(inputData.getString("type") ?: return Result.success(),
             inputData.getLong("id", -1), inputData.getString("collection").orEmpty())
@@ -78,6 +80,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : Worker(contex
         internal fun notificationsAllowed(context: Context) = Build.VERSION.SDK_INT < 33 ||
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
+        // 按提醒标识安排后台任务。
         internal fun schedule(context: Context, extras: MemoryExtras, target: ReminderTarget, time: Long) {
             synchronized(Store.photoLock) {
                 val reminder = Reminder(target, time, "pending", UUID.randomUUID().toString())

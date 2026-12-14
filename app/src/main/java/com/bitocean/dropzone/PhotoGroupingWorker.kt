@@ -1,3 +1,4 @@
+// 后台生成地点与人物分组。
 package com.bitocean.dropzone
 
 import ai.onnxruntime.OnnxTensor
@@ -69,7 +70,7 @@ class PhotoGroupingWorker(context: Context, params: WorkerParameters) : Worker(c
                     }
                 } else for ((index, item) in pending.withIndex()) {
                     if (!current(context, kind, epoch)) return Result.success()
-                            if (android.os.SystemClock.elapsedRealtime() >= deadline) return Result.retry()
+                    if (android.os.SystemClock.elapsedRealtime() >= deadline) return Result.retry()
                     val coordinates = if (photos.accessible(item)) coordinates(context, item) else null
                     writePhoto(context, photos, store, extras, item, kind, epoch) {
                         if (coordinates != null) groupPlace(extras, item, coordinates)
@@ -84,6 +85,7 @@ class PhotoGroupingWorker(context: Context, params: WorkerParameters) : Worker(c
         }
     }
 
+    // 处理期间重新检查任务是否仍有效。
     private fun current(context: Context, kind: String, epoch: Long) =
         !isStopped && enabled(context, kind) && settings(context).getLong("$kind-group-epoch", 0) == epoch
 
@@ -144,6 +146,7 @@ class PhotoGroupingWorker(context: Context, params: WorkerParameters) : Worker(c
         }
     }
 
+    // 按特征相似度分组，不推断人物的真实身份。
     private fun groupFaces(extras: MemoryExtras, item: Memory, faces: List<DetectedFace>) {
         val samples = extras.faceSamples()
         val used = mutableSetOf<Long>()
@@ -239,6 +242,7 @@ private class FaceEncoder(private val context: Context) : AutoCloseable {
         } finally { image.recycle() }
     }
 
+    // 根据人脸关键点对齐图像，减少姿态差异。
     private fun align(image: Bitmap, face: Face): Bitmap? {
         val points = listOf(FaceLandmark.RIGHT_EYE, FaceLandmark.LEFT_EYE, FaceLandmark.NOSE_BASE,
             FaceLandmark.MOUTH_RIGHT, FaceLandmark.MOUTH_LEFT).map { face.getLandmark(it)?.position ?: return null }

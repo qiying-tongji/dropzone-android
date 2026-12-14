@@ -1,3 +1,4 @@
+// 将中文查询转换成模型词表编号。
 package com.bitocean.dropzone
 
 import java.text.Normalizer
@@ -33,6 +34,7 @@ internal class ClipTokenizer(words:List<String>){
    this[pieces.size+1]=sep
   }
  }
+ // 逐段匹配词表中的子词，处理未收录的词。
  private fun wordPieces(word:String):List<Long>{
   if(word.length>100)return listOf(unknown)
   val pieces=mutableListOf<Long>()

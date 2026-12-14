@@ -1,8 +1,60 @@
+# Android 与 Gradle 本机构建产物
 .gradle/
-**/build/
-local.properties
-tools/
+.kotlin/
 .android/
+**/build/
+.externalNativeBuild/
+.cxx/
+captures/
+*.apk
+*.aab
+*.apks
+*.dex
+*.hprof
+*.class
+/tools/
+
+# 编辑器和系统缓存
+.idea/
+.vscode/
+*.iml
+*.swp
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.log
+*.tmp
+
+# 本机配置、签名和凭据
+local.properties
+keystore.properties
+signing.properties
+secrets.properties
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+google-services.json
+
+# 本地数据和评测输出；应用随包资源不在此列
 /test-images/
-/.idea/
-/.kotlin/
+/dev/
+*.db
+*.db-*
+*.sqlite*
+*.pt
+*.pth
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+node_modules/
+
+# 未脱敏的个人设计工作区与分工草稿
+/DropZone/ui-design/
+/figma/
+/PartIII-GitHub-Issues-分工草案.md

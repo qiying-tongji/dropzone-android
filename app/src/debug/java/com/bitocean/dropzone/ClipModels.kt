@@ -1,3 +1,4 @@
+// 调试版图文向量模型的加载、推理和相似度计算。
 package com.bitocean.dropzone
 
 import ai.onnxruntime.OnnxTensor
@@ -35,6 +36,7 @@ internal class ClipModels(context:Context){
    }
   }
  }
+ // 将图片转换为模型输入，输出可与文本比较的向量。
  fun imageEmbedding(model:OrtSession,context:Context,uri:Uri):FloatArray {
   val source=ImageDecoder.createSource(context.contentResolver,uri)
   val bitmap=ImageDecoder.decodeBitmap(source){decoder,_,_->
@@ -64,6 +66,7 @@ internal class ClipModels(context:Context){
  companion object {
   const val VERSION="rn50-fp32-v1"
   const val DIMENSIONS=1024
+  // 将向量编码为数据库可保存的字节序列。
   fun serialize(vector:FloatArray):ByteArray=ByteBuffer.allocate(vector.size*4).order(ByteOrder.LITTLE_ENDIAN)
    .apply{asFloatBuffer().put(vector)}.array()
   fun similarity(bytes:ByteArray,query:FloatArray):Float{

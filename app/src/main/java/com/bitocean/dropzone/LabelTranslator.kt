@@ -1,3 +1,4 @@
+// 将识别标签本地化并提供检索别名。
 package com.bitocean.dropzone
 
 /** Default model categories from https://developers.google.com/ml-kit/vision/image-labeling/label-map. */
@@ -165,6 +166,7 @@ object LabelTranslator {
  )
  private val entry=Regex("^(.+?)\\s+(\\d+)%$")
  private val aliases=mapOf("演出" to listOf("演唱会","音乐剧"), "落日" to listOf("日落"), "夕阳" to listOf("日落"), "票据" to listOf("收据"))
+ // 未配置别名时不扩展查询。
  fun searchAliases(term:String):List<String> = aliases[term].orEmpty()
 
  fun localizeLine(line:String):String = line.split(" · ").mapNotNull{part->

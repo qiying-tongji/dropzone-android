@@ -1,7 +1,7 @@
 // 汇总事件与资料的双向关系。
 package com.bitocean.dropzone
 
-/** Resolves explicit associations among the currently accessible entries. */
+/** 解析当前可访问资料之间的显式关联。 */
 internal class EventLinks(items:List<Memory>,private val attachments:Map<Long,List<Long>>){
  private val byId=items.associateBy{it.id}
  private val photoJournals=items.filter{it.kind=="journal"&&it.journalTarget!=null}.groupBy{it.journalTarget}

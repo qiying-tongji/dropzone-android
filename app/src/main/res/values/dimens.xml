@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 通用页面间距与点击目标。 -->
+<resources>
+    <dimen name="page_padding">18dp</dimen>
+    <dimen name="content_bottom_padding">24dp</dimen>
+    <dimen name="touch_target">48dp</dimen>
+    <dimen name="list_min_height">240dp</dimen>
+</resources>

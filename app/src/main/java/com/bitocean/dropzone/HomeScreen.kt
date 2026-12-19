@@ -12,18 +12,18 @@ import java.util.Locale
 internal fun MainActivity.home() {
     tab = "合集"
     homeDate = LocalDate.now()
-    frame("DropZone")
+    frame("DropZone"); pageRefresh={home()}
     val date = homeDate.format(DateTimeFormatter.ofPattern("M月d日  ·  EEEE", Locale.CHINA))
-    txt(content,"$date  ·  适合翻旧照片",13,false,muted)
+    txt(content,getString(R.string.home_screen_text_001, date),13,false,muted)
     gap(content,22)
     val items = visibleItems()
     val pictures = MemoryReview.eligible(items).filter { it.kind == "photo" }
-    txt(content,"PhotoBar  ·  随机放映   ↻",14,true,blue).apply {
+    txt(content,getString(R.string.home_screen_text_002),14,true,blue).apply {
         setPadding(0,dp(8),0,dp(8))
         setOnClickListener { home() }
     }
     if (pictures.isEmpty()) {
-        empty("把记忆，留在身边。","添加照片、链接或文字，稍后再整理。") { importPage() }
+        empty(getString(R.string.home_screen_text_003),getString(R.string.home_screen_text_004)) { importPage() }
     } else {
         val gallery = row(content).apply {
             gravity = Gravity.CENTER
@@ -44,20 +44,20 @@ internal fun MainActivity.home() {
         }
     }
     val heading = row(content)
-    txt(heading,"我的合集",21,true).layoutParams = LinearLayout.LayoutParams(0,-2,1f)
+    txt(heading,getString(R.string.home_screen_text_005),21,true).layoutParams = LinearLayout.LayoutParams(0,-2,1f)
     icon(heading,R.drawable.ic_add,48) { importPage() }.apply {
-        contentDescription = "添加资料"
+        contentDescription = getString(R.string.home_screen_text_006)
         setPadding(dp(12),dp(12),dp(12),dp(12))
     }
     val actions = row(content)
-    chip(actions,"全部资料") { filter="全部"; saved() }
+    chip(actions,getString(R.string.home_screen_text_007)) { filter="全部"; saved() }
     chip(actions,"未整理") { filter="未整理"; saved() }
     chip(actions,"地点") { groupedPhotos(PhotoGroupingWorker.PLACE) }
     gap(content,8)
-    val captions = listOf("那些一起走过的人","留住路上遇见的光","城市的一角，也是一段记忆","小小世界里的偶然相遇","好好吃饭，认真生活","从图片里找回文字")
+    val captions = listOf(getString(R.string.home_screen_text_008),getString(R.string.home_screen_text_009),getString(R.string.home_screen_text_010),getString(R.string.home_screen_text_011),getString(R.string.home_screen_text_012),getString(R.string.home_screen_text_013))
     smartCollectionNames.forEachIndexed { index,name -> collectionRow(name, captions[index], items) }
-    section("按标签整理")
-    myCollectionNames.forEach { collectionRow(it,"手动整理的内容",items) }
+    section(getString(R.string.home_screen_text_014))
+    myCollectionNames.forEach { collectionRow(it,getString(R.string.home_screen_text_015),items) }
 }
 
 // 为照片预览绑定缩略图。

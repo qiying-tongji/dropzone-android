@@ -1,14 +1,15 @@
-// 搜索输入、筛选条件和结果列表。
+// 搜索页面只展示状态、收集输入和转发操作；检索流程由服务负责。
 package com.bitocean.dropzone
 
-import android.app.*
-import android.content.*
-import android.graphics.*
-import android.net.Uri
-import android.os.*
-import android.view.*
+import android.app.AlertDialog
+import android.graphics.Color
+import android.view.Gravity
 import android.widget.*
+import androidx.lifecycle.Lifecycle
 import java.time.LocalDate
+
+private val kinds = mapOf("全部" to null, "照片" to "photo", "链接" to "link",
+    "文字" to "text", "日记" to "journal", "事件" to "event")
 
 private fun MainActivity.searchIntro() {
     gap(content, (resources.configuration.screenHeightDp / 5).coerceIn(16,170))
@@ -20,44 +21,51 @@ private fun MainActivity.searchIntro() {
     gap(brand,12)
     txt(brand,"DropZone",28,true,navy,Gravity.CENTER)
     gap(brand,6)
-    txt(brand,"把记忆碎片，一张张拾回来",14,false,muted,Gravity.CENTER)
+    txt(brand,getString(R.string.search_screen_text_001),14,false,muted,Gravity.CENTER)
     gap(content,32)
 }
 
 private fun MainActivity.searchSuggestions() {
-    for (sample in listOf("上周的演出票根", "咖啡店", "旅行")) {
+    for (sample in listOf(getString(R.string.search_screen_text_002), getString(R.string.search_screen_text_003), "旅行")) {
         txt(content,sample,13,false,muted).apply {
             background = shape(pale,24)
             setPadding(dp(18),dp(12),dp(18),dp(12))
-            setOnClickListener { query=sample; ignoreParsedDate=false; search() }
+            setOnClickListener { searchModel.draft(sample); searchModel.submit(); search() }
         }
         gap(content,8)
     }
-    txt(content,"只从你授权的记忆中寻找",12,false,muted,Gravity.CENTER)
+    txt(content,getString(R.string.search_screen_text_004),12,false,muted,Gravity.CENTER)
     gap(content,24)
 }
 
-internal fun MainActivity.search(restoreOffset:Int=0,restoreCount:Int=30){tab="搜索";val scroll=frame("记忆搜索")
-  val landing=query.isBlank() && dateFilter==null && tagFilter.isBlank() && searchFilter=="全部"
-  if(landing) searchIntro()
+
+internal fun MainActivity.search(restoreOffset: Int = 0, restoreCount: Int = 0) {
+    tab = "搜索"
+    val scroll = frame("记忆搜索")
+    val state = searchModel.state.value
+    val request = state.request
+    val landing = request.landing
+    if (restoreCount > 0) searchModel.position(restoreOffset, restoreCount)
+    if (landing) searchIntro()
   val box=col(content).apply{setPadding(dp(12),dp(4),dp(7),dp(4));background=shape(Color.WHITE,22,line)}
   val input=EditText(this).apply{
-   hint="你想拾起哪一段记忆？";setText(query);textSize=14f;setTextColor(navy);setHintTextColor(muted)
+   hint=getString(R.string.search_screen_text_005);setText(state.draft);textSize=14f;setTextColor(navy);setHintTextColor(muted)
    background=null;setSingleLine();imeOptions=android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
   }
-  // 查询变化时丢弃上次的日期覆盖条件。
-  fun submit(){
-   val value=input.text.toString().trim()
-   if(value!=query){dateFilter=null;ignoreParsedDate=false}
-   query=value
-   search()
-  }
+  input.addTextChangedListener(object : android.text.TextWatcher {
+      override fun beforeTextChanged(text: CharSequence?, start: Int, count: Int, after: Int) = Unit
+      override fun onTextChanged(text: CharSequence?, start: Int, before: Int, count: Int) {
+          searchModel.draft(text.toString())
+      }
+      override fun afterTextChanged(text: android.text.Editable?) = Unit
+  })
+  fun submit() { searchModel.submit(); search() }
   input.setOnEditorActionListener{_,_,_->submit();true}
   val bar=if(landing) {
       box.addView(input,LinearLayout.LayoutParams(-1,dp(44)))
       row(box).apply {
           icon(this,R.drawable.ic_link,42,muted) { importPage() }.apply {
-              contentDescription="添加资料"
+              contentDescription=getString(R.string.home_screen_text_006)
               setPadding(dp(10),dp(10),dp(10),dp(10))
           }
           addView(Space(context),LinearLayout.LayoutParams(0,1,1f))
@@ -68,149 +76,97 @@ internal fun MainActivity.search(restoreOffset:Int=0,restoreCount:Int=30){tab="�
   }
   txt(bar,"↑",20,true,Color.WHITE,Gravity.CENTER).apply{contentDescription="搜索";background=shape(navy,22);layoutParams=LinearLayout.LayoutParams(dp(42),dp(42));setOnClickListener{submit()}}
   gap(content,12)
-  val parsed=Search.parse(query)
-  val dates=dateFilter?:parsed.dates.takeUnless{ignoreParsedDate}
+  val dates=request.query(LocalDate.now()).dates
   if(landing) searchSuggestions()
   val filters=HorizontalScrollView(this).apply{isHorizontalScrollBarEnabled=false}
   val chips=row()
   listOf("全部","照片","链接","文字","日记","事件").forEach{name->
-   chip(chips,name,searchFilter==name){searchFilter=name;submit()}
+   chip(chips,name,request.kind==kinds[name]){searchModel.submit(kinds[name]);search()}
   }
   filters.addView(chips);content.addView(filters);gap(content,8)
   val extras=row(content)
-  chip(extras,dates?.let{if(it.start==it.endInclusive)it.start.toString() else "${it.start} 至 ${it.endInclusive}"}?:"日期",dates!=null){
+  chip(extras,dates?.let{if(it.start==it.endInclusive)it.start.toString() else getString(R.string.search_screen_text_006, it.start, it.endInclusive)}?:getString(R.string.search_screen_text_007),dates!=null){
    editSearchFilters(dates)
   }
-  chip(extras,tagFilter.ifBlank{"标签"},tagFilter.isNotBlank()){editSearchFilters(dates)}
-  visualSearch.status()?.let{status->
-   gap(content,8)
-   txt(content,status,12,false,muted)
-   if(visualSearch.canEnable&&!visualSearch.enabled)subtle(content,"开启画面匹配"){
-    AlertDialog.Builder(this).setTitle("启用本机画面匹配")
-     .setMessage("DropZone 只为已加入且仍获授权的照片建立向量索引。索引和查询均在本机进行。")
-     .setNegativeButton("取消",null).setPositiveButton("开启"){_,_->
-      visualSearch.enable()
-      search()
-     }.show()
-   }
-   if(visualSearch.enabled)subtle(content,"关闭画面匹配"){
-    visualSearch.clear()
-    search()
-   }
-  }
-  gap(content,12)
-  if(landing)return
-  val destination=content
-  val keyword=parsed.copy(dates=dates)
-  val kind=mapOf("照片" to "photo","链接" to "link","文字" to "text","日记" to "journal","事件" to "event")[searchFilter]
-  val tag=tagFilter
-  worker.execute{
-   val start=SystemClock.elapsedRealtime()
-   val grants=photos.manualGrants()
-   val candidates=db.all().filter{photos.accessible(it,grants)}
-   visualSearch.schedule()
-   val textHits=Search.find(db,candidates,keyword,kind,tag)
-   val matches=visualSearch.merge(textHits,candidates,keyword,kind,tag)
-   val eligible=matches.filter{it.source.kind!="photo"||photos.readable(Uri.parse(it.source.uri))}
-   val resultIds=eligible.filter{it.item.kind!="event"}.mapTo(hashSetOf()){it.item.id}
-   val eventMatches=if(resultIds.isEmpty())emptyMap() else eventLinks(candidates).eventsFor(resultIds)
-   val searchMs=SystemClock.elapsedRealtime()-start
-   runOnUiThread{
-    if(!alive||content!==destination)return@runOnUiThread
-    val renderStarted=SystemClock.elapsedRealtime()
-    val currentGrants=photos.manualGrants()
-    val visible=eligible.filter{photos.accessible(it.source,currentGrants)}
-    txt(destination,"${visible.size} 个结果",13,false,muted)
-    if(visible.isEmpty()){
-     gap(destination,16)
-     empty("没有找到对应记忆","试试缩短关键词或调整筛选。"){importPage()}
-    }else{
-     var shown=0
-     // 分批展示结果，避免一次创建全部视图。
-     fun showPage(count:Int=30){
-      val last=(shown+count).coerceAtMost(visible.size)
-      while(shown<last){
-       val hit=visible[shown++]
-       val (item,evidence)=hit
-       if(!photos.accessible(hit.source))continue
-       val box=card(destination,10)
-       memoryRow(item,parent=box)
-       val why=row(box).apply{
-        setPadding(dp(11),dp(10),dp(11),dp(10));background=shape(pale,10)
-        setOnClickListener{
-         if(!photos.accessible(hit.source)||(hit.source.kind=="photo"&&!photos.readable(Uri.parse(hit.source.uri)))){
-          toast("原图已不可用");search()
-         }else detail(item.id,evidence)
+  chip(extras,request.tag.ifBlank{getString(R.string.search_screen_text_008)},request.tag.isNotBlank()){editSearchFilters(dates)}
+
+    val results = col(content)
+    // 宿主统一管理生命周期订阅，页面只绑定当前视图。
+    val binding=SearchResultsBinding(this,results)
+    searchRenderer = { current -> binding.render(current) }
+    searchRenderer?.invoke(searchModel.state.value)
+    if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) searchModel.activate()
+}
+
+// 结果容器与适配器随页面创建一次；状态变化通过 DiffUtil 更新行。
+private class SearchResultsBinding(private val activity:MainActivity,parent:LinearLayout) {
+    private val header=activity.col(parent)
+    private val list=MemoryListController(activity,parent,{ row,related ->
+        activity.searchModel.open(row.item.id,related) { latest,events ->
+            val back={activity.search()}
+            if(!related) activity.detail(latest.item.id,latest.evidence,back)
+            else if(events.size==1) activity.detail(events.single().id,back=back,focusRelations=true)
+            else AlertDialog.Builder(activity).setTitle(activity.getString(R.string.choose_event))
+                .setItems(events.map { "${it.title} · ${it.dateLabel}" }.toTypedArray()) { _,index ->
+                    activity.searchModel.open(latest.item.id,true) { _,fresh ->
+                        fresh.firstOrNull { it.id==events[index].id }?.let {
+                            activity.detail(it.id,back=back,focusRelations=true)
+                        }
+                    }
+                }.setNegativeButton(activity.getString(R.string.cancel),null).show()
         }
-       }
-       txt(why,"✦",14,true,blue)
-       txt(why,evidence.take(110),11,false,blue)
-       if(eventMatches[item.id]?.isNotEmpty()==true){
-        gap(box,6)
-        subtle(box,"查看同一事件"){
-         val offset=scroll.scrollY
-         val count=shown
-         openRelatedEvent(item.id){search(offset,count)}
+    },anchor=activity.searchModel.listAnchor,scrolled=activity.searchModel::viewport)
+
+    fun render(state:SearchUiState) = with(activity) {
+        header.removeAllViews()
+        val result=state.result
+        result?.visual?.let { visual ->
+            visual.message?.let { txt(header,it,12,false,muted) }
+            if(visual.enabled)subtle(header,getString(R.string.disable_visual)){searchModel.visualEnabled(false)}
+            else if(visual.canEnable)subtle(header,getString(R.string.enable_visual)) {
+                AlertDialog.Builder(this).setTitle(getString(R.string.enable_visual))
+                    .setMessage(getString(R.string.visual_privacy))
+                    .setNegativeButton(getString(R.string.cancel),null)
+                    .setPositiveButton(getString(R.string.enable)) { _,_ -> searchModel.visualEnabled(true) }.show()
+            }
         }
-       }
-      }
-      if(shown<visible.size){
-       lateinit var more:TextView
-       more=subtle(destination,"显示更多"){destination.removeView(more);showPage()}
-      }
-     }
-     showPage(restoreCount)
-     if(restoreOffset>0)destination.addOnLayoutChangeListener(object:View.OnLayoutChangeListener{
-      override fun onLayoutChange(view:View,left:Int,top:Int,right:Int,bottom:Int,oldLeft:Int,oldTop:Int,oldRight:Int,oldBottom:Int){
-       view.removeOnLayoutChangeListener(this)
-       scroll.scrollTo(0,restoreOffset)
-      }
-     })
+        state.message?.let { txt(header,it,13,false,muted) }
+        list.view.visibility=if(state.phase==SearchPhase.Ready && !state.request.landing)android.view.View.VISIBLE else android.view.View.GONE
+        when(state.phase) {
+            SearchPhase.Loading -> { list.submit(emptyList()); txt(header,getString(R.string.loading),13,false,muted) }
+            SearchPhase.Error -> { list.submit(emptyList()); subtle(header,getString(R.string.retry)){searchModel.refresh()} }
+            SearchPhase.Ready -> {
+                val hits=result?.hits.orEmpty()
+                list.submit(hits.map { MemoryListRow(it.item,it.evidence,!result?.events?.get(it.item.id).isNullOrEmpty()) })
+                if(!state.request.landing) {
+                    txt(header,getString(R.string.result_count,hits.size),13,false,muted)
+                    result?.warning?.let { txt(header,it,13,false,muted) }
+                    if(hits.isEmpty())txt(header,getString(R.string.no_results),14,false,muted)
+                }
+            }
+        }
     }
-    if(applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)android.util.Log.d("DropZoneSearch","items=${candidates.size} results=${visible.size} queryMs=$searchMs firstPageMs=${SystemClock.elapsedRealtime()-renderStarted}")
-   }
-  }
- }
-internal fun MainActivity.eventLinks(items:List<Memory> = visibleItems().filter{photos.accessible(it)}):EventLinks=
-  EventLinks(items,db.attachmentIds())
-private fun MainActivity.openRelatedEvent(itemId:Long,back:()->Unit){
-  val current=db.get(itemId)
-  if(current==null||!photos.accessible(current)||(current.kind=="photo"&&!photos.readable(Uri.parse(current.uri)))){
-   toast("这条资料已不可访问")
-   back()
-   return
-  }
-  val events=eventLinks().eventsFor(setOf(itemId))[itemId].orEmpty()
-  when(events.size){
-   0->{toast("这条资料的事件关联已变更");back()}
-   1->detail(events.single().id,back=back,focusRelations=true)
-   else->{
-    val choices=events.map{event->"${event.title} · ${event.dateLabel.ifBlank{"日期未知"}}"}
-    AlertDialog.Builder(this).setTitle("选择同一事件").setItems(choices.toTypedArray()){_,index->
-     detail(events[index].id,back=back,focusRelations=true)
-    }.setNegativeButton("取消",null).show()
-   }
-  }
- }
+}
+
 private fun MainActivity.editSearchFilters(dates:ClosedRange<LocalDate>?){
   val form=col().apply{setPadding(dp(20),dp(8),dp(20),0)}
   fun field(hint:String,value:String)=EditText(this).apply{this.hint=hint;setText(value);setSingleLine();form.addView(this)}
-  val from=field("开始日期 YYYY-MM-DD",dates?.start?.toString().orEmpty())
-  val to=field("结束日期 YYYY-MM-DD",dates?.endInclusive?.toString().orEmpty())
-  val tag=field("标签",tagFilter)
-  val dialog=AlertDialog.Builder(this).setTitle("日期和标签").setView(form)
-   .setNegativeButton("取消",null).setNeutralButton("清除"){_,_->
-    dateFilter=null;ignoreParsedDate=true;tagFilter="";search()
-   }.setPositiveButton("应用",null).create()
+  val from=field(getString(R.string.search_screen_text_009),dates?.start?.toString().orEmpty())
+  val to=field(getString(R.string.search_screen_text_010),dates?.endInclusive?.toString().orEmpty())
+  val tag=field(getString(R.string.search_screen_text_008),searchModel.state.value.request.tag)
+  val dialog=AlertDialog.Builder(this).setTitle(getString(R.string.search_screen_text_011)).setView(form)
+   .setNegativeButton(getString(R.string.detail_screen_text_020),null).setNeutralButton(getString(R.string.search_screen_text_012)){_,_->
+    searchModel.filters(null, ""); search()
+   }.setPositiveButton(getString(R.string.search_screen_text_013),null).create()
   dialog.setOnShowListener{
    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener{
     val start=runCatching{LocalDate.parse(from.text.toString().trim())}.getOrNull()
     val end=runCatching{LocalDate.parse(to.text.toString().trim())}.getOrNull()
-    if(from.text.isNotBlank()&&start==null){from.error="请使用 YYYY-MM-DD";return@setOnClickListener}
-    if(to.text.isNotBlank()&&end==null){to.error="请使用 YYYY-MM-DD";return@setOnClickListener}
-    if(start!=null&&end!=null&&start>end){to.error="结束日期不能早于开始日期";return@setOnClickListener}
-    dateFilter=if(start==null&&end==null)null else (start?:LocalDate.MIN)..(end?:LocalDate.MAX)
-    ignoreParsedDate=true;tagFilter=tag.text.toString().trim()
+    if(from.text.isNotBlank()&&start==null){from.error=getString(R.string.search_screen_text_014);return@setOnClickListener}
+    if(to.text.isNotBlank()&&end==null){to.error=getString(R.string.search_screen_text_014);return@setOnClickListener}
+    if(start!=null&&end!=null&&start>end){to.error=getString(R.string.search_screen_text_015);return@setOnClickListener}
+    val selectedDates=if(start==null&&end==null)null else (start?:LocalDate.MIN)..(end?:LocalDate.MAX)
+    searchModel.filters(selectedDates, tag.text.toString())
     dialog.dismiss();search()
    }
   }

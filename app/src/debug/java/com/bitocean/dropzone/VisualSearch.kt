@@ -58,10 +58,8 @@ internal class VisualSearch(private val context:Context,private val store:Store,
     (normalizedTag.isEmpty()||item.tags.split(Regex("[ ,，]+")).any{store.normalize(it)==normalizedTag})
   }.associateBy{it.id}
   if(candidates.isEmpty()||store.indexedPhotos(ClipModels.VERSION).none{it in candidates})return textHits
-  val queryVector=try{models.textEmbedding(query.terms.joinToString(" "))}catch(error:Exception){
-   Log.w("DropZoneClip","Text encoder unavailable",error)
-   return textHits
-  }
+  // 推理失败交给搜索服务统一降级，同时向页面报告能力变化。
+  val queryVector=models.textEmbedding(query.terms.joinToString(" "))
   val top=PriorityQueue(compareBy<VisualHit>{it.score}.thenBy{it.item.id})
   store.scanVisualEmbeddings(ClipModels.VERSION){id,bytes->
    val item=candidates[id]?:return@scanVisualEmbeddings

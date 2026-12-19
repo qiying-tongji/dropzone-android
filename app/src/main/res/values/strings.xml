@@ -1,0 +1,358 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 统一用户可见的操作和状态文案。 -->
+<resources>
+    <string name="app_name">DropZone</string>
+    <string name="import_cancelled">导入已取消</string>
+    <string name="loading">正在准备资料…</string>
+    <string name="retry">重试</string>
+    <string name="go_back">返回</string>
+    <string name="item_missing">资料已被移除或无法访问</string>
+    <string name="operation_failed">操作未完成，请重试</string>
+    <string name="export_done">已导出事件</string>
+    <string name="source_unavailable">原始来源暂时无法打开</string>
+    <string name="save">保存</string>
+    <string name="cancel">取消</string>
+    <string name="search">搜索</string>
+    <string name="related_event">查看同一事件</string>
+    <string name="choose_event">选择同一事件</string>
+    <string name="enable_visual">开启画面匹配</string>
+    <string name="disable_visual">关闭画面匹配</string>
+    <string name="visual_privacy">只为已加入且仍获授权的照片建立本机索引。</string>
+    <string name="enable">开启</string>
+    <string name="result_count">%1$d 个结果</string>
+    <string name="no_results">没有找到对应记忆，试试缩短关键词或调整筛选。</string>
+    <string name="detail_screen_text_001" formatted="false">整理到合集</string>
+    <string name="detail_screen_text_002" formatted="false">修改所属合集</string>
+    <string name="detail_screen_text_003" formatted="false">✦  为什么匹配这次搜索</string>
+    <string name="detail_screen_text_004" formatted="false">保存的文字</string>
+    <string name="detail_screen_text_005" formatted="false">图像识别标签</string>
+    <string name="detail_screen_text_006" formatted="false">原图不可用，识别内容已隐藏</string>
+    <string name="detail_screen_text_007" formatted="false">高置信度标签</string>
+    <string name="detail_screen_text_008" formatted="false">识别出的文字</string>
+    <string name="detail_screen_text_009" formatted="false">重新识别文字与画面</string>
+    <string name="detail_screen_text_010" formatted="false">手动指定地点</string>
+    <string name="detail_screen_text_011" formatted="false">打开原始来源</string>
+    <string name="detail_screen_text_012" formatted="false">重新选择照片</string>
+    <string name="detail_screen_text_013">标题来源：%1$s</string>
+    <string name="detail_screen_text_014" formatted="false">编辑标题、文字与标签</string>
+    <string name="detail_screen_text_015" formatted="false">允许出现在回顾</string>
+    <string name="detail_screen_text_016" formatted="false">从回顾中隐藏</string>
+    <string name="detail_screen_text_017" formatted="false">移除这条记忆</string>
+    <string name="detail_screen_text_018" formatted="false">可以多选；保存后这条内容就不再显示为“未整理”。</string>
+    <string name="detail_screen_text_019" formatted="false">其他标签，用空格分隔</string>
+    <string name="detail_screen_text_020" formatted="false">取消</string>
+    <string name="detail_screen_text_021" formatted="false">保存</string>
+    <string name="detail_screen_text_024" formatted="false">选择关联资料</string>
+    <string name="detail_screen_text_025" formatted="false">无封面</string>
+    <string name="detail_screen_text_026" formatted="false">选择事件封面</string>
+    <string name="detail_screen_text_027" formatted="false">加入日期未知</string>
+    <string name="detail_screen_text_028">加入于 %1$s</string>
+    <string name="detail_screen_text_029">拍摄日期未知 · %1$s</string>
+    <string name="detail_screen_text_030">拍摄于 %1$s · %2$s</string>
+    <string name="detail_screen_text_031" formatted="false">日期未知</string>
+    <string name="detail_screen_text_032">发生于 %1$s · %2$s</string>
+    <string name="detail_screen_text_033" formatted="false">未知</string>
+    <string name="detail_screen_text_034">日记日期 %1$s · %2$s</string>
+    <string name="detail_screen_text_035" formatted="false">关联资料</string>
+    <string name="detail_screen_text_036" formatted="false">管理关联资料</string>
+    <string name="detail_screen_text_037" formatted="false">设置封面</string>
+    <string name="detail_screen_text_038" formatted="false">取消年度代表事件</string>
+    <string name="detail_screen_text_039" formatted="false">设为年度代表事件</string>
+    <string name="detail_screen_text_040" formatted="false">导出事件文字与链接</string>
+    <string name="detail_screen_text_041" formatted="false">关联事件</string>
+    <string name="detail_screen_text_042" formatted="false">关联日记</string>
+    <string name="detail_screen_text_043">关联日期：%1$s</string>
+    <string name="detail_screen_text_044" formatted="false">日记关联</string>
+    <string name="detail_screen_text_045" formatted="false">＋ 写关联日记</string>
+    <string name="editor_screen_text_001" formatted="false">标题</string>
+    <string name="editor_screen_text_002" formatted="false">日记正文</string>
+    <string name="editor_screen_text_003" formatted="false">保存的文字或备注</string>
+    <string name="editor_screen_text_004" formatted="false">拍摄日期（可留空）</string>
+    <string name="editor_screen_text_005" formatted="false">日期 YYYY-MM-DD</string>
+    <string name="editor_screen_text_006" formatted="false">开始日期</string>
+    <string name="editor_screen_text_007" formatted="false">结束日期</string>
+    <string name="editor_screen_text_008">开始日期 · %1$s</string>
+    <string name="editor_screen_text_009" formatted="false">结束日期（可选）</string>
+    <string name="editor_screen_text_010" formatted="false">清除结束日期</string>
+    <string name="editor_screen_text_011" formatted="false">标签，例如：旅行 北京</string>
+    <string name="editor_screen_text_012" formatted="false">仅关联日期</string>
+    <string name="editor_screen_text_013">关联：%1$s</string>
+    <string name="editor_screen_text_014" formatted="false">仅关联日记日期</string>
+    <string name="editor_screen_text_015" formatted="false">关联照片、事件或日期</string>
+    <string name="editor_screen_text_016" formatted="false">新建</string>
+    <string name="editor_screen_text_017" formatted="false">编辑</string>
+    <string name="editor_screen_text_018">%1$s%2$s</string>
+    <string name="editor_screen_text_019" formatted="false">请输入标题</string>
+    <string name="flow_screen_text_001" formatted="false">时间流过，记忆留下。</string>
+    <string name="flow_screen_text_002" formatted="false">往年今天还没有留下记忆。</string>
+    <string name="flow_screen_text_003" formatted="false">打开年度回顾   ›</string>
+    <string name="flow_screen_text_004" formatted="false">查看提醒   ›</string>
+    <string name="flow_screen_text_005" formatted="false">写下此刻的心情   ＋</string>
+    <string name="flow_screen_text_006" formatted="false">记忆流沙  ·  主题与标尺</string>
+    <string name="flow_screen_text_007" formatted="false">＋ 新建事件，串起照片、链接与日记</string>
+    <string name="flow_screen_text_008" formatted="false">我的日记</string>
+    <string name="home_screen_text_001">%1$s  ·  适合翻旧照片</string>
+    <string name="home_screen_text_002" formatted="false">PhotoBar  ·  随机放映   ↻</string>
+    <string name="home_screen_text_003" formatted="false">把记忆，留在身边。</string>
+    <string name="home_screen_text_004" formatted="false">添加照片、链接或文字，稍后再整理。</string>
+    <string name="home_screen_text_005" formatted="false">我的合集</string>
+    <string name="home_screen_text_006" formatted="false">添加资料</string>
+    <string name="home_screen_text_007" formatted="false">全部资料</string>
+    <string name="home_screen_text_008" formatted="false">那些一起走过的人</string>
+    <string name="home_screen_text_009" formatted="false">留住路上遇见的光</string>
+    <string name="home_screen_text_010" formatted="false">城市的一角，也是一段记忆</string>
+    <string name="home_screen_text_011" formatted="false">小小世界里的偶然相遇</string>
+    <string name="home_screen_text_012" formatted="false">好好吃饭，认真生活</string>
+    <string name="home_screen_text_013" formatted="false">从图片里找回文字</string>
+    <string name="home_screen_text_014" formatted="false">按标签整理</string>
+    <string name="home_screen_text_015" formatted="false">手动整理的内容</string>
+    <string name="import_screen_text_001" formatted="false">先保存，识别可以稍后完成。</string>
+    <string name="import_screen_text_002" formatted="false">添加照片或截图</string>
+    <string name="import_screen_text_003" formatted="false">从系统照片库选择，可一次添加多张</string>
+    <string name="import_screen_text_004" formatted="false">拍照</string>
+    <string name="import_screen_text_005" formatted="false">拍摄后从相册选择保存</string>
+    <string name="import_screen_text_006" formatted="false">保存公开链接</string>
+    <string name="import_screen_text_007" formatted="false">粘贴或从其他应用分享网址</string>
+    <string name="import_screen_text_008" formatted="false">保存一段文字</string>
+    <string name="import_screen_text_009" formatted="false">记下当时的想法或线索</string>
+    <string name="import_screen_text_010" formatted="false">如何从其他应用分享？</string>
+    <string name="import_screen_text_011" formatted="false">最近导入</string>
+    <string name="import_screen_text_012" formatted="false">还没有导入记录。</string>
+    <string name="import_screen_text_013" formatted="false">查看所有已保存内容</string>
+    <string name="import_screen_text_014" formatted="false">添加</string>
+    <string name="import_screen_text_015" formatted="false">正在识别</string>
+    <string name="import_screen_text_016" formatted="false">部分可搜索</string>
+    <string name="import_screen_text_017" formatted="false">需要重试</string>
+    <string name="import_screen_text_018" formatted="false">原件不可用</string>
+    <string name="import_screen_text_019" formatted="false">已就绪</string>
+    <string name="import_screen_text_020" formatted="false">正在识别文字与画面</string>
+    <string name="import_screen_text_021" formatted="false">文字或画面有一项未完成</string>
+    <string name="import_screen_text_022" formatted="false">识别未完成，原件仍保留</string>
+    <string name="import_screen_text_023" formatted="false">需要重新选择原照片</string>
+    <string name="import_screen_text_024" formatted="false">已经可以搜索</string>
+    <string name="import_screen_text_025" formatted="false">重试</string>
+    <string name="import_screen_text_026" formatted="false">提醒已取消或资料已移除</string>
+    <string name="import_screen_text_027" formatted="false">请从系统照片库重新选择分享的照片</string>
+    <string name="import_screen_text_028">正在登记 %1$d 张照片…</string>
+    <string name="import_screen_text_029">已登记 %1$d 张照片</string>
+    <string name="import_screen_text_030">已登记 %1$d 张，%2$d 张需从照片库重选</string>
+    <string name="import_screen_text_031" formatted="false">没有可用的相机应用</string>
+    <string name="import_screen_text_032" formatted="false">从其他应用保存</string>
+    <string name="import_screen_text_033" formatted="false">在浏览器、相册或聊天中点“分享”，然后选择 DropZone。链接和文字会立即保存。照片若只有临时读取权限，会提示从系统照片库重选。</string>
+    <string name="import_screen_text_034" formatted="false">知道了</string>
+    <string name="library_screen_text_001" formatted="false">＋ 添加</string>
+    <string name="library_screen_text_002" formatted="false">全部记忆</string>
+    <string name="library_screen_text_003" formatted="false">手选和自动索引的条目都按合集标签判断是否已整理。</string>
+    <string name="library_screen_text_004" formatted="false">这里显示全库索引中的照片。没有合集标签的照片也会出现在「未整理」。</string>
+    <string name="library_screen_text_005" formatted="false">没有待整理内容</string>
+    <string name="library_screen_text_006" formatted="false">这里还没有内容</string>
+    <string name="library_screen_text_007" formatted="false">待整理内容会在这里汇总。</string>
+    <string name="library_screen_text_008" formatted="false">添加照片、截图、链接或文字，稍后都能搜索。</string>
+    <string name="library_screen_text_009" formatted="false">按同一人分组</string>
+    <string name="library_screen_text_010">%1$d 项记忆</string>
+    <string name="library_screen_text_011" formatted="false">这个合集还是空的</string>
+    <string name="library_screen_text_012" formatted="false">识别到对应人物、场景或物体后会自动出现在这里。</string>
+    <string name="library_screen_text_013" formatted="false">打开一条未整理内容，选择“整理到合集”。</string>
+    <string name="main_activity_text_001" formatted="false">未知页面模型</string>
+    <string name="main_activity_text_002" formatted="false">仅部分照片可访问，仍需手动选择要加入的照片</string>
+    <string name="main_activity_text_003" formatted="false">未获得全量权限，仍可手动添加照片</string>
+    <string name="main_activity_text_004" formatted="false">未授权读取照片位置，仍可手动指定地点</string>
+    <string name="main_activity_text_005" formatted="false">提醒已保存，可在应用内查看到期事项</string>
+    <string name="main_activity_text_006" formatted="false">请输入名称</string>
+    <string name="media_actions_text_001" formatted="false">开启本地照片识别</string>
+    <string name="media_actions_text_002" formatted="false">DropZone 会在设备上识别照片中的文字、物体和场景，并保存为可搜索索引。照片不会上传到云端模型。</string>
+    <string name="media_actions_text_003" formatted="false">暂不开启</string>
+    <string name="media_actions_text_004" formatted="false">开启</string>
+    <string name="media_actions_text_005" formatted="false">索引整个相册？</string>
+    <string name="media_actions_text_006" formatted="false">会登记所有可访问的本机图片，包括敏感截图。只保存原图引用和搜索索引，可以随时关闭。</string>
+    <string name="media_actions_text_007" formatted="false">确认开启</string>
+    <string name="media_actions_text_008" formatted="false">已关闭全相册索引</string>
+    <string name="media_actions_text_009" formatted="false">正在检查相册…</string>
+    <string name="media_actions_text_010">已检查 %1$d 张照片</string>
+    <string name="media_actions_text_011" formatted="false">扫描未完成，可重新刷新</string>
+    <string name="media_actions_text_012" formatted="false">已停止新的照片识别</string>
+    <string name="media_actions_text_013" formatted="false">已清除识别结果</string>
+    <string name="media_actions_text_014" formatted="false">移除这条记忆？</string>
+    <string name="media_actions_text_015" formatted="false">会删除 DropZone 中的引用和识别结果，不会删除系统相册中的原图。</string>
+    <string name="media_actions_text_016" formatted="false">移除</string>
+    <string name="media_actions_text_017" formatted="false">清空资料库？</string>
+    <string name="media_actions_text_018" formatted="false">会删除所有条目、日记、事件和识别结果。系统照片不会被删除。</string>
+    <string name="media_actions_text_019" formatted="false">清空</string>
+    <string name="milestone_screen_text_001" formatted="false">把重要日期留在自己的主题里，未来可以倒数，过去可以回看。</string>
+    <string name="milestone_screen_text_002">%1$d 个记忆标尺</string>
+    <string name="milestone_screen_text_003" formatted="false">＋ 新建主题合集</string>
+    <string name="milestone_screen_text_004" formatted="false">新建主题合集</string>
+    <string name="milestone_screen_text_005" formatted="false">＋ 新建记忆标尺</string>
+    <string name="milestone_screen_text_006" formatted="false">重命名主题</string>
+    <string name="milestone_screen_text_007" formatted="false">删除主题</string>
+    <string name="milestone_screen_text_008" formatted="false">删除这个主题及其中的标尺？</string>
+    <string name="milestone_screen_text_009" formatted="false">已有照片、事件和日记会保留。</string>
+    <string name="milestone_screen_text_010" formatted="false">删除</string>
+    <string name="milestone_screen_text_011">还有 %1$d 天</string>
+    <string name="milestone_screen_text_012">已过去 %1$d 天</string>
+    <string name="milestone_screen_text_013" formatted="false">就是今天</string>
+    <string name="milestone_screen_text_014" formatted="false">新建记忆标尺</string>
+    <string name="milestone_screen_text_015" formatted="false">编辑记忆标尺</string>
+    <string name="milestone_screen_text_016" formatted="false">这一天发生了什么？</string>
+    <string name="milestone_screen_text_017">日期 · %1$s</string>
+    <string name="milestone_screen_text_018" formatted="false">选择重要日期</string>
+    <string name="milestone_screen_text_019" formatted="false">保存记忆标尺</string>
+    <string name="milestone_screen_text_020" formatted="false">当天拍摄</string>
+    <string name="milestone_screen_text_021" formatted="false">已关联的资料</string>
+    <string name="milestone_screen_text_022" formatted="false">我的合集 · </string>
+    <string name="milestone_screen_text_023" formatted="false">合集里的资料更新时，这里也会更新。</string>
+    <string name="milestone_screen_text_024" formatted="false">记忆库里还没有当天拍摄的照片</string>
+    <string name="milestone_screen_text_025" formatted="false">暂时没有可访问的关联资料</string>
+    <string name="milestone_screen_text_026" formatted="false">选择照片、事件或我的合集</string>
+    <string name="milestone_screen_text_027" formatted="false">改为自动显示当天照片</string>
+    <string name="milestone_screen_text_028" formatted="false">删除记忆标尺</string>
+    <string name="milestone_screen_text_029" formatted="false">删除这张记忆标尺？</string>
+    <string name="milestone_screen_text_030">%1$s · %2$d 项</string>
+    <string name="photo_group_screen_text_001" formatted="false">根据照片自带的拍摄坐标在本机分组，也可以在照片详情手动指定地点。</string>
+    <string name="photo_group_screen_text_002" formatted="false">在本机检测脸部并建议同人分组。可命名、合并分组或调整误分的照片。</string>
+    <string name="photo_group_screen_text_003" formatted="false">关闭并清除自动分组</string>
+    <string name="photo_group_screen_text_004" formatted="false">开启拍摄地点归类</string>
+    <string name="photo_group_screen_text_005" formatted="false">开启同人分组</string>
+    <string name="photo_group_screen_text_006" formatted="false">允许读取照片的拍摄地点？</string>
+    <string name="photo_group_screen_text_007" formatted="false">允许在设备上分析照片中的人脸？</string>
+    <string name="photo_group_screen_text_008" formatted="false">仅分析已加入且仍有访问权的照片。地点数据只保存在本机。</string>
+    <string name="photo_group_screen_text_009" formatted="false">仅分析已加入且仍有访问权的照片。脸部特征只保存在本机，可随时清除。</string>
+    <string name="photo_group_screen_text_010" formatted="false">城市名为离线估算 · 地名数据来自 GeoNames</string>
+    <string name="photo_group_screen_text_011">%1$d 张照片</string>
+    <string name="photo_group_screen_text_012" formatted="false">暂时没有可显示的分组</string>
+    <string name="photo_group_screen_text_013">本机整理中 · %1$d / %2$d</string>
+    <string name="photo_group_screen_text_014" formatted="false">等待本机整理…</string>
+    <string name="photo_group_screen_text_015" formatted="false">本次整理未完成，可重新整理</string>
+    <string name="photo_group_screen_text_016" formatted="false">已更新</string>
+    <string name="photo_group_screen_text_017" formatted="false">整理新照片</string>
+    <string name="photo_group_screen_text_018">%1$s · %2$d 张</string>
+    <string name="photo_group_screen_text_019" formatted="false">未命名人物</string>
+    <string name="photo_group_screen_text_020" formatted="false">未命名地点</string>
+    <string name="photo_group_screen_text_021" formatted="false">附近</string>
+    <string name="photo_group_screen_text_022" formatted="false">拍摄地 %.3f°, %.3f°</string>
+    <string name="photo_group_screen_text_023" formatted="false">该人物的照片</string>
+    <string name="photo_group_screen_text_024" formatted="false">重命名分组</string>
+    <string name="photo_group_screen_text_025" formatted="false">调整误分照片</string>
+    <string name="photo_group_screen_text_026" formatted="false">选择要调整的照片</string>
+    <string name="photo_group_screen_text_027" formatted="false">分组</string>
+    <string name="photo_group_screen_text_028" formatted="false">移出分组</string>
+    <string name="photo_group_screen_text_029" formatted="false">拆到新分组</string>
+    <string name="photo_group_screen_text_030" formatted="false">选择移动目标</string>
+    <string name="photo_group_screen_text_031" formatted="false">新分组名称</string>
+    <string name="photo_group_screen_text_032" formatted="false">合并到其他分组</string>
+    <string name="photo_group_screen_text_033" formatted="false">选择目标分组</string>
+    <string name="photo_group_screen_text_034" formatted="false">新建地点</string>
+    <string name="photo_group_screen_text_035" formatted="false">移出地点分组</string>
+    <string name="photo_group_screen_text_036" formatted="false">地点名称</string>
+    <string name="picker_dialog_text_001" formatted="false">其他</string>
+    <string name="picker_dialog_text_002" formatted="false">拍摄日期未知</string>
+    <string name="picker_dialog_text_003" formatted="false">，已选择</string>
+    <string name="picker_dialog_text_004" formatted="false">没有可选择的资料</string>
+    <string name="picker_dialog_text_005" formatted="false">暂无可用的人脸封面</string>
+    <string name="picker_dialog_text_006" formatted="false">该分组的人脸封面</string>
+    <string name="reminder_screen_text_001" formatted="false">设提醒</string>
+    <string name="reminder_screen_text_002">管理提醒 · %1$s</string>
+    <string name="reminder_screen_text_003" formatted="false">改期</string>
+    <string name="reminder_screen_text_004" formatted="false">标记完成</string>
+    <string name="reminder_screen_text_005" formatted="false">取消提醒</string>
+    <string name="reminder_screen_text_006" formatted="false">已完成</string>
+    <string name="reminder_screen_text_007" formatted="false">已通知</string>
+    <string name="reminder_screen_text_008" formatted="false">未送达</string>
+    <string name="reminder_screen_text_009" formatted="false">已到期</string>
+    <string name="reminder_screen_text_010" formatted="false">待提醒</string>
+    <string name="reminder_screen_text_011" formatted="false">提醒日期</string>
+    <string name="reminder_screen_text_012" formatted="false">请确认识别出的提醒日期</string>
+    <string name="reminder_screen_text_013" formatted="false">请选择未来的时间</string>
+    <string name="reminder_screen_text_014" formatted="false">提醒时间</string>
+    <string name="reminder_screen_text_015" formatted="false">还没有提醒。可从照片、合集或标尺详情设置。</string>
+    <string name="reminder_screen_text_016" formatted="false">提醒关联的资料已不可用</string>
+    <string name="review_screen_text_001" formatted="false">往年同一天还没有可回顾的条目。</string>
+    <string name="review_screen_text_002">%1$d 年</string>
+    <string name="review_screen_text_003" formatted="false">选择年份</string>
+    <string name="review_screen_text_004">%1$d 年 · %2$d 条记忆</string>
+    <string name="review_screen_text_005" formatted="false">全年记录</string>
+    <string name="review_screen_text_006">另有 %1$d 条缺少此类日期。</string>
+    <string name="review_screen_text_007" formatted="false">这一年还没有符合此日期口径的资料。</string>
+    <string name="review_screen_text_008">%1$d 月记录最多</string>
+    <string name="review_screen_text_009">%1$d 月</string>
+    <string name="review_screen_text_010" formatted="false">按类型</string>
+    <string name="review_screen_text_011">%1$d 条</string>
+    <string name="review_screen_text_012" formatted="false">按月份</string>
+    <string name="review_screen_text_013" formatted="false">常用标签</string>
+    <string name="review_screen_text_014" formatted="false">代表事件</string>
+    <string name="review_screen_text_015" formatted="false">可在事件详情中选择年度代表事件。</string>
+    <string name="review_screen_text_016" formatted="false">分享年度统计</string>
+    <string name="review_screen_text_017">%1$d 年 DropZone 回顾 · %2$s\n%3$d 条记忆\n</string>
+    <string name="review_screen_text_018">%1$s %2$d 条</string>
+    <string name="review_screen_text_019" formatted="false">分享预览</string>
+    <string name="review_screen_text_020" formatted="false">分享</string>
+    <string name="search_screen_text_001" formatted="false">把记忆碎片，一张张拾回来</string>
+    <string name="search_screen_text_002" formatted="false">上周的演出票根</string>
+    <string name="search_screen_text_003" formatted="false">咖啡店</string>
+    <string name="search_screen_text_004" formatted="false">只从你授权的记忆中寻找</string>
+    <string name="search_screen_text_005" formatted="false">你想拾起哪一段记忆？</string>
+    <string name="search_screen_text_006">%1$s 至 %2$s</string>
+    <string name="search_screen_text_007" formatted="false">日期</string>
+    <string name="search_screen_text_008" formatted="false">标签</string>
+    <string name="search_screen_text_009" formatted="false">开始日期 YYYY-MM-DD</string>
+    <string name="search_screen_text_010" formatted="false">结束日期 YYYY-MM-DD</string>
+    <string name="search_screen_text_011" formatted="false">日期和标签</string>
+    <string name="search_screen_text_012" formatted="false">清除</string>
+    <string name="search_screen_text_013" formatted="false">应用</string>
+    <string name="search_screen_text_014" formatted="false">请使用 YYYY-MM-DD</string>
+    <string name="search_screen_text_015" formatted="false">结束日期不能早于开始日期</string>
+    <string name="settings_screen_text_001" formatted="false">让记忆，以你喜欢的方式留下。</string>
+    <string name="settings_screen_text_002" formatted="false">相册</string>
+    <string name="settings_screen_text_003" formatted="false">手动添加照片</string>
+    <string name="settings_screen_text_004" formatted="false">只读取你明确选择的照片</string>
+    <string name="settings_screen_text_005" formatted="false">索引整个相册</string>
+    <string name="settings_screen_text_006" formatted="false">已开启 · 全部照片</string>
+    <string name="settings_screen_text_007" formatted="false">仅部分授权 · 全库未开启</string>
+    <string name="settings_screen_text_008" formatted="false">未开启</string>
+    <string name="settings_screen_text_009" formatted="false">刷新相册索引</string>
+    <string name="settings_screen_text_010" formatted="false">检查新增或失效的照片</string>
+    <string name="settings_screen_text_011" formatted="false">关闭全相册索引</string>
+    <string name="settings_screen_text_012" formatted="false">移除自动登记的条目</string>
+    <string name="settings_screen_text_013" formatted="false">本地识别</string>
+    <string name="settings_screen_text_014" formatted="false">照片文字与画面识别</string>
+    <string name="settings_screen_text_015" formatted="false">已开启</string>
+    <string name="settings_screen_text_016" formatted="false">清除识别结果</string>
+    <string name="settings_screen_text_017" formatted="false">保留照片引用</string>
+    <string name="settings_screen_text_018" formatted="false">周年回顾</string>
+    <string name="settings_screen_text_019" formatted="false">已关闭</string>
+    <string name="settings_screen_text_020" formatted="false">数据</string>
+    <string name="settings_screen_text_021" formatted="false">恢复排除的照片</string>
+    <string name="settings_screen_text_022" formatted="false">下次扫描时重新加入</string>
+    <string name="settings_screen_text_023" formatted="false">已恢复排除记录</string>
+    <string name="settings_screen_text_024" formatted="false">清空资料库</string>
+    <string name="ui_kit_text_001" formatted="false">返回</string>
+    <string name="ui_kit_text_002" formatted="false">你好，朋友！</string>
+    <string name="ui_kit_text_003" formatted="false">碎片拾取</string>
+    <string name="ui_kit_text_004" formatted="false">查看全部</string>
+    <string name="ui_kit_text_005" formatted="false">开始添加</string>
+    <string name="ui_kit_text_006" formatted="false">未整理 · 点开整理</string>
+    <string name="ui_kit_text_007" formatted="false">人</string>
+    <string name="ui_kit_text_008" formatted="false">景</string>
+    <string name="ui_kit_text_009" formatted="false">建</string>
+    <string name="ui_kit_text_010" formatted="false">物</string>
+    <string name="ui_kit_text_011" formatted="false">食</string>
+    <string name="ui_kit_text_012" formatted="false">字</string>
+    <string name="ui_kit_text_013" formatted="false">旅</string>
+    <string name="ui_kit_text_014" formatted="false">购</string>
+    <string name="ui_kit_text_015" formatted="false">学</string>
+    <string name="ui_kit_text_016" formatted="false">工</string>
+    <string name="ui_kit_text_017" formatted="false">集</string>
+    <string name="ui_kit_text_018" formatted="false">手选＋相册索引</string>
+    <string name="ui_kit_text_019" formatted="false">手动添加</string>
+    <string name="ui_kit_text_020" formatted="false">分享链接</string>
+    <string name="ui_kit_text_021" formatted="false">记忆日记</string>
+    <string name="ui_kit_text_022" formatted="false">事件合集</string>
+    <string name="ui_kit_text_023" formatted="false">手动保存</string>
+    <string name="ui_kit_text_024" formatted="false">待识别</string>
+    <string name="ui_kit_text_025" formatted="false">识别失败，可重试</string>
+    <string name="ui_kit_text_026">未识别到%1$s</string>
+    <string name="ui_kit_text_027" formatted="false">正在识别文字与画面…</string>
+    <string name="ui_kit_text_028" formatted="false">部分结果可搜索</string>
+    <string name="ui_kit_text_029" formatted="false">识别失败，点按查看并重试</string>
+    <string name="ui_kit_text_030" formatted="false">原始照片暂不可用</string>
+</resources>

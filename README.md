@@ -29,6 +29,7 @@ Windows 下将 `sh ./gradlew` 换成 `.\gradlew.bat`，也可在连接设备后�
 
 ```text
 DropZone/
+├── .github/workflows/            自动构建与测试
 ├── app/
 │   ├── build.gradle.kts          应用配置与依赖
 │   └── src/
@@ -36,15 +37,21 @@ DropZone/
 │       │   ├── AndroidManifest.xml
 │       │   ├── java/com/bitocean/dropzone/
 │       │   │   ├── MainActivity.kt          生命周期和系统回调
+│       │   │   ├── DropZoneApplication.kt   应用级依赖容器入口
 │       │   │   ├── Navigation.kt、UiKit.kt  导航与基础控件
 │       │   │   ├── *Screen.kt               页面与交互
+│       │   │   ├── *ViewModel.kt            页面状态与后台任务
+│       │   │   ├── *Repository.kt           数据访问与事务
+│       │   │   ├── MemoryListView.kt        可复用资料列表
 │       │   │   ├── Store.kt、MemoryExtras.kt 数据与关联
 │       │   │   ├── Search.kt、PhotoLibrary.kt 检索与相册授权
 │       │   │   └── *Worker.kt               识别、分组及提醒
 │       │   ├── assets/           人脸模型、离线地名与声明
-│       │   └── res/drawable/     矢量图标
+│       │   └── res/              图标、文案、颜色与尺寸
 │       ├── debug/                调试版画面检索
-│       └── release/              正式版检索适配
+│       ├── release/              正式版检索适配
+│       ├── test/                 规则与状态测试
+│       └── androidTest/          Android 平台回归
 ├── scripts/run.ps1               Windows 构建与启动
 ├── gradle/wrapper/               Gradle Wrapper 配置
 ├── gradlew、gradlew.bat          构建入口

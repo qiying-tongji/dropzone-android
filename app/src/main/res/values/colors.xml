@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 页面共用的语义颜色，避免每个控件自行决定配色。 -->
+<resources>
+    <color name="text_primary">#23221F</color>
+    <color name="accent">#715731</color>
+    <color name="text_secondary">#6F6B63</color>
+    <color name="divider">#E7E3DA</color>
+    <color name="surface">#FBFAF7</color>
+    <color name="surface_variant">#F1EEE7</color>
+    <color name="success">#1F996C</color>
+    <color name="error">#CD4B52</color>
+    <color name="review_surface">#F0ECE2</color>
+    <color name="danger_surface">#FFF4F4</color>
+    <color name="warning">#DA8923</color>
+</resources>

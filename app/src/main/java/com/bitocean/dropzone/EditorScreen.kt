@@ -1,120 +1,136 @@
-// 编辑资料、事件日期和日记关联。
+// 编辑页面只处理控件、日期选择和草稿绑定，保存由 ViewModel 与仓储完成。
 package com.bitocean.dropzone
 
-import android.app.*
-import android.content.*
-import android.graphics.*
-import android.os.*
-import android.view.*
+import android.app.AlertDialog
+import android.app.DatePickerDialog
+import android.view.View
 import android.widget.*
 import java.time.LocalDate
 import java.time.ZoneId
 
-internal fun MainActivity.edit(kind:String,existing:Memory?=null,target:Memory?=null,after:(Long)->Unit={id->
-  if(kind=="journal"||kind=="event")detail(id) else render()
- }){
-  val form=col().apply{setPadding(dp(20),0,dp(20),0)}
-  fun field(label:String,value:String)=EditText(this).apply{
-   hint=label;setText(value);setPadding(dp(12),dp(12),dp(12),dp(12));background=shape(surface,10,line)
-   form.addView(this,LinearLayout.LayoutParams(-1,-2).apply{setMargins(0,dp(5),0,dp(5))})
-  }
-  val title=field("标题",existing?.title.orEmpty())
-  val body=field(if(kind=="journal")"日记正文" else "保存的文字或备注",existing?.body.orEmpty())
-  val uri=if(kind=="link")field("https://…",existing?.uri.orEmpty()) else null
-  val datedKind=kind in listOf("photo","journal")
-  val date=if(kind=="event")null else field(when(kind){"photo"->"拍摄日期（可留空）";"journal"->"日记日期 YYYY-MM-DD";else->"日期 YYYY-MM-DD"},
-   when{
-    existing!=null&&datedKind->existing.occurredDate
-    existing!=null->existing.date
-    else->target?.occurredDate?.takeIf{it.isNotBlank()}?:LocalDate.now().toString()
-   })
-  var eventStart=runCatching{LocalDate.parse(existing?.occurredDate.orEmpty())}.getOrNull()?:LocalDate.now()
-  var eventEnd=runCatching{LocalDate.parse(existing?.eventEndDate.orEmpty())}.getOrNull()?.takeIf{it>=eventStart}
-  if(kind=="event"){
-   lateinit var startButton:TextView
-   lateinit var endButton:TextView
-   lateinit var clearEnd:TextView
-   // 同步日期选择结果与界面显示。
-   fun updateDates(){
-    startButton.text="开始日期 · $eventStart"
-    endButton.text=eventEnd?.let{"结束日期 · $it"}?:"结束日期（可选）"
-    clearEnd.visibility=if(eventEnd==null)View.GONE else View.VISIBLE
-   }
-   startButton=subtle(form,"开始日期"){
-    pickEventDate("开始日期",eventStart){chosen->
-     eventStart=chosen
-     if(eventEnd?.let{it<chosen}==true){
-      eventEnd=null
-      toast("请重新选择结束日期")
-     }
-     updateDates()
+internal fun MainActivity.edit(kind:String,existing:Memory?=null,target:Memory?=null,
+    after:(Long)->Unit={ id -> if(kind=="journal"||kind=="event")detail(id) else render() }) {
+    val date = when {
+        existing != null && kind in setOf("photo","journal") -> existing.occurredDate
+        existing != null -> existing.date
+        else -> target?.occurredDate?.takeIf(String::isNotBlank) ?: LocalDate.now().toString()
     }
-   }
-   gap(form,6)
-   endButton=subtle(form,"结束日期"){
-    pickEventDate("结束日期",eventEnd?:eventStart,eventStart){chosen->
-     eventEnd=chosen
-     updateDates()
+    editorModel.begin(ItemDraft(existing?.id,kind,existing?.title.orEmpty(),existing?.body.orEmpty(),
+        existing?.uri.orEmpty(),date,existing?.eventEndDate.orEmpty(),existing?.tags.orEmpty(),
+        existing?.journalTarget ?: target?.id))
+    showEditor(after)
+}
+
+internal fun MainActivity.restoreEditor() {
+    if(editorModel.state.value.active) showEditor { detail(it) }
+}
+
+private fun MainActivity.showEditor(after:(Long)->Unit) {
+    editorDialog?.setOnDismissListener(null)
+    editorDialog?.dismiss()
+    val initial=editorModel.state.value.draft
+    val kind=initial.kind
+    val form=col().apply { setPadding(dp(20),0,dp(20),0) }
+    fun field(label:String,value:String,changed:(String)->Unit):EditText =
+        EditText(this).apply {
+            hint=label; setText(value)
+            setPadding(dp(12),dp(12),dp(12),dp(12)); background=shape(surface,10,line)
+            form.addView(this,LinearLayout.LayoutParams(-1,-2).apply { setMargins(0,dp(5),0,dp(5)) })
+            addTextChangedListener(object:android.text.TextWatcher {
+                override fun beforeTextChanged(text:CharSequence?,start:Int,count:Int,after:Int)=Unit
+                override fun onTextChanged(text:CharSequence?,start:Int,before:Int,count:Int) { changed(text.toString()) }
+                override fun afterTextChanged(text:android.text.Editable?)=Unit
+            })
+        }
+    val title=field(getString(R.string.editor_screen_text_001),initial.title) { editorModel.update(editorModel.state.value.draft.copy(title=it)) }
+    field(if(kind=="journal")getString(R.string.editor_screen_text_002) else getString(R.string.editor_screen_text_003),initial.body) {
+        editorModel.update(editorModel.state.value.draft.copy(body=it))
     }
-   }
-   clearEnd=txt(form,"清除结束日期",13,true,blue).apply{
-    setPadding(dp(10),dp(10),dp(10),dp(10))
-    setOnClickListener{eventEnd=null;updateDates()}
-   }
-   updateDates()
-  }
-  val tags=field("标签，例如：旅行 北京",existing?.tags.orEmpty())
-  var journalTarget=existing?.journalTarget?:target?.id
-  if(kind=="journal"){
-   fun targetLabel()=db.get(journalTarget?:-1)?.takeIf{photos.accessible(it)}?.title?:"仅关联日期"
-   lateinit var targetButton:TextView
-   targetButton=subtle(form,"关联：${targetLabel()}"){
-    chooseJournalTarget(journalTarget){chosen->
-     journalTarget=chosen
-     targetButton.text="关联：${targetLabel()}"
+    if(kind=="link") field("https://…",initial.uri) {
+        editorModel.update(editorModel.state.value.draft.copy(uri=it))
     }
-   }
-  }
-  val dialog=AlertDialog.Builder(this).setTitle("${if(existing==null)"新建" else "编辑"}${kindName(kind)}")
-   .setView(ScrollView(this).apply{addView(form)})
-   .setNegativeButton("取消",null).setPositiveButton("保存",null).create()
-  dialog.setOnShowListener{dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener{
-   if(title.text.isBlank()){title.error="请输入标题";return@setOnClickListener}
-   val enteredDate=if(kind=="event")eventStart.toString() else date?.text?.toString()?.trim()?.ifBlank{null}
-   if((enteredDate==null&&kind!="photo")||(enteredDate!=null&&runCatching{LocalDate.parse(enteredDate)}.isFailure)){
-    date?.error="请使用 YYYY-MM-DD";return@setOnClickListener
-   }
-   val url=uri?.text?.toString()?.trim()
-   if(uri!=null&&(url==null||Search.linkKey(url)==null)){uri.error="请输入 http 或 https 链接";return@setOnClickListener}
-   val cleanTitle=title.text.toString().trim()
-   val notes=body.text.toString()
-   val userTags=tags.text.toString()
-   val targetId=journalTarget?.takeIf{id->db.get(id)?.let{photos.accessible(it,includeUnavailable=false)}==true}
-   val endDate=if(kind=="event")eventEnd?.toString() else null
-   val id=when{
-    existing!=null->existing.id.also{db.edit(it,kind,cleanTitle,notes,enteredDate,userTags,url,targetId,endDate)}
-    url!=null->db.saveLink(cleanTitle,notes,url,enteredDate!!,"用户填写").also{id->
-     if(userTags.isNotBlank())db.update(id,ContentValues().apply{put("tags",userTags)})
+    if(kind!="event") field(if(kind=="photo")getString(R.string.editor_screen_text_004) else getString(R.string.editor_screen_text_005),initial.date) {
+        editorModel.update(editorModel.state.value.draft.copy(date=it))
+    } else {
+        val startButton=subtle(form,getString(R.string.editor_screen_text_006)) {}
+        val endButton=subtle(form,getString(R.string.editor_screen_text_007)) {}
+        fun updateDates() {
+            val draft=editorModel.state.value.draft
+            startButton.text=getString(R.string.editor_screen_text_008, draft.date)
+            endButton.text=draft.end.ifBlank { getString(R.string.editor_screen_text_009) }
+        }
+        startButton.setOnClickListener {
+            val draft=editorModel.state.value.draft
+            pickEventDate(getString(R.string.editor_screen_text_006),LocalDate.parse(draft.date)) { day ->
+                editorModel.update(draft.copy(date=day.toString(),
+                    end=draft.end.takeIf { it.isNotBlank() && LocalDate.parse(it)>=day }.orEmpty()))
+                updateDates()
+            }
+        }
+        endButton.setOnClickListener {
+            val draft=editorModel.state.value.draft
+            val start=LocalDate.parse(draft.date)
+            pickEventDate(getString(R.string.editor_screen_text_007),draft.end.takeIf(String::isNotBlank)?.let(LocalDate::parse) ?: start,start) {
+                editorModel.update(draft.copy(end=it.toString())); updateDates()
+            }
+        }
+        subtle(form,getString(R.string.editor_screen_text_010)) { editorModel.update(editorModel.state.value.draft.copy(end="")); updateDates() }
+        updateDates()
     }
-    else->db.save(kind,cleanTitle,notes,date=enteredDate?:LocalDate.now().toString(),tags=userTags,journalTarget=targetId,eventEnd=endDate)
-   }
-   dialog.dismiss()
-   after(id)
-  }}
-  dialog.show()
- }
-internal fun MainActivity.pickEventDate(label:String,initial:LocalDate,minimum:LocalDate?=null,selected:(LocalDate)->Unit){
-  val picker=DatePickerDialog(this,{_,year,month,day->selected(LocalDate.of(year,month+1,day))},
-   initial.year,initial.monthValue-1,initial.dayOfMonth)
-  if(minimum!=null)picker.datePicker.minDate=minimum.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-  picker.setTitle(label)
-  picker.show()
- }
-// 选择日记挂载对象，区别于普通事件附件。
-private fun MainActivity.chooseJournalTarget(current: Long?, save: (Long?) -> Unit) {
-  val items = accessibleMemories().filter { it.kind in listOf("photo","event") }.map(::pickOption)
-  val choices = listOf(PickOption("date", "照片", "仅关联日记日期")) + items
-  pickCards("关联照片、事件或日期",choices,setOf(current?.toString() ?: "date"),single=true) {
-   save(it.single().toLongOrNull())
-  }
- }
+    field(getString(R.string.editor_screen_text_011),initial.tags) {
+        editorModel.update(editorModel.state.value.draft.copy(tags=it))
+    }
+    if(kind=="journal") {
+        lateinit var targetButton:TextView
+        fun label() = uiData.get(editorModel.state.value.draft.target ?: -1)?.title ?: getString(R.string.editor_screen_text_012)
+        targetButton=subtle(form,getString(R.string.editor_screen_text_013, label())) {
+            val choices=listOf(PickOption("date","照片",getString(R.string.editor_screen_text_014)))+
+                accessibleMemories().filter { it.kind in setOf("photo","event") }.map(::pickOption)
+            pickCards(getString(R.string.editor_screen_text_015),choices,
+                setOf(editorModel.state.value.draft.target?.toString() ?: "date"),single=true) {
+                editorModel.update(editorModel.state.value.draft.copy(target=it.single().toLongOrNull()))
+                targetButton.text=getString(R.string.editor_screen_text_013, label())
+            }
+        }
+    }
+    val error=txt(form,"",13,false,red).apply { visibility=View.GONE }
+    val dialog=AlertDialog.Builder(this).setTitle(getString(R.string.editor_screen_text_018, if(initial.id==null)getString(R.string.editor_screen_text_016) else getString(R.string.editor_screen_text_017), kindName(kind)))
+        .setView(ScrollView(this).apply { addView(form) })
+        .setNegativeButton(getString(R.string.detail_screen_text_020)) { _,_ -> editorModel.cancel() }
+        .setPositiveButton(getString(R.string.detail_screen_text_021),null).create()
+    editorDialog=dialog
+    editorRenderer = { state ->
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.isEnabled=!state.saving
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.isEnabled=!state.saving
+        dialog.setCancelable(!state.saving)
+        error.text=state.error.orEmpty()
+        error.visibility=if(state.error==null)View.GONE else View.VISIBLE
+        if(state.savedId!=null) {
+            val id=state.savedId
+            editorModel.consumed()
+            editorRenderer=null; editorDialog=null
+            dialog.setOnDismissListener(null); dialog.dismiss()
+            after(id)
+        }
+    }
+    dialog.setOnShowListener {
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            if(title.text.isBlank())title.error=getString(R.string.editor_screen_text_019) else editorModel.save()
+        }
+        editorRenderer?.invoke(editorModel.state.value)
+    }
+    dialog.setOnDismissListener {
+        if(editorDialog===dialog) {
+            editorDialog=null; editorRenderer=null; editorModel.cancel()
+        }
+    }
+    dialog.show()
+}
+
+// 日期对话框仅负责展示；日期范围与保存校验仍由仓储执行。
+internal fun MainActivity.pickEventDate(label:String,initial:LocalDate,minimum:LocalDate?=null,selected:(LocalDate)->Unit) {
+    val picker=DatePickerDialog(this,{_,year,month,day -> selected(LocalDate.of(year,month+1,day)) },
+        initial.year,initial.monthValue-1,initial.dayOfMonth)
+    if(minimum!=null)picker.datePicker.minDate=minimum.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    picker.setTitle(label); picker.show()
+}

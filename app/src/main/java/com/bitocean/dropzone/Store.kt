@@ -4,16 +4,19 @@ package com.bitocean.dropzone
 import android.content.*
 import android.database.Cursor
 import android.database.sqlite.*
-import java.text.Normalizer
 import java.time.LocalDate
 
-data class Memory(val id:Long,val kind:String,val title:String,val body:String,val uri:String,val date:String,val tags:String,val ocr:String,val state:String,val automatic:Boolean,val hidden:Boolean,val labels:String,val labelsEn:String,
- val manualUri:String="",val albumUri:String="",val photoKey:String="",val ocrState:String="pending",val labelState:String="pending",val ocrRegions:String="",val titleSource:String="",
- val addedDate:String="",val occurredDate:String="",val journalTarget:Long?=null,val eventCover:Long?=null,val highlight:Boolean=false,
- val eventEndDate:String=""){
- val dateLabel:String get()=if(kind=="event"&&eventEndDate.isNotBlank())"$occurredDate 至 $eventEndDate" else date
-}
 class Store(context:Context): SQLiteOpenHelper(context,"memories.db",null,9) {
+ internal val appContext = context.applicationContext
+ // 平台层明确拒绝主线程 SQL，防止后续页面绕过后台入口。
+ override fun getReadableDatabase(): SQLiteDatabase {
+  check(android.os.Looper.myLooper()!=android.os.Looper.getMainLooper()) { "数据库读取必须在后台执行" }
+  return super.getReadableDatabase()
+ }
+ override fun getWritableDatabase(): SQLiteDatabase {
+  check(android.os.Looper.myLooper()!=android.os.Looper.getMainLooper()) { "数据库写入必须在后台执行" }
+  return super.getWritableDatabase()
+ }
  override fun onCreate(db:SQLiteDatabase) {
   db.execSQL("CREATE TABLE memory(id INTEGER PRIMARY KEY AUTOINCREMENT,kind TEXT,title TEXT,body TEXT,uri TEXT,date TEXT,tags TEXT,ocr TEXT DEFAULT '',state TEXT DEFAULT 'ready',automatic INTEGER DEFAULT 0,hidden INTEGER DEFAULT 0,labels TEXT DEFAULT '',labels_en TEXT DEFAULT '')")
   db.execSQL("CREATE UNIQUE INDEX source ON memory(uri) WHERE uri != '' AND kind='photo'")
@@ -58,17 +61,25 @@ class Store(context:Context): SQLiteOpenHelper(context,"memories.db",null,9) {
   "SELECT memory_id FROM visual_embedding WHERE model=?",arrayOf(model)
  ).use{rows->buildSet{while(rows.moveToNext())add(rows.getLong(0))}}
  fun writeVisualEmbedding(id:Long,model:String,vector:ByteArray){
+ try {
+
   writableDatabase.insertWithOnConflict("visual_embedding",null,ContentValues().apply{
    put("memory_id",id);put("model",model);put("vector",vector)
   },SQLiteDatabase.CONFLICT_REPLACE)
- }
+
+ } finally { if (!writableDatabase.inTransaction()) DataChanges.committed() }
+}
  // 逐条读取指定模型的向量，避免混用不同版本。
  fun scanVisualEmbeddings(model:String,read:(Long,ByteArray)->Unit){
   readableDatabase.rawQuery("SELECT memory_id,vector FROM visual_embedding WHERE model=?",arrayOf(model)).use{rows->
    while(rows.moveToNext())read(rows.getLong(0),rows.getBlob(1))
   }
  }
- fun clearVisualEmbeddings(){writableDatabase.delete("visual_embedding",null,null)}
+ fun clearVisualEmbeddings(){
+ try {
+writableDatabase.delete("visual_embedding",null,null)
+ } finally { if (!writableDatabase.inTransaction()) DataChanges.committed() }
+}
  private fun addReviewColumns(db:SQLiteDatabase){
   db.execSQL("ALTER TABLE memory ADD COLUMN added_date TEXT NOT NULL DEFAULT ''")
   db.execSQL("ALTER TABLE memory ADD COLUMN occurred_date TEXT NOT NULL DEFAULT ''")
@@ -91,6 +102,8 @@ class Store(context:Context): SQLiteOpenHelper(context,"memories.db",null,9) {
  fun all():List<Memory> = readableDatabase.rawQuery("SELECT * FROM memory ORDER BY id DESC",null).use { c -> buildList { while(c.moveToNext()) add(c.memory()) } }
  fun get(id:Long)=readableDatabase.rawQuery("SELECT * FROM memory WHERE id=?",arrayOf(id.toString())).use{if(it.moveToFirst())it.memory() else null}
  fun save(kind:String,title:String,body:String="",uri:String="",date:String=LocalDate.now().toString(),tags:String="",titleSource:String="",journalTarget:Long?=null,eventEnd:String?=null):Long=synchronized(photoLock) {
+ try {
+
   writableDatabase.insertOrThrow("memory",null,ContentValues().apply{
    put("kind",kind);put("title",title);put("body",body);put("uri",uri);put("date",date);put("tags",tags);put("title_source",titleSource)
    put("added_date",LocalDate.now().toString())
@@ -98,7 +111,9 @@ class Store(context:Context): SQLiteOpenHelper(context,"memories.db",null,9) {
    if(kind=="event")put("event_end_date",validateEventEnd(date,eventEnd))
    if(kind=="journal")put("journal_target",validJournalTarget(journalTarget))
   })
- }
+
+ } finally { if (!writableDatabase.inTransaction()) DataChanges.committed() }
+}
  fun edit(id:Long,kind:String,title:String,body:String,date:String?,tags:String,uri:String?,target:Long?,eventEnd:String?=null)=synchronized(photoLock){
   val existing=get(id)?:return@synchronized
   update(id,ContentValues().apply{
@@ -122,6 +137,8 @@ class Store(context:Context): SQLiteOpenHelper(context,"memories.db",null,9) {
  fun journalsFor(id:Long):List<Memory> = readableDatabase.rawQuery("SELECT * FROM memory WHERE kind='journal' AND journal_target=? ORDER BY id DESC",arrayOf(id.toString())).use{rows->buildList{while(rows.moveToNext())add(rows.memory())}}
  fun eventsFor(id:Long):List<Memory> = readableDatabase.rawQuery("SELECT memory.* FROM memory JOIN attachment ON memory.id=attachment.event WHERE attachment.item=? AND memory.kind='event' ORDER BY memory.id DESC",arrayOf(id.toString())).use{rows->buildList{while(rows.moveToNext())add(rows.memory())}}
  fun setEventMembers(event:Long,items:Set<Long>)=synchronized(photoLock){
+ try {
+
   val db=writableDatabase
   if(get(event)?.kind!="event")return@synchronized
   db.beginTransaction()
@@ -131,7 +148,9 @@ class Store(context:Context): SQLiteOpenHelper(context,"memories.db",null,9) {
    for(id in items-old)if(get(id)?.kind in listOf("photo","link","text","journal"))attach(event,id)
    db.setTransactionSuccessful()
   }finally{db.endTransaction()}
- }
+
+ } finally { if (!writableDatabase.inTransaction()) DataChanges.committed() }
+}
  fun setEventCover(event:Long,photo:Long?)=synchronized(photoLock){
   if(get(event)?.kind=="event"){
    update(event,ContentValues().apply{put("event_cover",photo?.takeIf{id->members(event).any{it.id==id&&it.kind=="photo"}})})
@@ -152,6 +171,8 @@ class Store(context:Context): SQLiteOpenHelper(context,"memories.db",null,9) {
  }
  // 将手动导入和相册扫描得到的同源照片归并。
  fun savePhoto(uri:String,key:String,title:String,date:String,fromAlbum:Boolean,verifiedAlias:String="",takenDate:String?=null):Long?=synchronized(photoLock){
+ try {
+
   if(fromAlbum&&(excluded(uri)||(key.isNotEmpty()&&excluded(key)))) return@synchronized null
   val matches=readableDatabase.rawQuery("SELECT * FROM memory WHERE kind='photo' AND (uri=? OR manual_uri=? OR album_uri=? OR (photo_key!='' AND photo_key IN (?,?)) OR (album_uri!='' AND album_uri IN (?,?))) ORDER BY automatic,id",arrayOf(uri,uri,uri,key,verifiedAlias,key,verifiedAlias)).use{rows->
    buildList{while(rows.moveToNext())add(rows.memory())}
@@ -183,10 +204,16 @@ class Store(context:Context): SQLiteOpenHelper(context,"memories.db",null,9) {
    else mergePhotos(existing,duplicates,values)
    existing.id
   }
- }
+
+ } finally { if (!writableDatabase.inTransaction()) DataChanges.committed() }
+}
  fun resolveManualIdentity(id:Long,manualUri:String,key:String){
+ try {
+
   writableDatabase.update("memory",ContentValues().apply{put("photo_key",key)},"id=? AND manual_uri=?",arrayOf(id.toString(),manualUri))
- }
+
+ } finally { if (!writableDatabase.inTransaction()) DataChanges.committed() }
+}
  // 合并重复记录时保留关联关系。
  private fun mergePhotos(primary:Memory,duplicates:List<Memory>,values:ContentValues){
   val entries=listOf(primary)+duplicates
@@ -231,11 +258,21 @@ class Store(context:Context): SQLiteOpenHelper(context,"memories.db",null,9) {
   resetAnalysis(this);put("state","unavailable")
  })
  fun clearAnalysis(){
+ try {
+
   writableDatabase.execSQL("UPDATE memory SET ocr='',labels='',labels_en='',ocr_regions='',ocr_state='pending',label_state='pending',state=CASE WHEN state='unavailable' THEN state ELSE 'ready' END WHERE kind='photo'")
   clearVisualEmbeddings()
- }
- fun update(id:Long,v:ContentValues) {writableDatabase.update("memory",v,"id=?",arrayOf(id.toString()))}
+
+ } finally { if (!writableDatabase.inTransaction()) DataChanges.committed() }
+}
+ fun update(id:Long,v:ContentValues) {
+ try {
+writableDatabase.update("memory",v,"id=?",arrayOf(id.toString()))
+ } finally { if (!writableDatabase.inTransaction()) DataChanges.committed() }
+}
  fun remove(id:Long,exclude:Boolean=true)=synchronized(photoLock) {
+ try {
+
   val db=writableDatabase
   db.beginTransaction()
   try {
@@ -250,9 +287,15 @@ class Store(context:Context): SQLiteOpenHelper(context,"memories.db",null,9) {
    db.execSQL("UPDATE memory SET event_cover=NULL WHERE event_cover=?",arrayOf(id))
    db.setTransactionSuccessful()
   }finally{db.endTransaction()}
- }
+
+ } finally { if (!writableDatabase.inTransaction()) DataChanges.committed() }
+}
  fun excluded(uri:String)=readableDatabase.rawQuery("SELECT 1 FROM excluded WHERE uri=?",arrayOf(uri)).use{it.moveToFirst()}
- fun attach(event:Long,item:Long){writableDatabase.execSQL("INSERT OR IGNORE INTO attachment VALUES(?,?)",arrayOf(event,item))}
+ fun attach(event:Long,item:Long){
+ try {
+writableDatabase.execSQL("INSERT OR IGNORE INTO attachment VALUES(?,?)",arrayOf(event,item))
+ } finally { if (!writableDatabase.inTransaction()) DataChanges.committed() }
+}
  private fun detach(event:Long,item:Long){
   writableDatabase.execSQL("DELETE FROM attachment WHERE event=? AND item=?",arrayOf(event,item))
   writableDatabase.execSQL("UPDATE memory SET event_cover=NULL WHERE id=? AND event_cover=?",arrayOf(event,item))
@@ -266,20 +309,24 @@ class Store(context:Context): SQLiteOpenHelper(context,"memories.db",null,9) {
  fun usesManualUri(uri:String):Boolean=readableDatabase.rawQuery("SELECT 1 FROM memory WHERE manual_uri=? LIMIT 1",arrayOf(uri)).use{it.moveToFirst()}
  fun manualUriForIdentity(key:String):String?=readableDatabase.rawQuery("SELECT manual_uri FROM memory WHERE photo_key=? AND manual_uri!='' LIMIT 1",arrayOf(key)).use{if(it.moveToFirst())it.getString(0) else null}
  fun clear(){
+ try {
+
   val db=writableDatabase
   db.beginTransaction()
   try{
    for(table in listOf("attachment","memory","excluded","milestone_link","milestone_collection","milestone","memory_theme","memory_reminder","photo_group_member","photo_group_scan","photo_group")) db.delete(table,null,null)
    db.setTransactionSuccessful()
   }finally{db.endTransaction()}
- }
+
+ } finally { if (!writableDatabase.inTransaction()) DataChanges.committed() }
+}
  fun localizeLabels()=synchronized(photoLock){
   all().filter{it.labelsEn.isNotBlank()&&it.state!="unavailable"}.forEach{m->
    val localized=LabelTranslator.localizeLine(m.labelsEn)
    if(m.labels!=localized)update(m.id,ContentValues().apply{put("labels",localized)})
   }
  }
- fun normalize(s:String)=Normalizer.normalize(s,Normalizer.Form.NFKC).lowercase()
+ fun normalize(s:String) = SearchTextRules.normalize(s)
  companion object {
   val photoLock=Any()
   fun resetAnalysis(values:ContentValues) {
@@ -288,12 +335,5 @@ class Store(context:Context): SQLiteOpenHelper(context,"memories.db",null,9) {
    values.put("label_state","pending")
   }
  }
- fun searchTerms(token:String):List<String> = when(normalize(token)) {
-  "people","person","human","人物","人像","人" -> listOf("people","person","human","woman","man","girl","boy","portrait","model","face","child","baby","fashion","clothing","dress","jeans","swimwear","beauty")
-  "building","architecture","建筑","建筑物" -> listOf("building","architecture","church","cathedral","tower","house","landmark")
-  "food","美食","食物","吃的" -> listOf("food","dish","dessert","bread","ingredient","tableware","cup","saucer","cookie","drink")
-  "animal","animals","动物" -> listOf("animal","bird","insect","butterfly","dog","cat","fish","wing")
-  "scenery","landscape","风景","景色" -> listOf("scenery","landscape","sky","beach","sea","ocean","flower","plant","field","mountain","sunset","nature")
-  else -> listOf(normalize(token))
- }
+ fun searchTerms(token:String) = SearchTextRules.searchTerms(token)
 }

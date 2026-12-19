@@ -25,7 +25,7 @@ internal fun MainActivity.headerAction(top: LinearLayout, title: String) {
         "DropZone" -> txt(top, "DropZone", 20, false, muted).typeface = Typeface.create("cursive", Typeface.NORMAL)
         "流沙" -> txt(top, LocalDate.now().format(DateTimeFormatter.ofPattern("MM / dd")), 16, false, muted)
         "记忆搜索" -> icon(top, R.drawable.ic_add, 44) { importPage() }.apply {
-            contentDescription = "添加资料"
+            contentDescription = getString(R.string.home_screen_text_006)
             setPadding(dp(10),dp(10),dp(10),dp(10))
         }
     }

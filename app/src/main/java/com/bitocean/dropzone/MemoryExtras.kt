@@ -19,11 +19,19 @@ internal class MemoryExtras(private val store: Store) {
     }
 
     fun saveTheme(name: String, id: Long? = null) {
+ try {
+
         if (id == null) db.execSQL("INSERT INTO memory_theme(name) VALUES(?)", arrayOf<Any?>(name))
         else db.execSQL("UPDATE memory_theme SET name=? WHERE id=?", arrayOf<Any?>(name, id))
-    }
 
-    fun deleteTheme(id: Long) { db.execSQL("DELETE FROM memory_theme WHERE id=?", arrayOf<Any?>(id)) }
+ } finally { if (!db.inTransaction()) DataChanges.committed() }
+}
+
+    fun deleteTheme(id: Long) {
+ try {
+ db.execSQL("DELETE FROM memory_theme WHERE id=?", arrayOf<Any?>(id))
+ } finally { if (!db.inTransaction()) DataChanges.committed() }
+}
     fun milestones(theme: Long) = readMilestones("theme", theme)
     fun milestone(id: Long) = readMilestones("id", id).singleOrNull()
 
@@ -37,6 +45,8 @@ internal class MemoryExtras(private val store: Store) {
     }
 
     fun saveMilestone(theme: Long, id: Long?, title: String, day: LocalDate, body: String): Long {
+ try {
+
         if (id == null) return db.compileStatement("INSERT INTO milestone(theme,title,day,body) VALUES(?,?,?,?)").use {
             it.bindLong(1, theme)
             it.bindString(2, title)
@@ -46,9 +56,15 @@ internal class MemoryExtras(private val store: Store) {
         }
         db.execSQL("UPDATE milestone SET title=?,day=?,body=? WHERE id=?", arrayOf<Any?>(title, day.toString(), body, id))
         return id
-    }
 
-    fun deleteMilestone(id: Long) { db.execSQL("DELETE FROM milestone WHERE id=?", arrayOf<Any?>(id)) }
+ } finally { if (!db.inTransaction()) DataChanges.committed() }
+}
+
+    fun deleteMilestone(id: Long) {
+ try {
+ db.execSQL("DELETE FROM milestone WHERE id=?", arrayOf<Any?>(id))
+ } finally { if (!db.inTransaction()) DataChanges.committed() }
+}
     fun links(id: Long) = ids("SELECT item FROM milestone_link WHERE milestone=?", id.toString())
 
     fun collectionLinks(id: Long) = db.rawQuery(
@@ -88,16 +104,28 @@ internal class MemoryExtras(private val store: Store) {
     }
 
     fun saveReminder(reminder: Reminder, zone: String) {
+ try {
+
         db.execSQL("INSERT OR REPLACE INTO memory_reminder VALUES(?,?,?,?,?,?,?)",
             arrayOf<Any?>(reminder.target.kind, reminder.target.id, reminder.target.collection, reminder.time, zone, reminder.state, reminder.version))
-    }
+
+ } finally { if (!db.inTransaction()) DataChanges.committed() }
+}
 
     fun setReminderState(reminder: Reminder, state: String) {
+ try {
+
         db.execSQL("UPDATE memory_reminder SET state=? WHERE target_type=? AND target_id=? AND version=?",
             arrayOf<Any?>(state, reminder.target.kind, reminder.target.id, reminder.version))
-    }
 
-    fun deleteReminder(target: ReminderTarget) { db.execSQL("DELETE FROM memory_reminder WHERE target_type=? AND target_id=?", arrayOf<Any?>(target.kind, target.id)) }
+ } finally { if (!db.inTransaction()) DataChanges.committed() }
+}
+
+    fun deleteReminder(target: ReminderTarget) {
+ try {
+ db.execSQL("DELETE FROM memory_reminder WHERE target_type=? AND target_id=?", arrayOf<Any?>(target.kind, target.id))
+ } finally { if (!db.inTransaction()) DataChanges.committed() }
+}
 
     fun groups(kind: String) = db.rawQuery("SELECT g.id,g.name,m.lat,m.lon FROM photo_group g LEFT JOIN photo_group_member m ON m.rowid=(SELECT rowid FROM photo_group_member WHERE group_id=g.id AND manual=0 AND suppressed=0 AND lat IS NOT NULL ORDER BY item LIMIT 1) WHERE g.kind=? ORDER BY g.id", arrayOf(kind)).use { c ->
         buildList {
@@ -111,7 +139,11 @@ internal class MemoryExtras(private val store: Store) {
             put("kind", kind); put("name", name)
         })
 
-    fun renameGroup(id: Long, name: String) { db.execSQL("UPDATE photo_group SET name=? WHERE id=?", arrayOf<Any?>(name, id)) }
+    fun renameGroup(id: Long, name: String) {
+ try {
+ db.execSQL("UPDATE photo_group SET name=? WHERE id=?", arrayOf<Any?>(name, id))
+ } finally { if (!db.inTransaction()) DataChanges.committed() }
+}
     fun members(id: Long) = ids("SELECT DISTINCT item FROM photo_group_member WHERE group_id=? AND suppressed=0", id.toString())
     fun scanned(kind: String) = ids("SELECT item FROM photo_group_scan WHERE kind=?", kind)
     private fun ids(sql: String, arg: String) = db.rawQuery(sql, arrayOf(arg)).use { c ->
@@ -140,17 +172,29 @@ internal class MemoryExtras(private val store: Store) {
     ).use { c -> buildList { while (c.moveToNext()) add(c.getInt(0) to c.getBlob(1)) } }
 
     fun saveFaceBounds(item: Long, slot: Int, bounds: String) {
+ try {
+
         db.execSQL("UPDATE photo_group_member SET face_bounds=? WHERE kind='face' AND item=? AND slot=? AND suppressed=0",
             arrayOf<Any?>(bounds, item, slot))
-    }
+
+ } finally { if (!db.inTransaction()) DataChanges.committed() }
+}
 
     fun addMember(kind: String, item: Long, slot: Int, group: Long, vector: ByteArray? = null, manual: Boolean = false, latitude: Double? = null, longitude: Double? = null, faceBounds: String? = null) {
+ try {
+
         db.execSQL("INSERT OR REPLACE INTO photo_group_member VALUES(?,?,?,?,?,?,0,?,?,?)", arrayOf<Any?>(kind, item, slot, group, vector, if (manual) 1 else 0, latitude, longitude, faceBounds))
-    }
+
+ } finally { if (!db.inTransaction()) DataChanges.committed() }
+}
 
     fun hasScan(kind: String, item: Long) = db.rawQuery("SELECT 1 FROM photo_group_scan WHERE kind=? AND item=?", arrayOf(kind,item.toString())).use { it.moveToFirst() }
 
-    fun finishScan(kind: String, item: Long) { db.execSQL("INSERT OR IGNORE INTO photo_group_scan VALUES(?,?)", arrayOf<Any?>(kind, item)) }
+    fun finishScan(kind: String, item: Long) {
+ try {
+ db.execSQL("INSERT OR IGNORE INTO photo_group_scan VALUES(?,?)", arrayOf<Any?>(kind, item))
+ } finally { if (!db.inTransaction()) DataChanges.committed() }
+}
 
     fun setPlace(item: Long, group: Long?) = synchronized(Store.photoLock) {
         if (store.get(item)?.kind != "photo") return@synchronized
@@ -163,9 +207,13 @@ internal class MemoryExtras(private val store: Store) {
     }
 
     fun moveMember(group: Long, item: Long, destination: Long?) = synchronized(Store.photoLock) {
+ try {
+
         if (destination == null) db.execSQL("UPDATE photo_group_member SET suppressed=1,vector=NULL,face_bounds=NULL,manual=1,lat=NULL,lon=NULL WHERE group_id=? AND item=?", arrayOf<Any?>(group, item))
         else db.execSQL("UPDATE photo_group_member SET group_id=?,manual=1,lat=NULL,lon=NULL WHERE group_id=? AND item=? AND suppressed=0", arrayOf<Any?>(destination, group, item))
-    }
+
+ } finally { if (!db.inTransaction()) DataChanges.committed() }
+}
 
     // 在照片锁内合并分组，避免与后台分组交错。
     fun mergeGroups(group: Long, destination: Long) = synchronized(Store.photoLock) {
@@ -190,10 +238,14 @@ internal class MemoryExtras(private val store: Store) {
 
     // 将相关写入作为一个整体提交。
     fun transaction(block: () -> Unit) {
+ try {
+
         val database = db
         database.beginTransaction()
         try { block(); database.setTransactionSuccessful() } finally { database.endTransaction() }
-    }
+
+ } finally { if (!db.inTransaction()) DataChanges.committed() }
+}
 
     companion object {
 

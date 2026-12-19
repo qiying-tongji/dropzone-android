@@ -17,8 +17,6 @@ import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
-import java.time.ZoneId
-import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 class ReminderWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
@@ -81,17 +79,14 @@ class ReminderWorker(context: Context, params: WorkerParameters) : Worker(contex
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
         // 按提醒标识安排后台任务。
-        internal fun schedule(context: Context, extras: MemoryExtras, target: ReminderTarget, time: Long) {
-            synchronized(Store.photoLock) {
-                val reminder = Reminder(target, time, "pending", UUID.randomUUID().toString())
-                extras.saveReminder(reminder, ZoneId.systemDefault().id)
-                val work = OneTimeWorkRequestBuilder<ReminderWorker>()
-                    .setInputData(workDataOf("type" to target.kind, "id" to target.id, "collection" to target.collection, "version" to reminder.version))
-                    .setInitialDelay((time - System.currentTimeMillis()).coerceAtLeast(0), TimeUnit.MILLISECONDS)
-                    .addTag(TAG).build()
-                WorkManager.getInstance(context).enqueueUniqueWork(key(target), ExistingWorkPolicy.REPLACE, work)
-                context.getSystemService(NotificationManager::class.java).cancel(key(target), 0)
-            }
+        internal fun enqueue(context: Context, reminder: Reminder) {
+            val target = reminder.target
+            val work = OneTimeWorkRequestBuilder<ReminderWorker>()
+                .setInputData(workDataOf("type" to target.kind, "id" to target.id, "collection" to target.collection, "version" to reminder.version))
+                .setInitialDelay((reminder.time - System.currentTimeMillis()).coerceAtLeast(0), TimeUnit.MILLISECONDS)
+                .addTag(TAG).build()
+            WorkManager.getInstance(context).enqueueUniqueWork(key(target), ExistingWorkPolicy.REPLACE, work).result.get()
+            context.getSystemService(NotificationManager::class.java).cancel(key(target), 0)
         }
 
         internal fun cancel(context: Context, target: ReminderTarget) {

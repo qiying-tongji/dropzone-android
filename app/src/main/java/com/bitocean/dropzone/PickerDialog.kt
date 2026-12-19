@@ -17,10 +17,10 @@ internal fun MainActivity.pickOption(item: Memory): PickOption {
   val category = when (item.kind) {
    "photo" -> "照片"
    "event" -> "事件"
-   else -> "其他"
+   else -> getString(R.string.picker_dialog_text_001)
   }
   val photo = if (item.kind == "photo") item else coverOf(item)
-  val caption = if (item.kind == "photo") item.occurredDate.ifBlank { "拍摄日期未知" } else item.title
+  val caption = if (item.kind == "photo") item.occurredDate.ifBlank { getString(R.string.picker_dialog_text_002) } else item.title
   return PickOption(item.id.toString(), category, item.title, photo, caption)
  }
 
@@ -42,8 +42,8 @@ internal fun MainActivity.pickCards(title: String, options: List<PickOption>, se
   }
   panel.addView(grid)
   val dialog = AlertDialog.Builder(this).setTitle(title).setView(panel)
-   .setNegativeButton("取消",null).apply {
-    if (!single) setPositiveButton("保存") { _,_ -> save(chosen) }
+   .setNegativeButton(getString(R.string.detail_screen_text_020),null).apply {
+    if (!single) setPositiveButton(getString(R.string.detail_screen_text_021)) { _,_ -> save(chosen) }
    }.create()
 
   fun show(page: String) {
@@ -97,7 +97,7 @@ internal fun MainActivity.pickCards(title: String, options: List<PickOption>, se
      (cell.getChildAt(1) as TextView).text = option.caption
      val checked = option.key in chosen
      preview.getChildAt(1).visibility = if (checked) View.VISIBLE else View.INVISIBLE
-     cell.contentDescription = option.label + if (checked) "，已选择" else ""
+     cell.contentDescription = option.label + if (checked) getString(R.string.picker_dialog_text_003) else ""
      cell.setOnClickListener {
       if (single) {
        dialog.dismiss()
@@ -112,16 +112,16 @@ internal fun MainActivity.pickCards(title: String, options: List<PickOption>, se
    }
   }
 
-  if (pages.isEmpty()) txt(panel,"没有可选择的资料",14,false,muted)
+  if (pages.isEmpty()) txt(panel,getString(R.string.picker_dialog_text_004),14,false,muted)
   show(options.firstOrNull { single && it.key in chosen }?.tab ?: pages.keys.firstOrNull().orEmpty())
   dialog.show()
  }
 
 internal fun MainActivity.showFaceCover(parent: LinearLayout, groupId: Long, visible: Map<Long,Memory>, size: Int) {
-  val cover = extras.faceCovers(groupId).firstOrNull { it.item in visible }
+  val cover = uiExtras.faceCovers(groupId).firstOrNull { it.item in visible }
   val source = cover?.let { visible[it.item] }
   val image = ImageView(this).apply {
-   contentDescription = if (cover == null) "暂无可用的人脸封面" else "该分组的人脸封面"
+   contentDescription = if (cover == null) getString(R.string.picker_dialog_text_005) else getString(R.string.picker_dialog_text_006)
    scaleType = ImageView.ScaleType.CENTER_CROP
    background = shape(pale, size / 2)
    clipToOutline = true
@@ -177,8 +177,8 @@ private fun MainActivity.loadFaceCrop(image: ImageView, source: Memory, encodedB
  }
 
 internal fun MainActivity.groupOption(kind: String, group: PhotoGroup, visible: Map<Long,Memory>): PickOption {
-  val cover = if (kind == PhotoGroupingWorker.FACE) extras.faceCovers(group.id).firstOrNull { it.item in visible } else null
+  val cover = if (kind == PhotoGroupingWorker.FACE) uiExtras.faceCovers(group.id).firstOrNull { it.item in visible } else null
   val photo = if (kind == PhotoGroupingWorker.FACE) cover?.let { visible[it.item] }
-   else extras.members(group.id).firstNotNullOfOrNull { visible[it] }
-  return PickOption(group.id.toString(),"分组",groupName(kind,group),photo,faceBounds=cover?.bounds)
+   else uiExtras.members(group.id).firstNotNullOfOrNull { visible[it] }
+  return PickOption(group.id.toString(),getString(R.string.photo_group_screen_text_027),groupName(kind,group),photo,faceBounds=cover?.bounds)
  }

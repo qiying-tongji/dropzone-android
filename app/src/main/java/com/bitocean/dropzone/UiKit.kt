@@ -28,8 +28,14 @@ internal fun MainActivity.primary(p:ViewGroup,s:String,click:()->Unit)=txt(p,s,1
 
 // 重建页面时同步更新返回行为与导航状态。
 internal fun MainActivity.frame(title:String,back:Boolean=false,nav:Boolean=true,backAction:(()->Unit)?=null):ScrollView{
+  searchRenderer = null
+  searchModel.deactivate()
+  detailRenderer = null
+  detailModel.deactivate()
+  pageRefresh = null
   groupWork?.removeObservers(this);groupWork=null
   screen=title
+  navigator.enter(title,if(back)(backAction?:{render()})else null)
   shownPhoto=null
   refreshReviewPage=null
   currentBack=if(back)(backAction?:{render()})else null
@@ -39,25 +45,26 @@ internal fun MainActivity.frame(title:String,back:Boolean=false,nav:Boolean=true
       ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
           val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
           val keyboard = insets.getInsets(WindowInsetsCompat.Type.ime())
-          view.setPadding(dp(18) + bars.left, dp(6) + bars.top,
-              dp(18) + bars.right, maxOf(bars.bottom, keyboard.bottom))
+          view.setPadding(resources.getDimensionPixelSize(R.dimen.page_padding) + bars.left, dp(6) + bars.top,
+              resources.getDimensionPixelSize(R.dimen.page_padding) + bars.right, maxOf(bars.bottom, keyboard.bottom))
           insets
       }
   }
-  setContentView(root)
+  pageHost.removeAllViews()
+  pageHost.addView(root,android.widget.FrameLayout.LayoutParams(-1,-1))
   root.requestApplyInsets()
   val top=row(root).apply{setPadding(dp(4),dp(4),dp(4),dp(2))}
-  if(back)icon(top,R.drawable.ic_back,24,navy,currentBack).apply{contentDescription="返回";setPadding(dp(11),dp(11),dp(11),dp(11));layoutParams=LinearLayout.LayoutParams(dp(48),dp(48));isClickable=true;isFocusable=true}
-  txt(top,when(title){"DropZone"->"你好，朋友！";"设置与隐私"->"设置";"记忆搜索"->"碎片拾取";else->title},if(nav)26 else 21,true).apply{layoutParams=LinearLayout.LayoutParams(0,dp(48),1f);gravity=Gravity.CENTER_VERTICAL}
+  if(back)icon(top,R.drawable.ic_back,24,navy,currentBack).apply{contentDescription=getString(R.string.ui_kit_text_001);setPadding(dp(11),dp(11),dp(11),dp(11));layoutParams=LinearLayout.LayoutParams(dp(48),dp(48));isClickable=true;isFocusable=true}
+  txt(top,when(title){"DropZone"->getString(R.string.ui_kit_text_002);"设置与隐私"->"设置";"记忆搜索"->getString(R.string.ui_kit_text_003);else->title},if(nav)26 else 21,true).apply{layoutParams=LinearLayout.LayoutParams(0,dp(48),1f);gravity=Gravity.CENTER_VERTICAL}
   if(nav) headerAction(top,title)
-  val scroll=ScrollView(this).apply{isFillViewport=true;overScrollMode=View.OVER_SCROLL_NEVER;clipToPadding=false};root.addView(scroll,LinearLayout.LayoutParams(-1,0,1f));content=col();content.setPadding(0,0,0,dp(24));scroll.addView(content)
+  val scroll=ScrollView(this).apply{isFillViewport=true;overScrollMode=View.OVER_SCROLL_NEVER;clipToPadding=false};root.addView(scroll,LinearLayout.LayoutParams(-1,0,1f));content=col();content.setPadding(0,0,0,resources.getDimensionPixelSize(R.dimen.content_bottom_padding));scroll.addView(content)
   if(nav)bottomNav()
   return scroll
  }
 
-internal fun MainActivity.section(title:String,count:String?=null,click:(()->Unit)?=null){val r=row(content).apply{setPadding(dp(2),dp(20),dp(2),dp(8))};txt(r,title,19,true);if(count!=null)chip(r,count);r.addView(Space(this),LinearLayout.LayoutParams(0,1,1f));if(click!=null)txt(r,"查看全部",12,true).apply{setOnClickListener{click()}}}
+internal fun MainActivity.section(title:String,count:String?=null,click:(()->Unit)?=null){val r=row(content).apply{setPadding(dp(2),dp(20),dp(2),dp(8))};txt(r,title,19,true);if(count!=null)chip(r,count);r.addView(Space(this),LinearLayout.LayoutParams(0,1,1f));if(click!=null)txt(r,getString(R.string.ui_kit_text_004),12,true).apply{setOnClickListener{click()}}}
 
-internal fun MainActivity.empty(title:String,sub:String,click:()->Unit){val b=card(content,18).apply{background=shape(surface,16)};txt(b,title,16,true);gap(b,5);txt(b,sub,13,false,muted);gap(b,12);subtle(b,"开始添加"){click()}}
+internal fun MainActivity.empty(title:String,sub:String,click:()->Unit){val b=card(content,18).apply{background=shape(surface,16)};txt(b,title,16,true);gap(b,5);txt(b,sub,13,false,muted);gap(b,12);subtle(b,getString(R.string.ui_kit_text_005)){click()}}
 
 // 复用资料行的摘要、图标和点击处理。
 internal fun MainActivity.memoryRow(m:Memory,evidence:String?=null,parent:ViewGroup=content,back:()->Unit={render()},review:Boolean=false){
@@ -69,7 +76,7 @@ internal fun MainActivity.memoryRow(m:Memory,evidence:String?=null,parent:ViewGr
   val info=col(r).apply{setPadding(dp(12),dp(1),0,0);layoutParams=LinearLayout.LayoutParams(0,-2,1f)};txt(info,m.title,15,true);gap(info,5);txt(info,"${kindName(m.kind)} · ${sourceName(m)}",11,false,muted);gap(info,4)
   if(m.kind=="event"&&m.dateLabel.isNotBlank())txt(info,m.dateLabel,11,false,muted)
   if(m.kind!="event"||m.body.isNotBlank()||evidence!=null)txt(info,evidence?:summary(m),12,false,if(evidence==null)muted else blue)
-  if(isUnsorted(m)){gap(info,5);txt(info,"未整理 · 点开整理",10,true,blue).apply{setPadding(dp(7),dp(3),dp(7),dp(3));background=shape(pale,8);layoutParams=LinearLayout.LayoutParams(-2,-2)}}
+  if(isUnsorted(m)){gap(info,5);txt(info,getString(R.string.ui_kit_text_006),10,true,blue).apply{setPadding(dp(7),dp(3),dp(7),dp(3));background=shape(pale,8);layoutParams=LinearLayout.LayoutParams(-2,-2)}}
   parent.addView(View(this).apply{setBackgroundColor(line)},LinearLayout.LayoutParams(-1,dp(1)))
  }
 // 为预览加载缩略图。
@@ -88,7 +95,7 @@ internal fun MainActivity.loadImage(view: ImageView, uri: String, maxSide: Int =
    }.getOrNull()
    runOnUiThread {
     if (bitmap != null) {
-     if (alive && view.tag == request) view.setImageBitmap(bitmap) else bitmap.recycle()
+     if (alive && view.isAttachedToWindow && view.tag == request) view.setImageBitmap(bitmap) else bitmap.recycle()
     }
    }
   }
@@ -96,22 +103,22 @@ internal fun MainActivity.loadImage(view: ImageView, uri: String, maxSide: Int =
 
 internal fun MainActivity.kindName(k:String)=mapOf("photo" to "照片","link" to "链接","text" to "文字","journal" to "日记","event" to "事件")[k]?:k
 internal fun MainActivity.kindRes(k:String)=when(k){"photo"->R.drawable.ic_photo;"link"->R.drawable.ic_link;else->R.drawable.ic_note}
-internal fun MainActivity.collectionIcon(n:String)=mapOf("人物" to "人","风景" to "景","建筑" to "建","动物" to "物","美食" to "食","文字图片" to "字","旅行" to "旅","购物" to "购","学习" to "学","工作" to "工","重要" to "★")[n]?:"集"
+internal fun MainActivity.collectionIcon(n:String)=mapOf("人物" to getString(R.string.ui_kit_text_007),"风景" to getString(R.string.ui_kit_text_008),"建筑" to getString(R.string.ui_kit_text_009),"动物" to getString(R.string.ui_kit_text_010),"美食" to getString(R.string.ui_kit_text_011),"文字图片" to getString(R.string.ui_kit_text_012),"旅行" to getString(R.string.ui_kit_text_013),"购物" to getString(R.string.ui_kit_text_014),"学习" to getString(R.string.ui_kit_text_015),"工作" to getString(R.string.ui_kit_text_016),"重要" to "★")[n]?:getString(R.string.ui_kit_text_017)
 internal fun MainActivity.sourceName(m:Memory)=when(m.kind){
   "photo"->when{
-   m.manualUri.isNotEmpty()&&m.albumUri.isNotEmpty()->"手选＋相册索引"
+   m.manualUri.isNotEmpty()&&m.albumUri.isNotEmpty()->getString(R.string.ui_kit_text_018)
    m.albumUri.isNotEmpty()->"相册索引"
-   else->"手动添加"
+   else->getString(R.string.ui_kit_text_019)
   }
-  "link"->"分享链接"
-  "journal"->"记忆日记"
-  "event"->"事件合集"
-  else->"手动保存"
+  "link"->getString(R.string.ui_kit_text_020)
+  "journal"->getString(R.string.ui_kit_text_021)
+  "event"->getString(R.string.ui_kit_text_022)
+  else->getString(R.string.ui_kit_text_023)
  }
 internal fun MainActivity.analysisStatus(state:String,subject:String)=when(state){
-  "pending"->"待识别"
-  "failed"->"识别失败，可重试"
-  else->"未识别到$subject"
+  "pending"->getString(R.string.ui_kit_text_024)
+  "failed"->getString(R.string.ui_kit_text_025)
+  else->getString(R.string.ui_kit_text_026, subject)
  }
-internal fun MainActivity.summary(m:Memory)=when{m.state=="processing"->"正在识别文字与画面…";m.state=="partial"->"部分结果可搜索";m.state=="failed"->"识别失败，点按查看并重试";m.state=="unavailable"->"原始照片暂不可用";m.body.isNotBlank()->m.body.take(60);m.ocr.isNotBlank()->m.ocr.take(60);m.labels.isNotBlank()->m.labels.take(60);m.uri.isNotBlank()&&m.kind=="link"->m.uri.take(60);else->m.date}
+internal fun MainActivity.summary(m:Memory)=when{m.state=="processing"->getString(R.string.ui_kit_text_027);m.state=="partial"->getString(R.string.ui_kit_text_028);m.state=="failed"->getString(R.string.ui_kit_text_029);m.state=="unavailable"->getString(R.string.ui_kit_text_030);m.body.isNotBlank()->m.body.take(60);m.ocr.isNotBlank()->m.ocr.take(60);m.labels.isNotBlank()->m.labels.take(60);m.uri.isNotBlank()&&m.kind=="link"->m.uri.take(60);else->m.date}
 internal fun MainActivity.toast(s:String)=Toast.makeText(this,s,Toast.LENGTH_LONG).show()

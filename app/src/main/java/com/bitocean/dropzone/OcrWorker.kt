@@ -21,6 +21,8 @@ class OcrWorker(context:Context,params:WorkerParameters):Worker(context,params) 
   val prefs=applicationContext.getSharedPreferences("settings",0)
   val id=inputData.getLong("id",-1)
   val epoch=inputData.getLong("epoch",-1)
+  // 恢复出的过期任务在打开数据库或初始化识别器之前退出。
+  if(isStopped||!prefs.getBoolean("ocr",false)||prefs.getLong("epoch",0)!=epoch)return Result.success()
   val store=Store(applicationContext)
   val photos=PhotoLibrary(applicationContext,store)
   val recognizer=TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build())

@@ -6,6 +6,7 @@ import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import android.content.Context
 import android.graphics.ColorSpace
+import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.net.Uri
 import java.io.File
@@ -20,20 +21,23 @@ internal class ClipModels(context:Context){
  private val text=File(folder,"text.onnx")
  private val vocab=File(folder,"vocab.txt")
  private val environment by lazy{OrtEnvironment.getEnvironment()}
- val ready:Boolean get()=File(folder,"rn50-fp32-v1.ready").isFile&&image.length()==153198835L&&
-  text.length()==154724276L&&vocab.length()==109540L
+ val ready:Boolean get()=File(folder,"rn50-fp32-v1.ready").isFile&&image.length()==153198493L&&
+  text.length()==154723787L&&vocab.length()==109540L
 
  fun imageSession()=session(image)
+ fun textSession()=session(text)
+ private val tokenizer by lazy{ClipTokenizer(vocab.readLines())}
  private fun session(model:File):OrtSession=OrtSession.SessionOptions().use{options->
   options.setIntraOpNumThreads(2)
   environment.createSession(model.absolutePath,options)
  }
  fun textEmbedding(query:String):FloatArray {
-  val tokens=ClipTokenizer(vocab.readLines()).encode(query)
-  return session(text).use{model->
-   OnnxTensor.createTensor(environment,LongBuffer.wrap(tokens),longArrayOf(1,52)).use{input->
-    run(model,"tokens",input)
-   }
+  return textSession().use{model->textEmbedding(model,query)}
+ }
+ fun textEmbedding(model:OrtSession,query:String):FloatArray {
+  val tokens=tokenizer.encode(query)
+  return OnnxTensor.createTensor(environment,LongBuffer.wrap(tokens),longArrayOf(1,52)).use{input->
+   run(model,"tokens",input)
   }
  }
  // 将图片转换为模型输入，输出可与文本比较的向量。
@@ -44,9 +48,13 @@ internal class ClipModels(context:Context){
    decoder.allocator=ImageDecoder.ALLOCATOR_SOFTWARE
    decoder.setTargetColorSpace(ColorSpace.get(ColorSpace.Named.SRGB))
   }
+  return try{imageEmbedding(model,bitmap)}finally{bitmap.recycle()}
+ }
+ fun imageEmbedding(model:OrtSession,source:Bitmap):FloatArray {
+  val bitmap=Bitmap.createScaledBitmap(source,224,224,true)
   val plane=224*224
   val pixels=IntArray(plane)
-  try{bitmap.getPixels(pixels,0,224,0,0,224,224)}finally{bitmap.recycle()}
+  try{bitmap.getPixels(pixels,0,224,0,0,224,224)}finally{if(bitmap!==source)bitmap.recycle()}
   val values=FloatArray(3*plane)
   for(i in pixels.indices){
    val pixel=pixels[i]

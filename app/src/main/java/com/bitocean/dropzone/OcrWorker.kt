@@ -4,6 +4,7 @@ package com.bitocean.dropzone
 import android.content.Context
 import android.content.ContentValues
 import android.net.Uri
+import android.util.Log
 import androidx.work.*
 import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.common.InputImage
@@ -43,6 +44,8 @@ class OcrWorker(context:Context,params:WorkerParameters):Worker(context,params) 
    val image=InputImage.fromFilePath(applicationContext,Uri.parse(item.uri))
    val textResult=runCatching{Tasks.await(recognizer.process(image),60,TimeUnit.SECONDS)}
    val labelResult=runCatching{Tasks.await(labeler.process(image),60,TimeUnit.SECONDS)}
+   textResult.exceptionOrNull()?.let{Log.e("DropZoneRecognition","OCR failed for memory $id",it)}
+   labelResult.exceptionOrNull()?.let{Log.e("DropZoneRecognition","Image labeling failed for memory $id",it)}
    val detected=labelResult.getOrNull().orEmpty().sortedByDescending{it.confidence}.take(8)
    val labelsEn=detected.joinToString(" · "){"${it.text} ${(it.confidence*100).roundToInt()}%"}
    val labels=LabelTranslator.localizeLine(labelsEn)
@@ -73,8 +76,14 @@ class OcrWorker(context:Context,params:WorkerParameters):Worker(context,params) 
      put("state",if(bothFailed)"failed" else if(textResult.isFailure||labelResult.isFailure)"partial" else "ready")
     })
    }
-   return if(bothFailed&&runAttemptCount<2)Result.retry() else Result.success()
-  } catch(_:Exception){
+   val partialFailure=textResult.isFailure||labelResult.isFailure
+   return when{
+    partialFailure&&runAttemptCount<2 -> Result.retry()
+    bothFailed -> Result.failure()
+    else -> Result.success()
+   }
+  } catch(error:Exception){
+   Log.e("DropZoneRecognition","Recognition failed for memory $id",error)
    synchronized(Store.photoLock){
     val eligible=current(source)?:return Result.success()
     if(!photos.readable(Uri.parse(eligible.uri)))store.markUnavailable(id)

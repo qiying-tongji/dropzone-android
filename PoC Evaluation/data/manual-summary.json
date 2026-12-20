@@ -1,0 +1,11 @@
+{
+  "images": 1000,
+  "queries": 50,
+  "timed_runs": 500,
+  "index_ms": 395601,
+  "hit_rate": 0.36,
+  "precision_at_5": 0.268,
+  "recall_at_5": 0.134,
+  "p95_ms": 208.982455,
+  "empty_results": 30
+}

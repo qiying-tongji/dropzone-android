@@ -6,6 +6,12 @@ android {
     defaultConfig { applicationId = "com.bitocean.dropzone"; minSdk = 29; targetSdk = 35; versionCode = 1; versionName = "0.1.0" }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     defaultConfig { testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
+    buildTypes {
+        getByName("debug") {
+            if (providers.gradleProperty("searchLatency").isPresent) applicationIdSuffix = ".latency"
+            if (providers.gradleProperty("mixedPoc").isPresent) applicationIdSuffix = ".mixedpoc"
+        }
+    }
 }
 // 两种构建变体都执行同一套规则与状态测试，覆盖正式版适配。
 androidComponents {

@@ -52,7 +52,6 @@ internal class ReminderRepository(
 
     private fun validate(target: ReminderTarget) {
         require(when (target.kind) {
-            "milestone" -> extras.milestone(target.id) != null
             "collection" -> target.collection.isNotBlank()
             "memory" -> store.get(target.id)?.let {
                 photos.accessible(it) && (it.kind != "photo" || photos.readable(Uri.parse(it.uri)))

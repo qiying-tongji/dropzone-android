@@ -37,7 +37,7 @@
     <string name="detail_screen_text_014" formatted="false">编辑标题、文字与标签</string>
     <string name="detail_screen_text_015" formatted="false">允许出现在回顾</string>
     <string name="detail_screen_text_016" formatted="false">从回顾中隐藏</string>
-    <string name="detail_screen_text_017" formatted="false">移除这条记忆</string>
+    <string name="detail_screen_text_017" formatted="false">移入最近删除</string>
     <string name="detail_screen_text_018" formatted="false">可以多选；保存后这条内容就不再显示为“未整理”。</string>
     <string name="detail_screen_text_019" formatted="false">其他标签，用空格分隔</string>
     <string name="detail_screen_text_020" formatted="false">取消</string>
@@ -88,7 +88,7 @@
     <string name="flow_screen_text_003" formatted="false">打开年度回顾   ›</string>
     <string name="flow_screen_text_004" formatted="false">查看提醒   ›</string>
     <string name="flow_screen_text_005" formatted="false">写下此刻的心情   ＋</string>
-    <string name="flow_screen_text_006" formatted="false">记忆流沙  ·  主题与标尺</string>
+    <string name="flow_screen_text_006" formatted="false">记忆流沙  ·  我的主题</string>
     <string name="flow_screen_text_007" formatted="false">＋ 新建事件，串起照片、链接与日记</string>
     <string name="flow_screen_text_008" formatted="false">我的日记</string>
     <string name="home_screen_text_001">%1$s  ·  适合翻旧照片</string>
@@ -172,42 +172,15 @@
     <string name="media_actions_text_011" formatted="false">扫描未完成，可重新刷新</string>
     <string name="media_actions_text_012" formatted="false">已停止新的照片识别</string>
     <string name="media_actions_text_013" formatted="false">已清除识别结果</string>
-    <string name="media_actions_text_014" formatted="false">移除这条记忆？</string>
-    <string name="media_actions_text_015" formatted="false">会删除 DropZone 中的引用和识别结果，不会删除系统相册中的原图。</string>
+    <string name="media_actions_text_014" formatted="false">移入最近删除？</string>
+    <string name="media_actions_text_015" formatted="false">保留 30 天，期间可以恢复。关联资料和系统原图不受影响，当前提醒将暂停。</string>
     <string name="media_actions_text_016" formatted="false">移除</string>
     <string name="media_actions_text_017" formatted="false">清空资料库？</string>
-    <string name="media_actions_text_018" formatted="false">会删除所有条目、日记、事件和识别结果。系统照片不会被删除。</string>
+    <string name="media_actions_text_018" formatted="false">永久清空所有资料、最近删除、主题及识别结果。系统照片不会被删除。</string>
     <string name="media_actions_text_019" formatted="false">清空</string>
-    <string name="milestone_screen_text_001" formatted="false">把重要日期留在自己的主题里，未来可以倒数，过去可以回看。</string>
-    <string name="milestone_screen_text_002">%1$d 个记忆标尺</string>
-    <string name="milestone_screen_text_003" formatted="false">＋ 新建主题合集</string>
-    <string name="milestone_screen_text_004" formatted="false">新建主题合集</string>
-    <string name="milestone_screen_text_005" formatted="false">＋ 新建记忆标尺</string>
-    <string name="milestone_screen_text_006" formatted="false">重命名主题</string>
-    <string name="milestone_screen_text_007" formatted="false">删除主题</string>
-    <string name="milestone_screen_text_008" formatted="false">删除这个主题及其中的标尺？</string>
-    <string name="milestone_screen_text_009" formatted="false">已有照片、事件和日记会保留。</string>
-    <string name="milestone_screen_text_010" formatted="false">删除</string>
-    <string name="milestone_screen_text_011">还有 %1$d 天</string>
-    <string name="milestone_screen_text_012">已过去 %1$d 天</string>
-    <string name="milestone_screen_text_013" formatted="false">就是今天</string>
-    <string name="milestone_screen_text_014" formatted="false">新建记忆标尺</string>
-    <string name="milestone_screen_text_015" formatted="false">编辑记忆标尺</string>
-    <string name="milestone_screen_text_016" formatted="false">这一天发生了什么？</string>
-    <string name="milestone_screen_text_017">日期 · %1$s</string>
-    <string name="milestone_screen_text_018" formatted="false">选择重要日期</string>
-    <string name="milestone_screen_text_019" formatted="false">保存记忆标尺</string>
-    <string name="milestone_screen_text_020" formatted="false">当天拍摄</string>
-    <string name="milestone_screen_text_021" formatted="false">已关联的资料</string>
-    <string name="milestone_screen_text_022" formatted="false">我的合集 · </string>
-    <string name="milestone_screen_text_023" formatted="false">合集里的资料更新时，这里也会更新。</string>
-    <string name="milestone_screen_text_024" formatted="false">记忆库里还没有当天拍摄的照片</string>
-    <string name="milestone_screen_text_025" formatted="false">暂时没有可访问的关联资料</string>
-    <string name="milestone_screen_text_026" formatted="false">选择照片、事件或我的合集</string>
-    <string name="milestone_screen_text_027" formatted="false">改为自动显示当天照片</string>
-    <string name="milestone_screen_text_028" formatted="false">删除记忆标尺</string>
-    <string name="milestone_screen_text_029" formatted="false">删除这张记忆标尺？</string>
-    <string name="milestone_screen_text_030">%1$s · %2$d 项</string>
+    <string name="theme_screen_text_011">还有 %1$d 天</string>
+    <string name="theme_screen_text_012">已过去 %1$d 天</string>
+    <string name="theme_screen_text_013" formatted="false">就是今天</string>
     <string name="photo_group_screen_text_001" formatted="false">根据照片自带的拍摄坐标在本机分组，也可以在照片详情手动指定地点。</string>
     <string name="photo_group_screen_text_002" formatted="false">在本机检测脸部并建议同人分组。可命名、合并分组或调整误分的照片。</string>
     <string name="photo_group_screen_text_003" formatted="false">关闭并清除自动分组</string>
@@ -264,7 +237,7 @@
     <string name="reminder_screen_text_012" formatted="false">请确认识别出的提醒日期</string>
     <string name="reminder_screen_text_013" formatted="false">请选择未来的时间</string>
     <string name="reminder_screen_text_014" formatted="false">提醒时间</string>
-    <string name="reminder_screen_text_015" formatted="false">还没有提醒。可从照片、合集或标尺详情设置。</string>
+    <string name="reminder_screen_text_015" formatted="false">还没有提醒。可从照片、合集或事件详情设置。</string>
     <string name="reminder_screen_text_016" formatted="false">提醒关联的资料已不可用</string>
     <string name="review_screen_text_001" formatted="false">往年同一天还没有可回顾的条目。</string>
     <string name="review_screen_text_002">%1$d 年</string>

@@ -84,14 +84,7 @@ internal class SqliteItemRepository(
         store.setEventCover(id, cover)
     }
     override fun remove(id: Long) {
-        val item = current(id)
-        synchronized(Store.photoLock) {
-            store.remove(id)
-            ReminderWorker.cancel(context, ReminderTarget("memory", id))
-            WorkManager.getInstance(context).cancelUniqueWork("ocr-$id")
-            photos.releaseUnused(item.manualUri)
-        }
-        DataChanges.committed()
+        TrashBin(store).move(id,false)
     }
     override fun export(id: Long): String {
         val details = requireNotNull(detail(id)) { "资料已无法访问" }

@@ -1,10 +1,9 @@
-// 管理主题、标尺、提醒与照片分组的扩展表。
+// 管理主题事件、提醒与照片分组的扩展表。
 package com.bitocean.dropzone
 
 import android.database.sqlite.SQLiteDatabase
-import java.time.LocalDate
 
-internal data class Milestone(val id: Long, val theme: Long, val title: String, val day: LocalDate, val body: String, val byDate: Boolean)
+
 internal data class ReminderTarget(val kind: String, val id: Long, val collection: String = "")
 internal data class Reminder(val target: ReminderTarget, val time: Long, val state: String, val version: String)
 internal data class PhotoGroup(val id: Long, val name: String, val latitude: Double?, val longitude: Double?)
@@ -14,7 +13,7 @@ internal data class FaceCover(val item: Long, val bounds: String)
 internal class MemoryExtras(private val store: Store) {
     private val db get() = store.writableDatabase
 
-    fun themes() = db.rawQuery("SELECT id,name FROM memory_theme ORDER BY id", null).use { c ->
+    fun themes() = db.rawQuery("SELECT id,name FROM memory_theme WHERE deleted_at IS NULL ORDER BY id", null).use { c ->
         buildList { while (c.moveToNext()) add(c.getLong(0) to c.getString(1)) }
     }
 
@@ -32,64 +31,21 @@ internal class MemoryExtras(private val store: Store) {
  db.execSQL("DELETE FROM memory_theme WHERE id=?", arrayOf<Any?>(id))
  } finally { if (!db.inTransaction()) DataChanges.committed() }
 }
-    fun milestones(theme: Long) = readMilestones("theme", theme)
-    fun milestone(id: Long) = readMilestones("id", id).singleOrNull()
+    fun themeEvents(id: Long) = ids("SELECT event FROM theme_event WHERE theme=? AND event IN (SELECT id FROM memory WHERE deleted_at IS NULL)", id.toString())
 
-    private fun readMilestones(column: String, id: Long) = db.rawQuery(
-        "SELECT id,theme,title,day,body,by_date FROM milestone WHERE $column=? ORDER BY day DESC,id DESC", arrayOf(id.toString())
-    ).use { c ->
-        buildList {
-            while (c.moveToNext()) add(Milestone(c.getLong(0), c.getLong(1), c.getString(2),
-                LocalDate.parse(c.getString(3)), c.getString(4), c.getInt(5) == 1))
-        }
-    }
-
-    fun saveMilestone(theme: Long, id: Long?, title: String, day: LocalDate, body: String): Long {
- try {
-
-        if (id == null) return db.compileStatement("INSERT INTO milestone(theme,title,day,body) VALUES(?,?,?,?)").use {
-            it.bindLong(1, theme)
-            it.bindString(2, title)
-            it.bindString(3, day.toString())
-            it.bindString(4, body)
-            it.executeInsert()
-        }
-        db.execSQL("UPDATE milestone SET title=?,day=?,body=? WHERE id=?", arrayOf<Any?>(title, day.toString(), body, id))
-        return id
-
- } finally { if (!db.inTransaction()) DataChanges.committed() }
-}
-
-    fun deleteMilestone(id: Long) {
- try {
- db.execSQL("DELETE FROM milestone WHERE id=?", arrayOf<Any?>(id))
- } finally { if (!db.inTransaction()) DataChanges.committed() }
-}
-    fun links(id: Long) = ids("SELECT item FROM milestone_link WHERE milestone=?", id.toString())
-
-    fun collectionLinks(id: Long) = db.rawQuery(
-        "SELECT collection FROM milestone_collection WHERE milestone=? ORDER BY collection", arrayOf(id.toString())
-    ).use { c -> buildSet { while (c.moveToNext()) add(c.getString(0)) } }
-
-    // 同步标尺关联的条目、日期规则和合集。
-    fun setLinks(id: Long, items: Set<Long>, byDate: Boolean, collections: Set<String> = emptySet()) = synchronized(Store.photoLock) {
+    fun setThemeEvents(id: Long?, events: Set<Long>): Long {
+        var theme = id ?: 0L
         transaction {
-            db.execSQL("DELETE FROM milestone_link WHERE milestone=?", arrayOf<Any?>(id))
-            if (!byDate) for (item in items) db.execSQL("INSERT OR IGNORE INTO milestone_link SELECT ?,id FROM memory WHERE id=?", arrayOf<Any?>(id, item))
-            db.execSQL("DELETE FROM milestone_collection WHERE milestone=?", arrayOf<Any?>(id))
-            if (!byDate) for (collection in collections) db.execSQL(
-                "INSERT OR IGNORE INTO milestone_collection VALUES(?,?)", arrayOf<Any?>(id, collection))
-            db.execSQL("UPDATE milestone SET by_date=? WHERE id=?", arrayOf<Any?>(if (byDate) 1 else 0, id))
+            if (id == null) {
+                require(events.isNotEmpty())
+                theme = db.compileStatement("INSERT INTO memory_theme(name) VALUES('我的事件')").use { it.executeInsert() }
+            }
+            require(db.rawQuery("SELECT 1 FROM memory_theme WHERE deleted_at IS NULL AND id=?", arrayOf(theme.toString())).use { it.moveToFirst() })
+            db.delete("theme_event", "theme=? AND event IN (SELECT id FROM memory WHERE deleted_at IS NULL)", arrayOf(theme.toString()))
+            for (event in events) db.execSQL(
+                "INSERT INTO theme_event SELECT ?,id FROM memory WHERE deleted_at IS NULL AND kind='event' AND id=?", arrayOf(theme,event))
         }
-    }
-
-    fun material(mark: Milestone, visible: List<Memory>, collectionItems: Set<Long>): List<Memory> {
-        if (mark.byDate) return visible.filter { it.kind == "photo" && it.occurredDate == mark.day.toString() }
-        val selected = links(mark.id) + collectionItems
-        val attachments = store.attachmentIds()
-        val ids = selected + visible.filter { it.id in selected && it.kind == "event" }.flatMap { attachments[it.id].orEmpty() }
-        val photoIds = visible.filter { it.id in ids && it.kind == "photo" }.mapTo(mutableSetOf()) { it.id }
-        return visible.filter { it.id in ids || (it.kind == "journal" && it.journalTarget in photoIds) }
+        return theme
     }
 
     fun reminders() = readReminders(null)
@@ -97,7 +53,7 @@ internal class MemoryExtras(private val store: Store) {
 
     private fun readReminders(target: ReminderTarget?) = db.rawQuery(
         "SELECT target_type,target_id,collection,at_time,state,version FROM memory_reminder" +
-            (if (target == null) "" else " WHERE target_type=? AND target_id=?") + " ORDER BY at_time",
+            (if (target == null) " WHERE state!='paused' AND (target_type!='memory' OR target_id IN (SELECT id FROM memory WHERE deleted_at IS NULL))" else " WHERE target_type=? AND target_id=?") + " ORDER BY at_time",
         target?.let { arrayOf(it.kind, it.id.toString()) }
     ).use { c ->
         buildList { while (c.moveToNext()) add(Reminder(ReminderTarget(c.getString(0), c.getLong(1), c.getString(2)), c.getLong(3), c.getString(4), c.getString(5))) }
@@ -127,7 +83,7 @@ internal class MemoryExtras(private val store: Store) {
  } finally { if (!db.inTransaction()) DataChanges.committed() }
 }
 
-    fun groups(kind: String) = db.rawQuery("SELECT g.id,g.name,m.lat,m.lon FROM photo_group g LEFT JOIN photo_group_member m ON m.rowid=(SELECT rowid FROM photo_group_member WHERE group_id=g.id AND manual=0 AND suppressed=0 AND lat IS NOT NULL ORDER BY item LIMIT 1) WHERE g.kind=? ORDER BY g.id", arrayOf(kind)).use { c ->
+    fun groups(kind: String) = db.rawQuery("SELECT g.id,g.name,m.lat,m.lon FROM photo_group g LEFT JOIN photo_group_member m ON m.rowid=(SELECT rowid FROM photo_group_member WHERE item IN (SELECT id FROM memory WHERE deleted_at IS NULL) AND group_id=g.id AND manual=0 AND suppressed=0 AND lat IS NOT NULL ORDER BY item LIMIT 1) WHERE g.kind=? ORDER BY g.id", arrayOf(kind)).use { c ->
         buildList {
             while (c.moveToNext()) add(PhotoGroup(c.getLong(0), c.getString(1),
                 if (c.isNull(2)) null else c.getDouble(2), if (c.isNull(3)) null else c.getDouble(3)))
@@ -144,20 +100,20 @@ internal class MemoryExtras(private val store: Store) {
  db.execSQL("UPDATE photo_group SET name=? WHERE id=?", arrayOf<Any?>(name, id))
  } finally { if (!db.inTransaction()) DataChanges.committed() }
 }
-    fun members(id: Long) = ids("SELECT DISTINCT item FROM photo_group_member WHERE group_id=? AND suppressed=0", id.toString())
+    fun members(id: Long) = ids("SELECT DISTINCT item FROM photo_group_member WHERE group_id=? AND suppressed=0 AND item IN (SELECT id FROM memory WHERE deleted_at IS NULL)", id.toString())
     fun scanned(kind: String) = ids("SELECT item FROM photo_group_scan WHERE kind=?", kind)
     private fun ids(sql: String, arg: String) = db.rawQuery(sql, arrayOf(arg)).use { c ->
         buildSet { while (c.moveToNext()) add(c.getLong(0)) }
     }
 
     fun faceSamples() = db.rawQuery(
-        "SELECT group_id,item,vector FROM photo_group_member WHERE kind='face' AND suppressed=0 AND vector IS NOT NULL", null
+        "SELECT group_id,item,vector FROM photo_group_member WHERE item IN (SELECT id FROM memory WHERE deleted_at IS NULL) AND kind='face' AND suppressed=0 AND vector IS NOT NULL", null
     ).use { c ->
         buildList { while (c.moveToNext()) add(FaceSample(c.getLong(0), c.getLong(1), c.getBlob(2))) }
     }
 
     fun faceCovers(group: Long) = db.rawQuery(
-        "SELECT item,face_bounds FROM photo_group_member WHERE kind='face' AND group_id=? AND suppressed=0 AND face_bounds IS NOT NULL ORDER BY item,slot",
+        "SELECT item,face_bounds FROM photo_group_member WHERE item IN (SELECT id FROM memory WHERE deleted_at IS NULL) AND kind='face' AND group_id=? AND suppressed=0 AND face_bounds IS NOT NULL ORDER BY item,slot",
         arrayOf(group.toString())
     ).use { c -> buildList { while (c.moveToNext()) add(FaceCover(c.getLong(0), c.getString(1))) } }
 

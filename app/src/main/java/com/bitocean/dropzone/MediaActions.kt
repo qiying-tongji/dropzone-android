@@ -30,8 +30,22 @@ internal fun MainActivity.startAlbum(){
   scan(true)
  }
 internal fun MainActivity.disableAlbum(){
-  performData({ photos.disableAlbum() }) {
-   albumProgress=""; toast(getString(R.string.media_actions_text_008)); settings()
+  performData({
+   val grants=photos.manualGrants()
+   val albumOnly=db.records(true).filter { it.albumUri.isNotBlank() && it.manualUri !in grants }
+   val removed=TrashBin(db).list().filter { !it.key.theme }.mapTo(hashSetOf()){it.key.id}
+   val organized=db.attachmentIds().values.flatten().toSet()
+   Triple(albumOnly.size,albumOnly.count { it.id in removed },albumOnly.count { it.id in organized || it.body.isNotBlank() || it.tags.isNotBlank() || it.titleSource=="用户填写" })
+  }) { (count,deleted,edited) ->
+   AlertDialog.Builder(this).setTitle("关闭相册索引？")
+    .setMessage("将清除仅靠相册授权的 $count 条记录及其识别结果，其中 $deleted 条在最近删除中，检测到 $edited 条有整理标记。此操作无法撤销。系统原图和独立授权的照片会保留。")
+    .setNeutralButton("先手选保留"){_,_->pick()}
+    .setNegativeButton("取消",null)
+    .setPositiveButton("确认关闭"){_,_->
+     performData({ photos.disableAlbum() }) {
+      albumProgress=""; toast(getString(R.string.media_actions_text_008)); settings()
+     }
+    }.show()
   }
  }
 // 为待处理的照片补排识别任务。
@@ -68,9 +82,9 @@ internal fun MainActivity.scan(forceFull:Boolean){
   }
  }
 internal fun MainActivity.reconcile(){
-  val albumRevoked=prefs.getBoolean("album",false)&&!photos.fullPermission()
   worker.execute{
-   if(albumRevoked)photos.disableAlbum()
+   TrashBin(db).expire()
+   val albumRevoked=photos.disableIfRevoked()
    val changed=photos.reconcile(::queuePending)||albumRevoked
    runOnUiThread{
     if(!alive)return@runOnUiThread
@@ -110,7 +124,7 @@ internal fun MainActivity.confirmClear(){
    .setNegativeButton(getString(R.string.detail_screen_text_020),null).setPositiveButton(getString(R.string.media_actions_text_019)){_,_->
     performData({ synchronized(Store.photoLock){
      visualSearch.clear()
-     val grants=db.all().map{it.manualUri}.filter{it.isNotBlank()}.distinct()
+     val grants=db.records(true).map{it.manualUri}.filter{it.isNotBlank()}.distinct()
      photos.disableAlbum()
      prefs.edit().putLong("epoch",prefs.getLong("epoch",0)+1)
       .putLong("library_cycle",prefs.getLong("library_cycle",0)+1).apply()

@@ -30,7 +30,7 @@ class OcrWorker(context:Context,params:WorkerParameters):Worker(context,params) 
   // 写回前检查任务对应的照片是否仍有效。
   fun current(uri:String?=null):Memory?{
    if(isStopped||!prefs.getBoolean("ocr",false)||prefs.getLong("epoch",0)!=epoch)return null
-   return store.get(id)?.takeIf{(uri==null||it.uri==uri)&&photos.accessible(it,includeUnavailable=true)}
+   return photos.analysisTarget(id,uri)
   }
   var source:String?=null
   try {

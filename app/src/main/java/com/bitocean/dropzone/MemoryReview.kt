@@ -22,7 +22,9 @@ internal object MemoryReview {
 
  // 组织往年同日资料，避免重复列出已归组的条目。
  fun anniversary(items:List<Memory>,today:LocalDate,attachments:Map<Long,List<Long>>):List<Memory>{
-  val sameDay=eligible(items).filter{item->
+  val visible=eligible(items)
+  val photoIds=visible.filter{it.kind=="photo"}.mapTo(hashSetOf()){it.id}
+  val sameDay=visible.filter{item->
    val date=date(item,Basis.OCCURRED)
    date!=null&&date.year<today.year&&date.monthDayEquals(today)
   }
@@ -31,7 +33,7 @@ internal object MemoryReview {
    events[item.journalTarget]?.let{date(it,Basis.OCCURRED)?.year==date(item,Basis.OCCURRED)?.year}==true||
    events.values.any{event->
     date(event,Basis.OCCURRED)?.year==date(item,Basis.OCCURRED)?.year&&
-    attachments[event.id].orEmpty().any{it==item.id||it==item.journalTarget}
+    attachments[event.id].orEmpty().any{it==item.id||(it==item.journalTarget&&it in photoIds)}
    }
   }.mapTo(hashSetOf()){it.id}
   return sameDay.filter{it.id !in grouped}.sortedWith(compareByDescending<Memory>{it.occurredDate}.thenByDescending{it.id})

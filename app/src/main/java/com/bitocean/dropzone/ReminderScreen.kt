@@ -92,7 +92,6 @@ internal fun MainActivity.reminderList() {
  }
 
 private fun MainActivity.reminderTitle(target: ReminderTarget): String? = when (target.kind) {
-  "milestone" -> uiExtras.milestone(target.id)?.title
   "collection" -> target.collection.takeIf { it in smartCollectionNames || it in myCollectionNames }
   "memory" -> uiData.get(target.id)?.takeIf { photos.accessible(it) }?.title
   else -> null
@@ -101,7 +100,6 @@ private fun MainActivity.reminderTitle(target: ReminderTarget): String? = when (
 internal fun MainActivity.openReminderTarget(target: ReminderTarget, back: () -> Unit) {
   if (reminderTitle(target) == null) { toast(getString(R.string.reminder_screen_text_016)); return }
   when (target.kind) {
-   "milestone" -> showMilestone(target.id)
    "collection" -> showCollection(target.collection)
    "memory" -> detail(target.id, back=back)
   }

@@ -36,16 +36,8 @@ internal fun MainActivity.showCollection(name:String){val ms=collectionItems(nam
 
 // 将未整理的判定集中在一处，供列表筛选复用。
 internal fun MainActivity.isUnsorted(m:Memory)=m.kind!="event"&&m.tags.isBlank()
-internal fun MainActivity.tagsOf(item: Memory) = item.tags.split(Regex("[ ,，]+")).filter(String::isNotBlank)
+internal fun MainActivity.tagsOf(item: Memory) = collectionTags(item)
 
 internal fun MainActivity.collectionItems(name:String, items:List<Memory> = visibleItems()):List<Memory>{
-  val terms=when(name){
-   "人物"->listOf("people","person","human","woman","man","girl","boy","portrait","model","face","child","baby","fashion","clothing","dress","jeans","swimwear","beauty")
-   "风景"->listOf("scenery","landscape","sky","beach","sea","ocean","flower","plant","field","mountain","sunset","nature","vacation")
-   "建筑"->listOf("building","architecture","church","cathedral","tower","house","landmark","city","skyline")
-   "动物"->listOf("animal","bird","insect","butterfly","dog","cat","fish","wing")
-   "美食"->listOf("food","dish","dessert","bread","ingredient","tableware","cup","saucer","cookie","drink")
-   else->emptyList()
-  }
-  return items.filter{m->name in tagsOf(m)||when(name){"文字图片"->m.kind=="photo"&&m.ocr.isNotBlank();in smartCollectionNames->m.kind=="photo"&&terms.any{SearchTextRules.normalize(m.labels+" "+m.labelsEn).contains(it)};else->false}}
- }
+  return matchingCollection(name,items)
+}

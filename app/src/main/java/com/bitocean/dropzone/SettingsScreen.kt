@@ -11,6 +11,7 @@ import android.widget.*
 internal fun MainActivity.settings(){tab="设置"
   frame("设置与隐私"); pageRefresh={settings()}
   txt(content,getString(R.string.settings_screen_text_001),13,false,muted)
+  settingRow("最近删除","${uiData.trashCount} 项 · 保留 30 天"){trashPage()}
   section(getString(R.string.settings_screen_text_002))
   settingRow(getString(R.string.settings_screen_text_003),getString(R.string.settings_screen_text_004)){pick()}
   settingRow(getString(R.string.settings_screen_text_005),if(photos.albumActive())getString(R.string.settings_screen_text_006) else if(photos.partialPermission())getString(R.string.settings_screen_text_007) else getString(R.string.settings_screen_text_008)){enableAlbum()}

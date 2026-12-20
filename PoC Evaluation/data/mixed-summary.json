@@ -1,0 +1,29 @@
+{
+  "items": 1000,
+  "positive_queries": 50,
+  "negative_queries": 5,
+  "environment": {
+    "type": "environment",
+    "items": 1000,
+    "queries": 55,
+    "sdk": 35,
+    "model": "Android SDK built for x86_64",
+    "abi": "x86_64"
+  },
+  "sampled_peak_pss_kb": 67251,
+  "text": {
+    "recall_at_5": 0.8,
+    "hit_at_5": 1,
+    "negative_false_return": 0,
+    "p95_ms": 219.648434
+  },
+  "ocr_labels": {
+    "recall_at_5": 1.0,
+    "hit_at_5": 1,
+    "negative_false_return": 0,
+    "p95_ms": 174.438694
+  },
+  "added_relevant": 50,
+  "lost_relevant": 0,
+  "added_nonrelevant": 0
+}

@@ -1,0 +1,18 @@
+{
+  "eligible_queries": 45,
+  "excluded_queries": 5,
+  "baseline": {
+    "hit_queries": 7,
+    "fully_relevant": 34,
+    "partial": 0,
+    "irrelevant": 1
+  },
+  "combined": {
+    "hit_queries": 42,
+    "fully_relevant": 182,
+    "partial": 17,
+    "irrelevant": 26
+  },
+  "new_hit_queries": 35,
+  "lost_hit_queries": 0
+}

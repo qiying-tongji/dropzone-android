@@ -60,6 +60,11 @@ internal fun MainActivity.importPhotos(uris:List<Uri>,fromShare:Boolean){
     importProgress=if(result.failed==0)getString(R.string.import_screen_text_029,result.saved)
      else getString(R.string.import_screen_text_030,result.saved,result.failed)
     if(!fromShare||screen=="导入与处理")importPage() else toast(importProgress)
+    if(result.deleted.isNotEmpty()) {
+     val keys=result.deleted.distinct()
+     importProgress="已登记 "+result.saved+" 张，最近删除中有 "+keys.size+" 张"
+     binLoadForImport(keys)
+    }
    }
   }
 }

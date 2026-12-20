@@ -2,7 +2,14 @@
 package com.bitocean.dropzone
 
 import android.app.Application
+import androidx.work.*
+import java.util.concurrent.TimeUnit
 
 class DropZoneApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        WorkManager.getInstance(this).enqueueUniquePeriodicWork("trash-expiry", ExistingPeriodicWorkPolicy.KEEP,
+            PeriodicWorkRequestBuilder<TrashCleanupWorker>(12,TimeUnit.HOURS).build())
+    }
     internal val container by lazy { AppContainer(this) }
 }

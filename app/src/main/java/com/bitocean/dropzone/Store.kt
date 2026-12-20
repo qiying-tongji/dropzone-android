@@ -6,8 +6,9 @@ import android.database.Cursor
 import android.database.sqlite.*
 import java.time.LocalDate
 
-class Store(context:Context): SQLiteOpenHelper(context,"memories.db",null,9) {
+class Store(context:Context): SQLiteOpenHelper(context,"memories.db",null,11) {
  internal val appContext = context.applicationContext
+ internal var onReminderMoved: (Reminder) -> Unit = { ReminderWorker.enqueue(appContext, it) }
  // 平台层明确拒绝主线程 SQL，防止后续页面绕过后台入口。
  override fun getReadableDatabase(): SQLiteDatabase {
   check(android.os.Looper.myLooper()!=android.os.Looper.getMainLooper()) { "数据库读取必须在后台执行" }
@@ -18,6 +19,11 @@ class Store(context:Context): SQLiteOpenHelper(context,"memories.db",null,9) {
   return super.getWritableDatabase()
  }
  override fun onCreate(db:SQLiteDatabase) {
+  createV9(db)
+  migrateThemes(db)
+  createTrash(db)
+ }
+ internal fun createV9(db:SQLiteDatabase) {
   db.execSQL("CREATE TABLE memory(id INTEGER PRIMARY KEY AUTOINCREMENT,kind TEXT,title TEXT,body TEXT,uri TEXT,date TEXT,tags TEXT,ocr TEXT DEFAULT '',state TEXT DEFAULT 'ready',automatic INTEGER DEFAULT 0,hidden INTEGER DEFAULT 0,labels TEXT DEFAULT '',labels_en TEXT DEFAULT '')")
   db.execSQL("CREATE UNIQUE INDEX source ON memory(uri) WHERE uri != '' AND kind='photo'")
   db.execSQL("CREATE TABLE attachment(event INTEGER,item INTEGER,PRIMARY KEY(event,item))")
@@ -48,6 +54,8 @@ class Store(context:Context): SQLiteOpenHelper(context,"memories.db",null,9) {
   if(old<7)addEventEndDate(db)
   if(old<8)MemoryExtras.create(db)
   if(old<9)MemoryExtras.addPreviewsAndCollections(db)
+  if(old<10)migrateThemes(db)
+  if(old<11)createTrash(db)
  }
  private fun addEventEndDate(db:SQLiteDatabase){
   db.execSQL("ALTER TABLE memory ADD COLUMN event_end_date TEXT NOT NULL DEFAULT ''")
@@ -58,7 +66,7 @@ class Store(context:Context): SQLiteOpenHelper(context,"memories.db",null,9) {
   db.execSQL("CREATE TRIGGER invalidate_visual_embedding AFTER UPDATE OF uri,state ON memory WHEN new.uri!=old.uri OR new.state='unavailable' BEGIN DELETE FROM visual_embedding WHERE memory_id=old.id; END")
  }
  fun indexedPhotos(model:String):Set<Long> = readableDatabase.rawQuery(
-  "SELECT memory_id FROM visual_embedding WHERE model=?",arrayOf(model)
+  "SELECT memory_id FROM visual_embedding WHERE model=? AND memory_id IN (SELECT id FROM memory WHERE deleted_at IS NULL)",arrayOf(model)
  ).use{rows->buildSet{while(rows.moveToNext())add(rows.getLong(0))}}
  fun writeVisualEmbedding(id:Long,model:String,vector:ByteArray){
  try {
@@ -71,7 +79,7 @@ class Store(context:Context): SQLiteOpenHelper(context,"memories.db",null,9) {
 }
  // 逐条读取指定模型的向量，避免混用不同版本。
  fun scanVisualEmbeddings(model:String,read:(Long,ByteArray)->Unit){
-  readableDatabase.rawQuery("SELECT memory_id,vector FROM visual_embedding WHERE model=?",arrayOf(model)).use{rows->
+  readableDatabase.rawQuery("SELECT memory_id,vector FROM visual_embedding WHERE model=? AND memory_id IN (SELECT id FROM memory WHERE deleted_at IS NULL)",arrayOf(model)).use{rows->
    while(rows.moveToNext())read(rows.getLong(0),rows.getBlob(1))
   }
  }
@@ -99,8 +107,11 @@ writableDatabase.delete("visual_embedding",null,null)
  }
  private fun Cursor.memory()=Memory(getLong(0),getString(1),getString(2),getString(3),getString(4),getString(5),getString(6),getString(7),getString(8),getInt(9)==1,getInt(10)==1,getString(11),getString(12),getString(13),getString(14),getString(15),getString(18),getString(19),getString(16),getString(17),
   getString(20),getString(21),if(isNull(22))null else getLong(22),if(isNull(23))null else getLong(23),getInt(24)==1,getString(25))
- fun all():List<Memory> = readableDatabase.rawQuery("SELECT * FROM memory ORDER BY id DESC",null).use { c -> buildList { while(c.moveToNext()) add(c.memory()) } }
- fun get(id:Long)=readableDatabase.rawQuery("SELECT * FROM memory WHERE id=?",arrayOf(id.toString())).use{if(it.moveToFirst())it.memory() else null}
+ fun all() = records(false)
+ internal fun records(includeDeleted:Boolean):List<Memory> = readableDatabase.rawQuery(
+  "SELECT * FROM memory "+(if(includeDeleted) "" else "WHERE deleted_at IS NULL ")+"ORDER BY id DESC",null).use { c -> buildList { while(c.moveToNext()) add(c.memory()) } }
+ fun get(id:Long)=record(id,false)
+ internal fun record(id:Long,includeDeleted:Boolean=true)=readableDatabase.rawQuery("SELECT * FROM memory WHERE id=?"+(if(includeDeleted) "" else " AND deleted_at IS NULL"),arrayOf(id.toString())).use{if(it.moveToFirst())it.memory() else null}
  fun save(kind:String,title:String,body:String="",uri:String="",date:String=LocalDate.now().toString(),tags:String="",titleSource:String="",journalTarget:Long?=null,eventEnd:String?=null):Long=synchronized(photoLock) {
  try {
 
@@ -134,8 +145,8 @@ writableDatabase.delete("visual_embedding",null,null)
   return if(last==first)"" else last.toString()
  }
  private fun validJournalTarget(id:Long?):Long?=id?.takeIf{get(it)?.kind in listOf("photo","event")}
- fun journalsFor(id:Long):List<Memory> = readableDatabase.rawQuery("SELECT * FROM memory WHERE kind='journal' AND journal_target=? ORDER BY id DESC",arrayOf(id.toString())).use{rows->buildList{while(rows.moveToNext())add(rows.memory())}}
- fun eventsFor(id:Long):List<Memory> = readableDatabase.rawQuery("SELECT memory.* FROM memory JOIN attachment ON memory.id=attachment.event WHERE attachment.item=? AND memory.kind='event' ORDER BY memory.id DESC",arrayOf(id.toString())).use{rows->buildList{while(rows.moveToNext())add(rows.memory())}}
+ fun journalsFor(id:Long):List<Memory> = readableDatabase.rawQuery("SELECT * FROM memory WHERE deleted_at IS NULL AND kind='journal' AND journal_target=? ORDER BY id DESC",arrayOf(id.toString())).use{rows->buildList{while(rows.moveToNext())add(rows.memory())}}
+ fun eventsFor(id:Long):List<Memory> = readableDatabase.rawQuery("SELECT memory.* FROM memory JOIN attachment ON memory.id=attachment.event WHERE memory.deleted_at IS NULL AND attachment.item=? AND memory.kind='event' ORDER BY memory.id DESC",arrayOf(id.toString())).use{rows->buildList{while(rows.moveToNext())add(rows.memory())}}
  fun setEventMembers(event:Long,items:Set<Long>)=synchronized(photoLock){
  try {
 
@@ -158,7 +169,7 @@ writableDatabase.delete("visual_embedding",null,null)
  }
  fun saveLink(title:String,body:String,uri:String,date:String,titleSource:String):Long=synchronized(photoLock){
   val key=Search.linkKey(uri)
-  val existing=readableDatabase.rawQuery("SELECT * FROM memory WHERE kind='link' ORDER BY id DESC",null).use { rows ->
+  val existing=readableDatabase.rawQuery("SELECT * FROM memory WHERE deleted_at IS NULL AND kind='link' ORDER BY id DESC",null).use { rows ->
    generateSequence { if(rows.moveToNext()) rows.memory() else null }.firstOrNull { Search.linkKey(it.uri)==key }
   }
   if(existing==null) save("link",title,body,uri,date,titleSource=titleSource)
@@ -177,6 +188,9 @@ writableDatabase.delete("visual_embedding",null,null)
   val matches=readableDatabase.rawQuery("SELECT * FROM memory WHERE kind='photo' AND (uri=? OR manual_uri=? OR album_uri=? OR (photo_key!='' AND photo_key IN (?,?)) OR (album_uri!='' AND album_uri IN (?,?))) ORDER BY automatic,id",arrayOf(uri,uri,uri,key,verifiedAlias,key,verifiedAlias)).use{rows->
    buildList{while(rows.moveToNext())add(rows.memory())}
   }
+  if(matches.any { get(it.id)==null }) return@synchronized null
+  if(!fromAlbum) for(alias in listOf(uri,key,verifiedAlias).filter { it.isNotBlank() })
+   writableDatabase.delete("excluded","uri=?",arrayOf(alias))
   val existing=matches.firstOrNull()
   val manual=if(fromAlbum) existing?.manualUri.orEmpty() else uri
   val album=if(fromAlbum) uri else matches.firstOrNull{it.albumUri.isNotEmpty()}?.albumUri.orEmpty()
@@ -215,6 +229,32 @@ writableDatabase.delete("visual_embedding",null,null)
  } finally { if (!writableDatabase.inTransaction()) DataChanges.committed() }
 }
  // 合并重复记录时保留关联关系。
+ private fun mergeReminder(db:SQLiteDatabase, primary:Long, other:Long):Boolean {
+  val extras=MemoryExtras(this)
+  val target=ReminderTarget("memory",primary)
+  val existing=extras.reminder(target)
+  val incoming=extras.reminder(ReminderTarget("memory",other)) ?: return false
+  if(existing!=null && (existing.state=="pending" || incoming.state!="pending")) return false
+  if(existing!=null) extras.deleteReminder(target)
+  db.execSQL("UPDATE memory_reminder SET target_id=? WHERE target_type='memory' AND target_id=?",arrayOf(primary,other))
+  return incoming.state=="pending"
+ }
+
+ // URI 更新会触发清理，先保存手动选择和手动排除，再按主记录优先的顺序恢复。
+ private fun manualGroups(db:SQLiteDatabase, entries:List<Memory>):List<ContentValues> {
+  val rows=linkedMapOf<Pair<String,Int>,ContentValues>()
+  for(entry in entries) {
+   db.rawQuery("SELECT * FROM photo_group_member WHERE item=? AND manual=1",arrayOf(entry.id.toString())).use { c ->
+    while(c.moveToNext()){
+     val key=c.getString(c.getColumnIndexOrThrow("kind")) to c.getInt(c.getColumnIndexOrThrow("slot"))
+     rows.getOrPut(key){ ContentValues().also { android.database.DatabaseUtils.cursorRowToContentValues(c,it) } }
+    }
+   }
+  }
+  return rows.values.toList()
+ }
+
+ // 合并重复记录时保留关联关系。
  private fun mergePhotos(primary:Memory,duplicates:List<Memory>,values:ContentValues){
   val entries=listOf(primary)+duplicates
   val tags=entries.flatMap{it.tags.split(Regex("[ ,，]+"))}.filter{it.isNotBlank()}.distinct()
@@ -232,19 +272,28 @@ writableDatabase.delete("visual_embedding",null,null)
    values.put("labels",it.labels);values.put("labels_en",it.labelsEn);values.put("label_state",it.labelState)
   }
   val db=writableDatabase
+  var movePending=false
   db.beginTransaction()
   try{
+   val groups=manualGroups(db,entries)
    for(duplicate in duplicates){
+    if(mergeReminder(db,primary.id,duplicate.id)) movePending=true
     db.execSQL("INSERT OR IGNORE INTO attachment(event,item) SELECT event,? FROM attachment WHERE item=?",arrayOf(primary.id,duplicate.id))
     db.execSQL("UPDATE memory SET journal_target=? WHERE journal_target=?",arrayOf(primary.id,duplicate.id))
     db.execSQL("UPDATE memory SET event_cover=? WHERE event_cover=?",arrayOf(primary.id,duplicate.id))
-    db.execSQL("INSERT OR IGNORE INTO milestone_link SELECT milestone,? FROM milestone_link WHERE item=?",arrayOf(primary.id,duplicate.id))
     db.delete("attachment","item=?",arrayOf(duplicate.id.toString()))
     db.delete("memory","id=?",arrayOf(duplicate.id.toString()))
    }
    update(primary.id,values)
+   for(row in groups){
+    row.put("item",primary.id)
+    db.replaceOrThrow("photo_group_member",null,row)
+    db.execSQL("INSERT OR IGNORE INTO photo_group_scan(kind,item) VALUES(?,?)",arrayOf(row.getAsString("kind"),primary.id))
+   }
    db.setTransactionSuccessful()
   }finally{db.endTransaction()}
+  // 事务回滚时不能排入新任务。旧任务查询不到已删除的目标时自行退出。
+  if(movePending) MemoryExtras(this).reminder(ReminderTarget("memory",primary.id))?.let(onReminderMoved)
  }
  fun setPhotoSources(m:Memory,manual:String,album:String,activeUri:String=manual.ifBlank{album}) {
   if(manual.isBlank()&&album.isBlank()){remove(m.id,false);return}
@@ -276,7 +325,7 @@ writableDatabase.update("memory",v,"id=?",arrayOf(id.toString()))
   val db=writableDatabase
   db.beginTransaction()
   try {
-   get(id)?.takeIf{exclude&&it.kind=="photo"}?.let{photo->
+   record(id)?.takeIf{exclude&&it.kind=="photo"}?.let{photo->
     listOf(photo.uri,photo.albumUri,photo.photoKey).filter{it.isNotBlank()}.distinct().forEach{
      db.execSQL("INSERT OR IGNORE INTO excluded VALUES(?)",arrayOf(it))
     }
@@ -301,7 +350,18 @@ writableDatabase.execSQL("INSERT OR IGNORE INTO attachment VALUES(?,?)",arrayOf(
   writableDatabase.execSQL("UPDATE memory SET event_cover=NULL WHERE id=? AND event_cover=?",arrayOf(event,item))
  }
  fun members(event:Long):List<Memory> = readableDatabase.rawQuery("SELECT item FROM attachment WHERE event=?",arrayOf(event.toString())).use{c->buildList{while(c.moveToNext())get(c.getLong(0))?.let{add(it)}}}
- fun attachmentIds():Map<Long,List<Long>> = readableDatabase.rawQuery("SELECT event,item FROM attachment UNION SELECT target.id,journal.id FROM memory journal JOIN memory target ON journal.journal_target=target.id WHERE journal.kind='journal' AND target.kind='event'",null).use{rows->
+ // 从关联记录出发按主键核对两端，避免两个全量编号集合的组合查找。
+ fun attachmentIds():Map<Long,List<Long>> = readableDatabase.rawQuery("""
+  SELECT a.event,a.item FROM attachment a
+  CROSS JOIN memory e ON e.id=a.event
+  CROSS JOIN memory m ON m.id=a.item
+  WHERE e.deleted_at IS NULL AND m.deleted_at IS NULL
+  UNION
+  SELECT target.id,journal.id FROM memory journal
+  CROSS JOIN memory target ON target.id=journal.journal_target
+  WHERE journal.deleted_at IS NULL AND target.deleted_at IS NULL
+    AND journal.kind='journal' AND target.kind='event'
+ """,null).use{rows->
   val ids=mutableMapOf<Long,MutableList<Long>>()
   while(rows.moveToNext())ids.getOrPut(rows.getLong(0)){mutableListOf()}.add(rows.getLong(1))
   ids
@@ -314,7 +374,7 @@ writableDatabase.execSQL("INSERT OR IGNORE INTO attachment VALUES(?,?)",arrayOf(
   val db=writableDatabase
   db.beginTransaction()
   try{
-   for(table in listOf("attachment","memory","excluded","milestone_link","milestone_collection","milestone","memory_theme","memory_reminder","photo_group_member","photo_group_scan","photo_group")) db.delete(table,null,null)
+   for(table in listOf("attachment","memory","excluded","theme_event","memory_theme","memory_reminder","photo_group_member","photo_group_scan","photo_group")) db.delete(table,null,null)
    db.setTransactionSuccessful()
   }finally{db.endTransaction()}
 

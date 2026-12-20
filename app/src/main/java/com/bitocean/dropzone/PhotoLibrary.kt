@@ -36,8 +36,16 @@ internal class PhotoLibrary(private val context:Context,private val store:Store)
    ((item.uri==item.manualUri&&item.manualUri in grants)||(item.uri==item.albumUri&&albumActive()&&item.albumUri.isNotEmpty()))
  }
 
+ internal fun deletedMatch(uri:Uri):TrashKey? {
+  val key=runCatching { mediaIdentity(uri)?.toString() }.getOrNull()
+  return store.readableDatabase.rawQuery("SELECT id,deleted_at FROM memory WHERE deleted_at IS NOT NULL AND kind='photo' AND (uri=? OR manual_uri=? OR album_uri=? OR (photo_key!='' AND photo_key=?))",
+   arrayOf(uri.toString(),uri.toString(),uri.toString(),key.orEmpty())).use {
+   if(it.moveToFirst()) TrashKey(false,it.getLong(0),it.getLong(1)) else null
+  }
+ }
+
  fun addManual(uri:Uri,fromShare:Boolean):Long? {
-  if(uri.scheme!="content"||resolver.getType(uri)?.startsWith("image/")==false)return null
+  if(uri.scheme!="content"||runCatching { resolver.getType(uri)?.startsWith("image/") == false }.getOrDefault(true))return null
   val original=uri.toString()
   val persisted=runCatching{
    resolver.takePersistableUriPermission(uri,readFlag)
@@ -119,34 +127,62 @@ internal class PhotoLibrary(private val context:Context,private val store:Store)
   }
  }
 
+ // 权限检查在后台执行，排队期间可能已经重新授权。
+ fun disableIfRevoked():Boolean = synchronized(Store.photoLock) {
+  if(!preferences.getBoolean("album",false)||fullPermission()) return@synchronized false
+  disableAlbum()
+  true
+ }
+
+ // 识别开始和提交时都要校验，已不可用的条目只能由来源核对恢复。
+ fun analysisTarget(id:Long,source:String?):Memory? = store.get(id)?.takeIf {
+  it.kind=="photo" && (source==null || it.uri==source) && accessible(it)
+ }
+
  fun disableAlbum(){
   synchronized(Store.photoLock){
    preferences.edit().putBoolean("album",false).putLong("album_cycle",preferences.getLong("album_cycle",0)+1).apply()
    scanState.edit().clear().apply()
    val grants=manualGrants()
-   store.all().filter{it.albumUri.isNotEmpty()}.forEach{item->
+   store.records(true).filter{it.albumUri.isNotEmpty()}.forEach{item->
     store.setPhotoSources(item,item.manualUri.takeIf{it in grants}.orEmpty(),"")
    }
   }
  }
 
+ private fun confirmedMissing(uri:Uri):Boolean = runCatching {
+  val columns=arrayOf(MediaStore.MediaColumns._ID)
+  // 默认查询会隐藏回收站和待发布文件，不能将其当作永久删除。
+  val cursor=if(Build.VERSION.SDK_INT>=30) {
+   resolver.query(uri,columns,android.os.Bundle().apply {
+    putInt(MediaStore.QUERY_ARG_MATCH_TRASHED,MediaStore.MATCH_INCLUDE)
+    putInt(MediaStore.QUERY_ARG_MATCH_PENDING,MediaStore.MATCH_INCLUDE)
+   },null)
+  } else resolver.query(uri,columns,null,null,null)
+  cursor?.use{!it.moveToFirst()}==true
+ }.getOrDefault(false)
+
  // 对照现有授权修正可用状态，恢复时通知调用方。
- fun reconcile(onRecovered:(Long)->Unit):Boolean{
+ fun reconcile(onRecovered:(Long)->Unit):Boolean = reconcileSources(::readable,onRecovered)
+
+ internal fun reconcileSources(canRead:(Uri)->Boolean,onRecovered:(Long)->Unit):Boolean{
   var changed=false
   val grants=manualGrants()
   val mounted=MediaStore.getExternalVolumeNames(context)
-  for(item in store.all().filter{it.kind=="photo"}){
+  for(item in store.records(true).filter{it.kind=="photo"}){
    val manual=item.manualUri.takeIf{it in grants}.orEmpty()
    val album=item.albumUri.takeIf{albumActive()}.orEmpty()
-   val candidate=listOf(manual,album).filter{it.isNotEmpty()}.distinct().firstOrNull{readable(Uri.parse(it))}
+   val candidate=listOf(manual,album).filter{it.isNotEmpty()}.distinct().firstOrNull{canRead(Uri.parse(it))}
    val key=item.photoKey.ifBlank{album}
    val media=key.takeIf{it.isNotEmpty()}?.let(Uri::parse)
    val removed=candidate==null&&media!=null&&fullPermission()&&media.pathSegments.firstOrNull() in mounted&&
-    runCatching{resolver.query(media,arrayOf(MediaStore.MediaColumns._ID),null,null,null)?.use{!it.moveToFirst()}==true}.getOrDefault(false)
+    confirmedMissing(media)
    synchronized(Store.photoLock){
-    val latest=store.get(item.id)?:return@synchronized
-    if(latest.manualUri!=item.manualUri||latest.albumUri!=item.albumUri)return@synchronized
-    if(removed&&fullPermission()){
+    val latest=store.record(item.id)?:return@synchronized
+    if(latest.manualUri!=item.manualUri||latest.albumUri!=item.albumUri||latest.uri!=item.uri)return@synchronized
+    if(album.isEmpty()&&latest.albumUri.isNotEmpty()&&albumActive())return@synchronized
+    if(manual.isEmpty()&&latest.manualUri.isNotEmpty()&&latest.manualUri in manualGrants())return@synchronized
+    if(removed&&fullPermission()&&media?.pathSegments?.firstOrNull() in MediaStore.getExternalVolumeNames(context)){
      store.remove(item.id,false)
      releaseUnused(item.manualUri)
      changed=true
@@ -183,7 +219,7 @@ internal class PhotoLibrary(private val context:Context,private val store:Store)
   val firstIdentityScan=!scanState.getBoolean("local_picker_reconciled",false)||!scanState.getBoolean("review_dates_indexed",false)
   val manualPhotos=if(forceFull||firstIdentityScan){
    val grants=manualGrants()
-   store.all().filter{it.kind=="photo"&&it.manualUri in grants}.also{items->
+   store.records(true).filter{it.kind=="photo"&&it.manualUri in grants}.also{items->
     for(item in items){
      if(!active())return count
      val key=mediaIdentity(Uri.parse(item.manualUri))?.toString()?:continue
@@ -194,7 +230,7 @@ internal class PhotoLibrary(private val context:Context,private val store:Store)
     }
    }
   }else emptyList()
-  val oldAlbumSources=store.all().flatMapTo(hashSetOf()){listOf(it.albumUri,it.photoKey)}
+  val oldAlbumSources=store.records(true).flatMapTo(hashSetOf()){listOf(it.albumUri,it.photoKey)}
   for(volume in MediaStore.getExternalVolumeNames(context)){
    if(!active())break
    val collection=MediaStore.Images.Media.getContentUri(volume)
@@ -228,14 +264,12 @@ internal class PhotoLibrary(private val context:Context,private val store:Store)
      if(count%50==0)onProgress(count)
     }
    }
+   // 列表缺项可能是媒体服务短暂异常。用单条来源再查，不能仅凭缺项删除。
+   if(full && active() && store.all().any{it.albumUri.startsWith("$collection/")&&it.albumUri !in seen}){
+    reconcile(onPhoto)
+   }
    synchronized(Store.photoLock){
     if(!active())return count
-    if(full){
-     val grants=manualGrants()
-     store.all().filter{it.albumUri.startsWith("$collection/")&&it.albumUri !in seen}.forEach{item->
-      store.setPhotoSources(item,item.manualUri.takeIf{it in grants}.orEmpty(),"")
-     }
-    }
     val edit=scanState.edit().putString("$volume.version",version).putLong("$volume.generation",generation)
     if(full)edit.putLong("$volume.full",System.currentTimeMillis())
     edit.apply()
@@ -253,5 +287,5 @@ internal class PhotoLibrary(private val context:Context,private val store:Store)
 
  fun readable(uri:Uri):Boolean=try{
   resolver.openAssetFileDescriptor(uri,"r")?.use{true}?:false
- }catch(_:IOException){false}catch(_:SecurityException){false}catch(_:IllegalArgumentException){false}
+ }catch(_:IOException){false}catch(_:SecurityException){false}catch(_:IllegalArgumentException){false}catch(_:IllegalStateException){false}
 }

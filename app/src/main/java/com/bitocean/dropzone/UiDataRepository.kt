@@ -3,9 +3,7 @@ package com.bitocean.dropzone
 
 internal data class ExtrasReadModel(
     val themeRows: List<Pair<Long, String>> = emptyList(),
-    val marks: List<Milestone> = emptyList(),
     val linkRows: Map<Long, Set<Long>> = emptyMap(),
-    val collectionRows: Map<Long, Set<String>> = emptyMap(),
     val remindersRows: List<Reminder> = emptyList(),
     val groupsRows: Map<String, List<PhotoGroup>> = emptyMap(),
     val memberRows: Map<Long, Set<Long>> = emptyMap(),
@@ -13,28 +11,20 @@ internal data class ExtrasReadModel(
     val attachments: Map<Long, List<Long>> = emptyMap()
 ) {
     fun themes() = themeRows
-    fun milestones(theme: Long) = marks.filter { it.theme == theme }
-    fun milestone(id: Long) = marks.firstOrNull { it.id == id }
-    fun links(id: Long) = linkRows[id].orEmpty()
-    fun collectionLinks(id: Long) = collectionRows[id].orEmpty()
+    fun themeEvents(id: Long) = linkRows[id].orEmpty()
     fun reminders() = remindersRows
     fun reminder(target: ReminderTarget) = remindersRows.firstOrNull { it.target == target }
     fun groups(kind: String) = groupsRows[kind].orEmpty()
     fun members(id: Long) = memberRows[id].orEmpty()
     fun faceCovers(id: Long) = coverRows[id].orEmpty()
-    fun material(mark: Milestone, visible: List<Memory>, collections: Set<Long>): List<Memory> {
-        if (mark.byDate) return visible.filter { it.kind == "photo" && it.occurredDate == mark.day.toString() }
-        val selected = links(mark.id) + collections
-        val ids = selected + visible.filter { it.id in selected && it.kind == "event" }.flatMap { attachments[it.id].orEmpty() }
-        val photos = visible.filter { it.id in ids && it.kind == "photo" }.mapTo(hashSetOf()) { it.id }
-        return visible.filter { it.id in ids || it.kind == "journal" && it.journalTarget in photos }
-    }
+
 }
 
 internal data class UiDataSnapshot(
     val items: List<Memory> = emptyList(),
     val attachments: Map<Long, List<Long>> = emptyMap(),
-    val extras: ExtrasReadModel = ExtrasReadModel()
+    val extras: ExtrasReadModel = ExtrasReadModel(),
+    val trashCount:Int=0
 ) {
     private val byId = items.associateBy { it.id }
     fun get(id: Long) = byId[id]
@@ -54,15 +44,13 @@ internal class UiDataRepository(private val store: Store, private val photos: Ph
                 .mapValues { (_, members) -> members.filter { it in ids } }
             val extras = MemoryExtras(store)
             val themes = extras.themes()
-            val marks = themes.flatMap { extras.milestones(it.first) }
             val groups = listOf("face", "place").associateWith(extras::groups)
             val allGroups = groups.values.flatten()
-            val model = ExtrasReadModel(themes, marks, marks.associate { it.id to extras.links(it.id) },
-                marks.associate { it.id to extras.collectionLinks(it.id) }, extras.reminders(), groups,
+            val model = ExtrasReadModel(themes, themes.associate { it.first to extras.themeEvents(it.first) }, extras.reminders(), groups,
                 allGroups.associate { it.id to extras.members(it.id) },
                 groups["face"].orEmpty().associate { it.id to extras.faceCovers(it.id) }, attachments)
             database.setTransactionSuccessful()
-            return UiDataSnapshot(items, attachments, model)
+            return UiDataSnapshot(items, attachments, model,TrashBin(store).count(grants))
         } finally {
             database.endTransaction()
         }

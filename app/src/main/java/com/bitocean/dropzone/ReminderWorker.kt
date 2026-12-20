@@ -22,17 +22,21 @@ import java.util.concurrent.TimeUnit
 class ReminderWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
     // 执行时重新读取提醒状态，以处理等待期间的修改。
     override fun doWork(): Result {
-        val target = ReminderTarget(inputData.getString("type") ?: return Result.success(),
+        var target = ReminderTarget(inputData.getString("type") ?: return Result.success(),
             inputData.getLong("id", -1), inputData.getString("collection").orEmpty())
         val context = applicationContext
         synchronized(Store.photoLock) {
             Store(context).use { store ->
                 val extras = MemoryExtras(store)
+                if (target.kind == "milestone") {
+                    target = extras.reminders().singleOrNull {
+                        it.target.kind == "memory" && it.version == inputData.getString("version")
+                    }?.target ?: return Result.success()
+                }
                 val reminder = extras.reminder(target) ?: return Result.success()
                 if (reminder.state != "pending" || reminder.version != inputData.getString("version")) return Result.success()
                 if (reminder.time > System.currentTimeMillis()) return Result.retry()
                 val available = when (target.kind) {
-                    "milestone" -> extras.milestone(target.id) != null
                     "collection" -> target.collection.isNotBlank()
                     "memory" -> store.get(target.id)?.let {
                         val photos = PhotoLibrary(context, store)

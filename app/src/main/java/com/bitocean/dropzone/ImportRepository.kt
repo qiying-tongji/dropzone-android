@@ -19,8 +19,8 @@ internal object SharedContent {
     }
 }
 
-internal data class PhotoImportResult(val total: Int, val saved: Int, val cancelled: Boolean) {
-    val failed get() = total - saved
+internal data class PhotoImportResult(val total: Int, val saved: Int, val cancelled: Boolean, val deleted:List<TrashKey> = emptyList()) {
+    val failed get() = total - saved - deleted.size
 }
 
 internal class ImportRepository(
@@ -40,11 +40,14 @@ internal class ImportRepository(
     fun importPhotos(uris: List<Uri>, fromShare: Boolean, cycle: Long): PhotoImportResult {
         val unique = uris.distinct()
         var saved = 0
+        val deleted=mutableListOf<TrashKey>()
+        TrashBin(store).expire()
         for (uri in unique) {
             val id = synchronized(Store.photoLock) {
                 if (Thread.currentThread().isInterrupted || preferences.getLong("library_cycle", 0) != cycle) {
                     return PhotoImportResult(unique.size, saved, true)
                 }
+                runCatching { photos.deletedMatch(uri) }.getOrNull()?.let { deleted.add(it); return@synchronized null }
                 runCatching { photos.addManual(uri, fromShare) }.getOrNull()
             } ?: continue
             saved++
@@ -56,6 +59,6 @@ internal class ImportRepository(
             }
         }
         return PhotoImportResult(unique.size, saved,
-            preferences.getLong("library_cycle", 0) != cycle)
+            preferences.getLong("library_cycle", 0) != cycle, deleted)
     }
 }

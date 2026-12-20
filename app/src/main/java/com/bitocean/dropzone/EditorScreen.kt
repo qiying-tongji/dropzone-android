@@ -43,7 +43,28 @@ private fun MainActivity.showEditor(after:(Long)->Unit) {
             })
         }
     val title=field(getString(R.string.editor_screen_text_001),initial.title) { editorModel.update(editorModel.state.value.draft.copy(title=it)) }
-    field(if(kind=="journal")getString(R.string.editor_screen_text_002) else getString(R.string.editor_screen_text_003),initial.body) {
+    if(kind=="journal") {
+        val preview=col(form).apply {
+            setPadding(dp(12),dp(12),dp(12),dp(12))
+            background=shape(surface,10,line)
+            layoutParams=LinearLayout.LayoutParams(-1,-2).apply { setMargins(0,dp(5),0,dp(5)) }
+        }
+        val header=row(preview)
+        txt(header,"日记正文",14,true).layoutParams=LinearLayout.LayoutParams(0,-2,1f)
+        txt(header,"展开书写  ›",13,true,blue)
+        gap(preview,8)
+        val excerpt=txt(preview,"",15,false,navy).apply {
+            minLines=2
+            maxLines=3
+            ellipsize=android.text.TextUtils.TruncateAt.END
+            hint="点这里，写下今天的故事…"
+            setHintTextColor(muted)
+        }
+        excerpt.text=initial.body
+        preview.setOnClickListener {
+            if(!editorModel.state.value.saving) journalPage { excerpt.text=it }
+        }
+    } else field(getString(R.string.editor_screen_text_003),initial.body) {
         editorModel.update(editorModel.state.value.draft.copy(body=it))
     }
     if(kind=="link") field("https://…",initial.uri) {

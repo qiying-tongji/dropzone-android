@@ -1,0 +1,21 @@
+{
+  "images": 1000,
+  "queries": 50,
+  "timed_runs": 500,
+  "index_ms": 584582,
+  "clip_index_ms": 291153.966376,
+  "new_relevant": 135,
+  "new_wrong": 23,
+  "baseline": {
+    "hit_rate": 0.36,
+    "precision_at_5": 0.268,
+    "recall_at_5": 0.134,
+    "p95_ms": 173.605688
+  },
+  "combined": {
+    "hit_rate": 0.98,
+    "precision_at_5": 0.808,
+    "recall_at_5": 0.404,
+    "p95_ms": 478.66573700000004
+  }
+}

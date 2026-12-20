@@ -1,0 +1,1227 @@
+{
+  "images": 1000,
+  "index_ms": 302866,
+  "evaluated_classes": 93,
+  "skipped_classes": [
+    "0",
+    "13",
+    "38",
+    "44",
+    "58",
+    "8",
+    "93"
+  ],
+  "timed_runs": 930,
+  "precision_at_5": 0.16344086021505377,
+  "recall_at_5": 0.09080047789725208,
+  "top5_query_hit_rate": 0.23655913978494625,
+  "p95_query_ms": 157.57408,
+  "mean_query_ms": 92.28760744408602,
+  "zero_hit_examples": [
+    {
+      "type": "query",
+      "class": "1",
+      "query": "Dog",
+      "exemplar": 11,
+      "repeat": 1,
+      "query_ms": 301.532504,
+      "results": [
+        990,
+        976,
+        971,
+        910,
+        908
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "10",
+      "query": "Skin",
+      "exemplar": 21,
+      "repeat": 1,
+      "query_ms": 147.436282,
+      "results": [
+        922,
+        879,
+        874,
+        872,
+        870
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "11",
+      "query": "Dog",
+      "exemplar": 31,
+      "repeat": 1,
+      "query_ms": 111.101873,
+      "results": [
+        990,
+        976,
+        971,
+        910,
+        908
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "12",
+      "query": "Mountain",
+      "exemplar": 41,
+      "repeat": 1,
+      "query_ms": 58.440939,
+      "results": [
+        887,
+        886,
+        817,
+        768,
+        764
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "15",
+      "query": "Vehicle",
+      "exemplar": 71,
+      "repeat": 1,
+      "query_ms": 160.049362,
+      "results": [
+        278,
+        989,
+        988,
+        987,
+        986
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "16",
+      "query": "Muscle",
+      "exemplar": 81,
+      "repeat": 1,
+      "query_ms": 57.702016,
+      "results": [
+        977,
+        971,
+        789,
+        740,
+        739
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "17",
+      "query": "Food",
+      "exemplar": 91,
+      "repeat": 1,
+      "query_ms": 158.705061,
+      "results": [
+        950,
+        949,
+        945,
+        944,
+        942
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "19",
+      "query": "Space",
+      "exemplar": 111,
+      "repeat": 1,
+      "query_ms": 105.615385,
+      "results": [
+        992,
+        751,
+        660,
+        659,
+        657
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "2",
+      "query": "Dog",
+      "exemplar": 121,
+      "repeat": 1,
+      "query_ms": 104.067902,
+      "results": [
+        990,
+        976,
+        971,
+        910,
+        908
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "20",
+      "query": "Poster",
+      "exemplar": 131,
+      "repeat": 1,
+      "query_ms": 112.626519,
+      "results": [
+        984,
+        980,
+        978,
+        975,
+        974
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "21",
+      "query": "Food",
+      "exemplar": 141,
+      "repeat": 1,
+      "query_ms": 176.818289,
+      "results": [
+        950,
+        949,
+        945,
+        944,
+        942
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "22",
+      "query": "Bird",
+      "exemplar": 151,
+      "repeat": 1,
+      "query_ms": 116.100642,
+      "results": [
+        976,
+        960,
+        959,
+        958,
+        957
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "23",
+      "query": "Poster",
+      "exemplar": 161,
+      "repeat": 1,
+      "query_ms": 134.342939,
+      "results": [
+        984,
+        980,
+        978,
+        975,
+        974
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "25",
+      "query": "Pattern",
+      "exemplar": 181,
+      "repeat": 1,
+      "query_ms": 153.516589,
+      "results": [
+        1000,
+        998,
+        997,
+        995,
+        991
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "26",
+      "query": "Dog",
+      "exemplar": 191,
+      "repeat": 1,
+      "query_ms": 73.488698,
+      "results": [
+        990,
+        976,
+        971,
+        910,
+        908
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "27",
+      "query": "Vehicle",
+      "exemplar": 201,
+      "repeat": 1,
+      "query_ms": 153.503108,
+      "results": [
+        278,
+        989,
+        988,
+        987,
+        986
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "29",
+      "query": "Sky",
+      "exemplar": 221,
+      "repeat": 1,
+      "query_ms": 94.019805,
+      "results": [
+        992,
+        990,
+        988,
+        987,
+        982
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "3",
+      "query": "Dog",
+      "exemplar": 231,
+      "repeat": 1,
+      "query_ms": 82.763526,
+      "results": [
+        990,
+        976,
+        971,
+        910,
+        908
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "30",
+      "query": "Pattern",
+      "exemplar": 241,
+      "repeat": 1,
+      "query_ms": 134.597057,
+      "results": [
+        1000,
+        998,
+        997,
+        995,
+        991
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "31",
+      "query": "Product",
+      "exemplar": 251,
+      "repeat": 1,
+      "query_ms": 74.869266,
+      "results": [
+        860,
+        708,
+        705,
+        464,
+        462
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "32",
+      "query": "Space",
+      "exemplar": 261,
+      "repeat": 1,
+      "query_ms": 86.852958,
+      "results": [
+        992,
+        751,
+        660,
+        659,
+        657
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "33",
+      "query": "Road",
+      "exemplar": 271,
+      "repeat": 1,
+      "query_ms": 122.263578,
+      "results": [
+        529,
+        527,
+        525,
+        524,
+        523
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "34",
+      "query": "Mountain",
+      "exemplar": 281,
+      "repeat": 1,
+      "query_ms": 127.647767,
+      "results": [
+        887,
+        886,
+        817,
+        768,
+        764
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "35",
+      "query": "Pattern",
+      "exemplar": 291,
+      "repeat": 1,
+      "query_ms": 95.722909,
+      "results": [
+        1000,
+        998,
+        997,
+        995,
+        991
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "37",
+      "query": "Vehicle",
+      "exemplar": 311,
+      "repeat": 1,
+      "query_ms": 127.518611,
+      "results": [
+        278,
+        989,
+        988,
+        987,
+        986
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "39",
+      "query": "Swimwear",
+      "exemplar": 331,
+      "repeat": 1,
+      "query_ms": 79.235113,
+      "results": [
+        977,
+        975,
+        972,
+        971,
+        740
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "4",
+      "query": "Safari",
+      "exemplar": 341,
+      "repeat": 1,
+      "query_ms": 75.047721,
+      "results": [
+        958,
+        459,
+        359,
+        358,
+        357
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "40",
+      "query": "Dog",
+      "exemplar": 351,
+      "repeat": 1,
+      "query_ms": 130.615559,
+      "results": [
+        990,
+        976,
+        971,
+        910,
+        908
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "41",
+      "query": "Insect",
+      "exemplar": 361,
+      "repeat": 1,
+      "query_ms": 115.898885,
+      "results": [
+        959,
+        955,
+        953,
+        952,
+        865
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "43",
+      "query": "Toy",
+      "exemplar": 381,
+      "repeat": 1,
+      "query_ms": 128.909047,
+      "results": [
+        943,
+        738,
+        731,
+        724,
+        676
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "45",
+      "query": "Garden",
+      "exemplar": 401,
+      "repeat": 1,
+      "query_ms": 86.160706,
+      "results": [
+        929,
+        889,
+        885,
+        883,
+        765
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "46",
+      "query": "Sports",
+      "exemplar": 411,
+      "repeat": 1,
+      "query_ms": 118.868385,
+      "results": [
+        977,
+        860,
+        859,
+        858,
+        857
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "47",
+      "query": "Flag",
+      "exemplar": 421,
+      "repeat": 1,
+      "query_ms": 82.239424,
+      "results": [
+        847,
+        846,
+        841,
+        708,
+        707
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "48",
+      "query": "Vehicle",
+      "exemplar": 431,
+      "repeat": 1,
+      "query_ms": 71.594567,
+      "results": [
+        278,
+        989,
+        988,
+        987,
+        986
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "49",
+      "query": "Pattern",
+      "exemplar": 441,
+      "repeat": 1,
+      "query_ms": 84.940729,
+      "results": [
+        1000,
+        998,
+        997,
+        995,
+        991
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "5",
+      "query": "Poster",
+      "exemplar": 451,
+      "repeat": 1,
+      "query_ms": 129.257588,
+      "results": [
+        984,
+        980,
+        978,
+        975,
+        974
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "51",
+      "query": "Bird",
+      "exemplar": 471,
+      "repeat": 1,
+      "query_ms": 139.761311,
+      "results": [
+        976,
+        960,
+        959,
+        958,
+        957
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "52",
+      "query": "Umbrella",
+      "exemplar": 481,
+      "repeat": 1,
+      "query_ms": 72.514444,
+      "results": [
+        670,
+        559,
+        288
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "53",
+      "query": "Jewellery",
+      "exemplar": 491,
+      "repeat": 1,
+      "query_ms": 114.716994,
+      "results": [
+        835,
+        832,
+        575,
+        546,
+        543
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "54",
+      "query": "Vehicle",
+      "exemplar": 501,
+      "repeat": 1,
+      "query_ms": 111.595055,
+      "results": [
+        278,
+        989,
+        988,
+        987,
+        986
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "55",
+      "query": "Food",
+      "exemplar": 511,
+      "repeat": 1,
+      "query_ms": 135.544932,
+      "results": [
+        950,
+        949,
+        945,
+        944,
+        942
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "56",
+      "query": "Vehicle",
+      "exemplar": 521,
+      "repeat": 1,
+      "query_ms": 57.855238,
+      "results": [
+        278,
+        989,
+        988,
+        987,
+        986
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "57",
+      "query": "Pattern",
+      "exemplar": 531,
+      "repeat": 1,
+      "query_ms": 46.971658,
+      "results": [
+        1000,
+        998,
+        997,
+        995,
+        991
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "6",
+      "query": "Mouth",
+      "exemplar": 561,
+      "repeat": 1,
+      "query_ms": 126.149406,
+      "results": [
+        976,
+        922,
+        879,
+        874,
+        872
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "60",
+      "query": "Space",
+      "exemplar": 571,
+      "repeat": 1,
+      "query_ms": 71.874775,
+      "results": [
+        992,
+        751,
+        660,
+        659,
+        657
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "61",
+      "query": "Toy",
+      "exemplar": 581,
+      "repeat": 1,
+      "query_ms": 99.131982,
+      "results": [
+        943,
+        738,
+        731,
+        724,
+        676
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "62",
+      "query": "Pattern",
+      "exemplar": 591,
+      "repeat": 1,
+      "query_ms": 145.1654,
+      "results": [
+        1000,
+        998,
+        997,
+        995,
+        991
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "63",
+      "query": "Poster",
+      "exemplar": 601,
+      "repeat": 1,
+      "query_ms": 51.671348,
+      "results": [
+        984,
+        980,
+        978,
+        975,
+        974
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "64",
+      "query": "Vehicle",
+      "exemplar": 611,
+      "repeat": 1,
+      "query_ms": 54.258684,
+      "results": [
+        278,
+        989,
+        988,
+        987,
+        986
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "65",
+      "query": "Poster",
+      "exemplar": 621,
+      "repeat": 1,
+      "query_ms": 59.216231,
+      "results": [
+        984,
+        980,
+        978,
+        975,
+        974
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "66",
+      "query": "Toy",
+      "exemplar": 631,
+      "repeat": 1,
+      "query_ms": 65.739334,
+      "results": [
+        943,
+        738,
+        731,
+        724,
+        676
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "67",
+      "query": "Pattern",
+      "exemplar": 641,
+      "repeat": 1,
+      "query_ms": 52.821976,
+      "results": [
+        1000,
+        998,
+        997,
+        995,
+        991
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "69",
+      "query": "Musical instrument",
+      "exemplar": 661,
+      "repeat": 1,
+      "query_ms": 36.361382,
+      "results": [
+        919,
+        918,
+        917,
+        916,
+        914
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "70",
+      "query": "Bird",
+      "exemplar": 681,
+      "repeat": 1,
+      "query_ms": 66.029654,
+      "results": [
+        976,
+        960,
+        959,
+        958,
+        957
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "71",
+      "query": "Bird",
+      "exemplar": 691,
+      "repeat": 1,
+      "query_ms": 139.829339,
+      "results": [
+        976,
+        960,
+        959,
+        958,
+        957
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "72",
+      "query": "Tableware",
+      "exemplar": 701,
+      "repeat": 1,
+      "query_ms": 66.854401,
+      "results": [
+        950,
+        949,
+        945,
+        944,
+        809
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "73",
+      "query": "Sky",
+      "exemplar": 711,
+      "repeat": 1,
+      "query_ms": 44.163425,
+      "results": [
+        992,
+        990,
+        988,
+        987,
+        982
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "74",
+      "query": "Cat",
+      "exemplar": 721,
+      "repeat": 1,
+      "query_ms": 40.817987,
+      "results": [
+        979,
+        978,
+        976,
+        975,
+        974
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "76",
+      "query": "Shorts",
+      "exemplar": 741,
+      "repeat": 1,
+      "query_ms": 87.342442,
+      "results": [
+        975,
+        740,
+        738,
+        735,
+        429
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "77",
+      "query": "Space",
+      "exemplar": 751,
+      "repeat": 1,
+      "query_ms": 63.400459,
+      "results": [
+        992,
+        660,
+        659,
+        657,
+        656
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "80",
+      "query": "Food",
+      "exemplar": 791,
+      "repeat": 1,
+      "query_ms": 115.140601,
+      "results": [
+        950,
+        949,
+        945,
+        944,
+        942
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "81",
+      "query": "Flower",
+      "exemplar": 801,
+      "repeat": 1,
+      "query_ms": 43.31589,
+      "results": [
+        930,
+        929,
+        928,
+        927,
+        926
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "83",
+      "query": "Bird",
+      "exemplar": 821,
+      "repeat": 1,
+      "query_ms": 124.555448,
+      "results": [
+        976,
+        960,
+        959,
+        958,
+        957
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "84",
+      "query": "Petal",
+      "exemplar": 831,
+      "repeat": 1,
+      "query_ms": 55.116308,
+      "results": [
+        930,
+        929,
+        928,
+        927,
+        926
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "86",
+      "query": "Hair",
+      "exemplar": 851,
+      "repeat": 1,
+      "query_ms": 123.396774,
+      "results": [
+        980,
+        978,
+        973,
+        909,
+        908
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "87",
+      "query": "Pattern",
+      "exemplar": 861,
+      "repeat": 1,
+      "query_ms": 103.32828,
+      "results": [
+        1000,
+        998,
+        997,
+        995,
+        991
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "88",
+      "query": "Food",
+      "exemplar": 871,
+      "repeat": 1,
+      "query_ms": 64.474293,
+      "results": [
+        950,
+        949,
+        945,
+        944,
+        942
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "89",
+      "query": "Flower",
+      "exemplar": 881,
+      "repeat": 1,
+      "query_ms": 129.944177,
+      "results": [
+        930,
+        929,
+        928,
+        927,
+        926
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "9",
+      "query": "Flesh",
+      "exemplar": 891,
+      "repeat": 1,
+      "query_ms": 63.400638,
+      "results": [
+        993,
+        980,
+        978,
+        977,
+        976
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "94",
+      "query": "Bird",
+      "exemplar": 941,
+      "repeat": 1,
+      "query_ms": 65.282703,
+      "results": [
+        976,
+        960,
+        959,
+        958,
+        957
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    },
+    {
+      "type": "query",
+      "class": "96",
+      "query": "Pattern",
+      "exemplar": 961,
+      "repeat": 1,
+      "query_ms": 29.879802,
+      "results": [
+        1000,
+        998,
+        997,
+        995,
+        991
+      ],
+      "relevant_hits": 0,
+      "relevant_total": 9
+    }
+  ]
+}

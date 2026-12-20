@@ -1,0 +1,1001 @@
+﻿样本ID,数字类别,图片路径,最高标签,最高置信度,全部标签及置信度
+85,0,0/0_90.jpg,Poster,0.791822,Poster 79.2% · Flesh 62.7%
+260,0,0/0_77.jpg,Building,0.655754,Building 65.6%
+284,0,0/0_45.jpg,Building,0.604619,Building 60.5%
+363,0,0/0_7.jpg,Cathedral,0.683353,Cathedral 68.3% · Building 67.4%
+398,0,0/0_78.jpg,Cathedral,0.725098,Cathedral 72.5% · Christmas 72.2% · Building 67.4% · Church 63.8%
+542,0,0/0_27.jpg,,,
+614,0,0/0_68.jpg,,,
+812,0,0/0_49.jpg,,,
+921,0,0/0_88.jpg,Mouth,0.781731,Mouth 78.2% · Poster 66.9%
+948,0,0/0_71.jpg,,,
+70,1,1/1_161.jpg,Bird,0.772398,Bird 77.2% · Leisure 73.1% · Flesh 66.5% · Poster 61.4%
+94,1,1/1_121.jpg,Dog,0.851822,Dog 85.2% · Bear 73.5% · Bird 67.2%
+145,1,1/1_164.jpg,Dog,0.772109,Dog 77.2% · Flesh 66.5% · Poster 61.4%
+159,1,1/1_148.jpg,Bull,0.752004,Bull 75.2% · Cattle 66.9% · Bear 63.2% · Prairie 62.4% · Horn 61.3%
+553,1,1/1_123.jpg,Horse,0.642228,Horse 64.2% · Poster 64.2%
+571,1,1/1_180.jpg,Dog,0.698867,Dog 69.9% · Horse 65.8% · Bird 64.0%
+619,1,1/1_127.jpg,Bear,0.800719,Bear 80.1% · Bird 65.6%
+729,1,1/1_178.jpg,Bull,0.737962,Bull 73.8% · Prairie 71.9% · Cattle 69.4% · Dog 68.3% · Bear 64.3%
+776,1,1/1_172.jpg,Dog,0.851822,Dog 85.2% · Poster 71.9% · Flesh 60.5%
+891,1,1/1_159.jpg,Bear,0.715749,Bear 71.6%
+46,2,2/2_255.jpg,Dog,0.885980,Dog 88.6% · Cat 72.7% · Bird 70.3% · Pet 66.6% · Poster 65.5%
+47,2,2/2_248.jpg,Bird,0.687847,Bird 68.8% · Herd 68.0% · Forest 67.1% · Dog 64.9%
+53,2,2/2_284.jpg,Bird,0.889267,Bird 88.9% · Cat 77.0%
+270,2,2/2_297.jpg,Jungle,0.772102,Jungle 77.2% · Dog 69.9% · Forest 68.8% · Safari 65.4%
+348,2,2/2_282.jpg,Bird,0.717901,Bird 71.8% · Poster 61.4%
+527,2,2/2_295.jpg,Dog,0.729740,Dog 73.0%
+550,2,2/2_279.jpg,Bird,0.687847,Bird 68.8% · Dog 68.3%
+715,2,2/2_298.jpg,Bird,0.732247,Bird 73.2% · Dog 73.0%
+794,2,2/2_204.jpg,Dog,0.744402,Dog 74.4% · Toy 68.7% · Bird 67.2% · Dinosaur 67.1%
+961,2,2/2_219.jpg,Dog,0.744402,Dog 74.4% · Bird 64.0%
+115,3,3/3_380.jpg,Dog,0.820913,Dog 82.1% · Bird 73.2% · Horse 64.2%
+292,3,3/3_343.jpg,Dog,0.758528,Dog 75.9% · Bird 71.8% · Horse 62.6%
+415,3,3/3_400.jpg,Dog,0.714556,Dog 71.5% · Horse 68.8% · Safari 65.4%
+429,3,3/3_332.jpg,Horse,0.730433,Horse 73.0% · Bird 71.8% · Dog 69.9% · Cat 62.6%
+531,3,3/3_390.jpg,Dog,0.797615,Dog 79.8% · Horse 75.7% · Safari 70.1% · Bird 65.6%
+592,3,3/3_304.jpg,Dog,0.906855,Dog 90.7% · Poster 80.1%
+635,3,3/3_364.jpg,Safari,0.685589,Safari 68.6% · Dog 64.9% · Horse 64.2%
+749,3,3/3_348.jpg,Horse,0.851925,Horse 85.2% · Dog 75.9% · Herd 69.9% · Poster 62.8%
+787,3,3/3_387.jpg,Dog,0.772109,Dog 77.2% · Flesh 66.5% · Bird 64.0%
+969,3,3/3_386.jpg,Dog,0.842045,Dog 84.2% · Bird 81.9% · Poster 73.0%
+60,4,4/4_405.jpg,Safari,0.715720,Safari 71.6%
+111,4,4/4_428.jpg,Safari,0.685589,Safari 68.6% · Horse 62.6%
+498,4,4/4_419.jpg,Herd,0.899449,Herd 89.9% · Safari 80.4% · Dog 73.0% · Poster 62.8%
+537,4,4/4_462.jpg,Herd,0.814329,Herd 81.4% · Safari 79.3%
+574,4,4/4_496.jpg,Horse,0.702582,Horse 70.3% · Safari 62.0% · Dog 61.4%
+597,4,4/4_457.jpg,Herd,0.937690,Herd 93.8% · Dog 73.0% · Safari 63.7% · Horse 62.6%
+611,4,4/4_417.jpg,Safari,0.859818,Safari 86.0% · Jungle 85.5% · Forest 68.8%
+824,4,4/4_461.jpg,Herd,0.839970,Herd 84.0% · Safari 80.4% · Horse 71.7%
+829,4,4/4_440.jpg,Safari,0.859818,Safari 86.0% · Herd 81.4%
+862,4,4/4_460.jpg,Dog,0.797615,Dog 79.8% · Horse 74.4% · Safari 70.1% · Herd 61.8%
+54,5,5/5_575.jpg,Poster,0.800793,Poster 80.1% · Dog 68.3%
+134,5,5/5_518.jpg,Jungle,0.855012,Jungle 85.5% · Bird 71.8% · Forest 70.5%
+215,5,5/5_556.jpg,Jungle,0.837181,Jungle 83.7% · Forest 63.4% · Bird 62.3%
+449,5,5/5_538.jpg,Dog,0.744402,Dog 74.4% · Horse 74.4% · Prairie 73.1% · Bird 71.8% · Jungle 67.4% · Plant 60.6%
+534,5,5/5_597.jpg,Dog,0.682696,Dog 68.3%
+628,5,5/5_501.jpg,Poster,0.782480,Poster 78.2% · Dog 71.5% · Bird 67.2%
+717,5,5/5_533.jpg,Poster,0.718525,Poster 71.9% · Bird 70.3%
+813,5,5/5_542.jpg,Poster,0.800793,Poster 80.1% · Bird 71.8% · Dog 68.3%
+839,5,5/5_581.jpg,Horse,0.657847,Horse 65.8% · Safari 62.0% · Dog 61.4%
+941,5,5/5_544.jpg,Jungle,0.846327,Jungle 84.6% · Forest 80.6% · Poster 66.9% · Bird 62.3%
+185,6,6/6_611.jpg,Mountain,0.916082,Mountain 91.6% · Lake 84.9% · Sky 79.4%
+281,6,6/6_656.jpg,Sky,0.746513,Sky 74.7%
+360,6,6/6_664.jpg,Mountain,0.945247,Mountain 94.5% · Sky 67.2%
+378,6,6/6_693.jpg,Mountain,0.949752,Mountain 95.0% · Sky 84.7% · Lake 83.8% · Room 72.9%
+399,6,6/6_666.jpg,Mountain,0.900697,Mountain 90.1% · Sky 80.9% · Lake 74.8% · Room 66.3% · Glacier 63.6%
+437,6,6/6_658.jpg,,,
+565,6,6/6_687.jpg,Mountain,0.882767,Mountain 88.3% · Sky 80.9%
+596,6,6/6_635.jpg,Mountain,0.974556,Mountain 97.5% · Sky 83.5%
+816,6,6/6_610.jpg,Mouth,0.775483,Mouth 77.5%
+939,6,6/6_689.jpg,Mountain,0.935004,Mountain 93.5% · Lake 86.8% · Sky 77.9% · Room 72.9%
+3,7,7/7_790.jpg,Muscle,0.820916,Muscle 82.1% · Poster 69.4%
+193,7,7/7_768.jpg,Swimming,0.887911,Swimming 88.8% · Fun 87.3% · Leisure 83.1% · Goggles 79.6% · Sports 67.6% · Vacation 62.9% · Event 62.8%
+313,7,7/7_756.jpg,Toy,0.614158,Toy 61.4%
+356,7,7/7_714.jpg,Swimming,0.867923,Swimming 86.8% · Leisure 78.1% · Poster 76.3% · Sports 73.5% · Building 70.0%
+626,7,7/7_781.jpg,Swimming,0.887911,Swimming 88.8% · Leisure 83.8% · Poster 76.3% · Fun 76.3% · Building 68.3% · Sports 61.0% · Event 60.6% · Eyelash 60.1%
+643,7,7/7_733.jpg,Swimming,0.930713,Swimming 93.1% · Leisure 88.3% · Fun 84.6% · Sports 78.6% · Building 70.0% · Race 60.9% · Event 60.6%
+723,7,7/7_722.jpg,Event,0.803580,Event 80.4% · Concert 74.9% · Poster 69.4%
+780,7,7/7_730.jpg,Leisure,0.730946,Leisure 73.1% · Building 63.6%
+890,7,7/7_797.jpg,Leisure,0.815289,Leisure 81.5% · Swimming 80.7% · Sports 73.5% · Fun 71.7% · Building 67.4% · Event 60.6%
+909,7,7/7_716.jpg,Event,0.707485,Event 70.7% · Crowd 64.6% · Room 64.5%
+43,8,8/8_834.jpg,Ruins,0.810891,Ruins 81.1% · Rock 78.3% · Sky 67.2% · Monument 67.1% · Building 60.5%
+177,8,8/8_844.jpg,Monument,0.658131,Monument 65.8% · Poster 65.5%
+295,8,8/8_836.jpg,Rock,0.719832,Rock 72.0% · Sky 67.2% · Ruins 66.4% · Poster 65.5%
+336,8,8/8_814.jpg,Building,0.674345,Building 67.4% · Sky 65.2% · Ruins 62.3%
+364,8,8/8_852.jpg,Rock,0.719832,Rock 72.0% · Ruins 60.3%
+608,8,8/8_802.jpg,,,
+618,8,8/8_857.jpg,Muscle,0.806154,Muscle 80.6% · Dog 79.8% · Room 77.2% · Pattern 74.0% · Flesh 69.1% · Building 60.5%
+707,8,8/8_882.jpg,Vehicle,0.703854,Vehicle 70.4% · Poster 68.2% · Building 67.4% · Tower 66.3% · Sky 60.9%
+786,8,8/8_825.jpg,Mouth,0.762564,Mouth 76.3% · Rock 73.7% · Monument 70.8% · Flesh 67.4% · Ruins 64.4%
+827,8,8/8_845.jpg,Poster,0.681586,Poster 68.2%
+121,9,9/9_910.jpg,Flesh,0.636789,Flesh 63.7%
+245,9,9/9_939.jpg,Petal,0.849272,Petal 84.9% · Flower 76.3% · Flesh 60.5%
+350,9,9/9_914.jpg,Vegetable,0.748994,Vegetable 74.9% · Food 67.8%
+358,9,9/9_926.jpg,Shoe,0.699250,Shoe 69.9%
+491,9,9/9_998.jpg,Food,0.839934,Food 84.0% · Vegetable 63.4%
+495,9,9/9_980.jpg,,,
+523,9,9/9_919.jpg,Food,0.902732,Food 90.3% · Vegetable 71.7% · Fruit 67.6% · Cuisine 65.8%
+612,9,9/9_958.jpg,Food,0.864389,Food 86.4% · Vegetable 80.4% · Fruit 65.1%
+883,9,9/9_922.jpg,Poster,0.681586,Poster 68.2%
+955,9,9/9_945.jpg,,,
+126,10,10/10_1030.jpg,Hair,0.980657,Hair 98.1% · Skin 94.9% · Hand 92.0% · Selfie 77.2% · Eyelash 71.8% · Poster 69.4% · Flesh 62.7%
+128,10,10/10_1015.jpg,Skin,0.899702,Skin 90.0% · Smile 85.8% · Mouth 78.8% · Jeans 76.3% · Jacket 69.4% · Eyelash 66.2% · Flesh 63.7% · Selfie 60.7%
+238,10,10/10_1036.jpg,Hair,0.981145,Hair 98.1% · Skin 93.8% · Selfie 84.0% · Smile 82.2% · Mouth 78.8% · Eyelash 73.1% · Flesh 66.5%
+441,10,10/10_1066.jpg,Jacket,0.749431,Jacket 74.9% · Poster 65.5% · Eyelash 64.7% · Jeans 62.7%
+610,10,10/10_1040.jpg,Hair,0.980720,Hair 98.1% · Skin 89.3% · Selfie 87.8% · Smile 85.8% · Mouth 80.0% · Eyelash 71.8% · Flesh 61.6%
+656,10,10/10_1042.jpg,Poster,0.681586,Poster 68.2% · Flesh 63.7%
+737,10,10/10_1059.jpg,Muscle,0.834724,Muscle 83.5% · Model 73.4% · Shorts 67.8% · Swimwear 66.7%
+857,10,10/10_1096.jpg,Hand,0.926988,Hand 92.7% · Skin 89.3% · Smile 86.8% · Mouth 78.2% · Jeans 76.3% · Eyelash 70.5% · Selfie 65.4% · Flesh 61.6%
+910,10,10/10_1050.jpg,Poster,0.853681,Poster 85.4% · Jeans 80.0% · Dog 69.9% · Jacket 64.3%
+951,10,10/10_1024.jpg,Dress,0.921680,Dress 92.2% · Gown 70.8%
+385,11,11/11_1161.jpg,Bird,0.896120,Bird 89.6% · Dog 83.2% · Poster 71.9% · Insect 68.0% · Horse 64.2% · Cat 62.6%
+393,11,11/11_1116.jpg,Dog,0.956756,Dog 95.7% · Mouth 78.2% · Pet 77.5% · Poster 64.2%
+442,11,11/11_1130.jpg,Dog,0.981502,Dog 98.2% · Pet 90.9% · Boxer 61.6%
+484,11,11/11_1147.jpg,Dog,0.893361,Dog 89.3% · Mouth 77.5%
+532,11,11/11_1163.jpg,Dog,0.978710,Dog 97.9% · Pet 89.3% · Eyelash 66.2% · Poster 62.8%
+625,11,11/11_1176.jpg,Dog,0.990669,Dog 99.1% · Pet 95.9%
+727,11,11/11_1200.jpg,Swimming,0.923102,Swimming 92.3% · Leisure 88.8% · Fun 88.1% · Sports 67.6% · Vacation 67.4% · Underwater 60.8%
+728,11,11/11_1129.jpg,Dog,0.973681,Dog 97.4% · Pet 88.5% · Poster 70.7%
+898,11,11/11_1113.jpg,Dog,0.971748,Dog 97.2% · Pet 87.6% · Poster 77.3%
+912,11,11/11_1195.jpg,Dog,0.982751,Dog 98.3% · Pet 93.3%
+21,12,12/12_1273.jpg,Sky,0.904776,Sky 90.5% · Bird 64.0%
+114,12,12/12_1225.jpg,Television,0.756627,Television 75.7%
+125,12,12/12_1252.jpg,Sky,0.858544,Sky 85.9% · Television 75.7%
+211,12,12/12_1201.jpg,Mountain,0.882767,Mountain 88.3% · Sky 87.9% · Rock 76.8% · Lake 64.5% · Bird 64.0% · Dog 63.2%
+247,12,12/12_1290.jpg,Sky,0.904776,Sky 90.5% · Space 67.5% · Room 60.7% · Television 60.6%
+275,12,12/12_1257.jpg,Sky,0.763284,Sky 76.3% · Television 60.6%
+686,12,12/12_1255.jpg,Sky,0.904776,Sky 90.5% · Television 67.5%
+743,12,12/12_1203.jpg,Vehicle,0.879993,Vehicle 88.0% · Boat 86.5% · Sky 71.1%
+821,12,12/12_1214.jpg,Skin,0.916462,Skin 91.6% · Television 66.2% · Flesh 64.7%
+881,12,12/12_1241.jpg,Sky,0.858544,Sky 85.9%
+140,13,13/13_1335.jpg,Plant,0.660750,Plant 66.1% · Lampshade 64.7%
+212,13,13/13_1373.jpg,Poster,0.706565,Poster 70.7%
+299,13,13/13_1380.jpg,Fire,0.621095,Fire 62.1%
+311,13,13/13_1360.jpg,Poster,0.668589,Poster 66.9%
+345,13,13/13_1341.jpg,Cup,0.726580,Cup 72.7% · Tableware 71.1%
+516,13,13/13_1367.jpg,,,
+557,13,13/13_1311.jpg,,,
+649,13,13/13_1372.jpg,Insect,0.764283,Insect 76.4%
+658,13,13/13_1384.jpg,Food,0.721723,Food 72.2% · Cuisine 65.8%
+905,13,13/13_1370.jpg,Poster,0.694249,Poster 69.4%
+63,14,14/14_1459.jpg,Tower,0.762208,Tower 76.2% · Sky 74.7% · Building 73.8% · Cathedral 72.5% · Church 67.6% · Castle 65.7%
+242,14,14/14_1469.jpg,Castle,0.815109,Castle 81.5% · Building 73.1% · Sky 67.2% · Church 61.9%
+243,14,14/14_1477.jpg,Sky,0.878999,Sky 87.9% · Castle 78.5% · Building 68.3% · Tower 64.0% · Leisure 63.8% · Mountain 62.5% · Plant 60.6%
+315,14,14/14_1487.jpg,Castle,0.849787,Castle 85.0% · Sky 74.7% · Building 71.6% · Plant 70.2%
+372,14,14/14_1421.jpg,Castle,0.924365,Castle 92.4% · Building 74.4% · Leisure 73.1% · Plant 68.2% · Palace 65.2%
+412,14,14/14_1402.jpg,Castle,0.871785,Castle 87.2% · Ruins 70.2% · Rock 64.6% · Building 62.6%
+419,14,14/14_1411.jpg,Leisure,0.830884,Leisure 83.1% · Castle 71.3% · Crowd 67.4% · Building 65.6%
+477,14,14/14_1490.jpg,Castle,0.762511,Castle 76.3% · Building 73.1% · Tower 70.5% · Skyscraper 70.0% · Sky 67.2%
+846,14,14/14_1447.jpg,Castle,0.864814,Castle 86.5% · Building 70.0% · Palace 62.3%
+902,14,14/14_1410.jpg,Castle,0.916051,Castle 91.6% · Building 70.8% · Sky 63.1%
+107,15,15/15_1509.jpg,Poster,0.809396,Poster 80.9%
+141,15,15/15_1591.jpg,Flower,0.710294,Flower 71.0%
+216,15,15/15_1505.jpg,Poster,0.876858,Poster 87.7%
+253,15,15/15_1582.jpg,Poster,0.891361,Poster 89.1%
+289,15,15/15_1554.jpg,Poster,0.809396,Poster 80.9% · Toy 65.9% · Dog 64.9%
+314,15,15/15_1507.jpg,Poster,0.762668,Poster 76.3% · Clock 67.4%
+682,15,15/15_1584.jpg,Poster,0.800793,Poster 80.1% · Christmas 67.4% · Bird 64.0%
+840,15,15/15_1526.jpg,Poster,0.833063,Poster 83.3% · Christmas 76.5%
+907,15,15/15_1504.jpg,Vehicle,0.860746,Vehicle 86.1% · Poster 81.8% · Toy 61.4%
+917,15,15/15_1578.jpg,Poster,0.762668,Poster 76.3%
+101,16,16/16_1636.jpg,Poster,0.891361,Poster 89.1% · Mouth 76.3% · Jacket 63.3% · Flesh 62.7%
+221,16,16/16_1677.jpg,Event,0.725555,Event 72.6% · Fun 66.7% · Smile 62.5% · Flesh 61.6% · Carnival 61.3%
+227,16,16/16_1693.jpg,Mouth,0.781731,Mouth 78.2% · Dude 68.3% · Flesh 68.2% · Eyelash 63.2%
+240,16,16/16_1649.jpg,Poster,0.859917,Poster 86.0%
+318,16,16/16_1661.jpg,Muscle,0.834724,Muscle 83.5% · Screenshot 71.7% · Toy 68.7% · Poster 68.2% · Flesh 65.6%
+411,16,16/16_1652.jpg,Event,0.774868,Event 77.5% · Team 61.3%
+653,16,16/16_1604.jpg,Muscle,0.880986,Muscle 88.1% · Flesh 69.8% · Poster 65.5%
+918,16,16/16_1618.jpg,Team,0.881833,Team 88.2% · Muscle 80.6% · Shorts 67.8% · Leisure 63.8% · Crew 63.1%
+936,16,16/16_1639.jpg,Mouth,0.787839,Mouth 78.8% · Poster 77.3% · Beard 67.4% · Smile 66.8% · Flesh 64.7% · Moustache 62.4% · Hat 60.6%
+938,16,16/16_1608.jpg,Hair,0.980586,Hair 98.1% · Beard 87.2% · Moustache 82.6% · Selfie 80.2% · Mouth 78.2% · Smile 77.9% · Dude 67.4% · Flesh 64.7%
+15,17,17/17_1702.jpg,Food,0.811492,Food 81.1% · Petal 78.3% · Flower 72.9% · Flowerpot 70.2% · Tableware 67.7% · Bird 65.6%
+124,17,17/17_1785.jpg,Tableware,0.907742,Tableware 90.8% · Cup 83.7%
+167,17,17/17_1736.jpg,Tableware,0.923802,Tableware 92.4% · Wine 81.0%
+170,17,17/17_1753.jpg,Tableware,0.932917,Tableware 93.3% · Wine 84.1% · Alcohol 83.5% · Metal 72.7%
+233,17,17/17_1793.jpg,Tableware,0.783422,Tableware 78.3% · Food 63.2% · Fruit 61.6%
+436,17,17/17_1763.jpg,Tableware,0.872403,Tableware 87.2% · Cup 72.7%
+659,17,17/17_1714.jpg,Tableware,0.912237,Tableware 91.2% · Wine 84.1% · Juice 80.6%
+777,17,17/17_1782.jpg,Chair,0.653051,Chair 65.3%
+882,17,17/17_1732.jpg,Food,0.864389,Food 86.4% · Tableware 85.7% · Coffee 80.7% · Cuisine 68.3% · Wine 67.1% · Metal 63.7%
+953,17,17/17_1770.jpg,Tableware,0.838999,Tableware 83.9% · Wine 74.3% · Alcohol 64.1%
+16,18,18/18_1866.jpg,Poster,0.800793,Poster 80.1%
+116,18,18/18_1839.jpg,Standing,0.930448,Standing 93.0% · Poster 76.3% · Fun 66.7%
+127,18,18/18_1874.jpg,Poster,0.718525,Poster 71.9%
+431,18,18/18_1827.jpg,Standing,0.920608,Standing 92.1% · Jeans 71.1% · Dance 65.2% · Poster 62.8%
+466,18,18/18_1806.jpg,Standing,0.933421,Standing 93.3% · Poster 66.9% · Fun 61.3%
+467,18,18/18_1822.jpg,Standing,0.920608,Standing 92.1% · Jeans 66.4% · Poster 65.5% · Fun 61.3%
+552,18,18/18_1812.jpg,Skin,0.921410,Skin 92.1% · Muscle 84.1% · Dude 65.7% · Eyelash 60.1%
+568,18,18/18_1848.jpg,Standing,0.933421,Standing 93.3% · Musical instrument 81.1%
+761,18,18/18_1849.jpg,Standing,0.952545,Standing 95.3% · Jeans 71.1%
+884,18,18/18_1867.jpg,Standing,0.952545,Standing 95.3% · Jeans 74.3% · Poster 73.0%
+136,19,19/19_1976.jpg,Space,0.685454,Space 68.5%
+156,19,19/19_1957.jpg,Nebula,0.901737,Nebula 90.2% · Screenshot 87.9% · Space 72.1% · Sky 69.2%
+239,19,19/19_1944.jpg,Fireworks,0.688019,Fireworks 68.8% · Pattern 61.5% · Leisure 61.2% · Event 60.6%
+317,19,19/19_1984.jpg,Sky,0.869118,Sky 86.9% · Screenshot 80.8% · Space 73.1% · Star 66.7%
+377,19,19/19_1923.jpg,Space,0.678555,Space 67.9% · Screenshot 62.0% · Pattern 61.5%
+575,19,19/19_1992.jpg,Fireworks,0.757717,Fireworks 75.8% · Sky 72.9% · Ferris wheel 72.1%
+581,19,19/19_1940.jpg,Space,0.695606,Space 69.6% · Screenshot 64.1%
+804,19,19/19_1979.jpg,,,
+944,19,19/19_1918.jpg,Space,0.715178,Space 71.5% · Screenshot 70.0% · Sky 60.9%
+978,19,19/19_1932.jpg,Room,0.662503,Room 66.3%
+34,20,20/20_2062.jpg,Poster,0.853681,Poster 85.4% · Hat 64.2%
+297,20,20/20_2063.jpg,Poster,0.730121,Poster 73.0%
+381,20,20/20_2009.jpg,Poster,0.800793,Poster 80.1% · Mouth 76.9% · Flesh 66.5%
+440,20,20/20_2056.jpg,Poster,0.782480,Poster 78.2%
+452,20,20/20_2058.jpg,Poster,0.800793,Poster 80.1% · Fiction 60.8% · Flesh 60.5%
+473,20,20/20_2076.jpg,Poster,0.847133,Poster 84.7% · Mouth 81.6% · Flesh 70.6% · Eyelash 67.7% · Hat 61.8%
+511,20,20/20_2082.jpg,Poster,0.899814,Poster 90.0% · Mouth 76.3% · Flesh 63.7%
+555,20,20/20_2069.jpg,Poster,0.891361,Poster 89.1%
+675,20,20/20_2010.jpg,Poster,0.809396,Poster 80.9% · Flesh 62.7% · Fiction 62.5%
+859,20,20/20_2078.jpg,Poster,0.891361,Poster 89.1%
+38,21,21/21_2191.jpg,Plant,0.605762,Plant 60.6%
+62,21,21/21_2176.jpg,Food,0.721723,Food 72.2% · Fruit 63.4%
+109,21,21/21_2144.jpg,Food,0.917404,Food 91.7% · Fruit 74.9% · Plant 71.2% · Vegetable 64.7% · Toy 62.9%
+282,21,21/21_2148.jpg,,,
+334,21,21/21_2126.jpg,Food,0.875224,Food 87.5% · Cuisine 74.9% · Flesh 65.6%
+435,21,21/21_2200.jpg,Food,0.852640,Food 85.3% · Fruit 72.5% · Plant 61.7%
+507,21,21/21_2199.jpg,Food,0.826229,Food 82.6% · Fruit 67.6% · Vegetable 63.4%
+745,21,21/21_2192.jpg,,,
+855,21,21/21_2186.jpg,Space,0.698936,Space 69.9%
+895,21,21/21_2132.jpg,Food,0.760863,Food 76.1% · Flesh 61.6%
+56,22,22/22_2289.jpg,Television,0.711894,Television 71.2% · Room 69.7%
+137,22,22/22_2269.jpg,,,
+267,22,22/22_2293.jpg,Room,0.860929,Room 86.1%
+342,22,22/22_2271.jpg,Poster,0.681586,Poster 68.2% · Bird 60.6% · Plant 60.6%
+353,22,22/22_2300.jpg,Room,0.785564,Room 78.6%
+508,22,22/22_2226.jpg,Room,0.679931,Room 68.0% · Flowerpot 61.5%
+530,22,22/22_2244.jpg,Poster,0.741345,Poster 74.1% · Room 68.0% · Vehicle 64.6%
+627,22,22/22_2223.jpg,Flowerpot,0.776115,Flowerpot 77.6% · Room 77.2%
+701,22,22/22_2206.jpg,Bird,0.687847,Bird 68.8% · Television 63.5% · Aquarium 63.2% · Christmas 62.2%
+763,22,22/22_2237.jpg,Poster,0.791822,Poster 79.2%
+80,23,23/23_2335.jpg,Poster,0.865852,Poster 86.6%
+251,23,23/23_2349.jpg,Poster,0.752195,Poster 75.2%
+291,23,23/23_2366.jpg,Poster,0.681586,Poster 68.2%
+368,23,23/23_2325.jpg,Clock,0.648167,Clock 64.8%
+609,23,23/23_2361.jpg,Poster,0.752195,Poster 75.2% · Bird 68.8%
+692,23,23/23_2357.jpg,Dog,0.772109,Dog 77.2% · Poster 75.2% · Horse 61.0% · Cat 60.8%
+791,23,23/23_2321.jpg,Poster,0.791822,Poster 79.2%
+806,23,23/23_2344.jpg,Poster,0.718525,Poster 71.9%
+920,23,23/23_2310.jpg,Poster,0.681586,Poster 68.2%
+991,23,23/23_2301.jpg,Poster,0.681586,Poster 68.2%
+64,24,24/24_2416.jpg,Fireworks,0.975376,Fireworks 97.5% · Event 80.4% · Sky 76.3% · Space 70.6%
+65,24,24/24_2466.jpg,Fireworks,0.993253,Fireworks 99.3% · Event 91.4% · Sky 77.9% · Space 70.2% · Sparkler 64.2%
+214,24,24/24_2479.jpg,Concert,0.869491,Concert 86.9% · Event 80.4% · Musical instrument 64.6%
+407,24,24/24_2415.jpg,Fireworks,0.984144,Fireworks 98.4% · Event 92.0% · Sky 72.9% · Space 69.6%
+504,24,24/24_2473.jpg,Fireworks,0.975376,Fireworks 97.5% · Event 90.2% · Sky 89.7% · Space 70.2%
+580,24,24/24_2465.jpg,Fireworks,0.993253,Fireworks 99.3% · Event 93.7% · Sky 76.3% · Space 70.2%
+698,24,24/24_2464.jpg,Fireworks,0.994495,Fireworks 99.4% · Event 92.9% · Sky 83.5% · Space 70.2%
+752,24,24/24_2481.jpg,Fireworks,0.735710,Fireworks 73.6%
+823,24,24/24_2482.jpg,Fireworks,0.898977,Fireworks 89.9% · Event 86.1% · Fire 73.3% · Sky 60.9%
+880,24,24/24_2426.jpg,Event,0.816700,Event 81.7% · Fireworks 79.8%
+49,25,25/25_2577.jpg,Building,0.700140,Building 70.0% · Pattern 64.8% · Cabinetry 61.3%
+119,25,25/25_2567.jpg,Product,0.907366,Product 90.7% · Building 73.8% · Metal 71.5% · Room 64.5% · Handrail 64.2%
+213,25,25/25_2564.jpg,Wall,0.884054,Wall 88.4% · Brick 81.6% · Building 69.2% · Metal 66.4%
+280,25,25/25_2598.jpg,Building,0.730626,Building 73.1% · Metal 66.4%
+366,25,25/25_2569.jpg,Building,0.715937,Building 71.6% · Temple 64.4%
+395,25,25/25_2530.jpg,Building,0.646049,Building 64.6%
+459,25,25/25_2540.jpg,Pattern,0.739827,Pattern 74.0% · Building 73.1% · Room 69.7% · Drawer 62.6% · Cabinetry 61.3%
+601,25,25/25_2600.jpg,Stairs,0.872119,Stairs 87.2% · Building 67.4% · Handrail 64.2% · Metal 62.2%
+869,25,25/25_2521.jpg,Pattern,0.631709,Pattern 63.2% · Building 62.6%
+987,25,25/25_2527.jpg,Room,0.758476,Room 75.8% · Building 68.3% · Pattern 64.8%
+105,26,26/26_2612.jpg,Horn,0.715439,Horn 71.5% · Bird 65.6%
+108,26,26/26_2681.jpg,Dog,0.631569,Dog 63.2%
+200,26,26/26_2656.jpg,,,
+306,26,26/26_2613.jpg,Bird,0.746119,Bird 74.6% · Forest 73.7% · Jungle 67.4% · Poster 64.2%
+339,26,26/26_2700.jpg,Horn,0.838732,Horn 83.9% · Forest 72.1% · Jungle 65.8%
+524,26,26/26_2628.jpg,Horn,0.936472,Horn 93.6% · Prairie 62.4% · Sky 60.9%
+606,26,26/26_2678.jpg,Dog,0.758528,Dog 75.9% · Horse 71.7% · Forest 68.8% · Herd 68.0%
+805,26,26/26_2662.jpg,Bird,0.687847,Bird 68.8% · Poster 61.4%
+943,26,26/26_2685.jpg,Dog,0.698867,Dog 69.9% · Bird 64.0%
+974,26,26/26_2603.jpg,Dog,0.631569,Dog 63.2% · Bird 60.6%
+255,27,27/27_2727.jpg,Vehicle,0.970882,Vehicle 97.1% · Car 93.9% · Racing 93.8% · Sports 93.4% · Tire 87.5% · Wheel 76.5% · Race 75.3%
+296,27,27/27_2775.jpg,Vehicle,0.955148,Vehicle 95.5% · Car 83.2% · Race 69.7% · Racing 67.0% · Sports 61.0%
+475,27,27/27_2720.jpg,Vehicle,0.951678,Vehicle 95.2% · Racing 93.0% · Sports 92.6% · Tire 91.2% · Car 89.9% · Wheel 81.6% · Race 75.3%
+488,27,27/27_2776.jpg,Vehicle,0.963996,Vehicle 96.4% · Car 91.9% · Racing 82.2% · Race 80.1% · Sports 77.0% · Toy 71.3%
+726,27,27/27_2765.jpg,Vehicle,0.958344,Vehicle 95.8% · Car 88.3% · Race 77.8% · Racing 77.4% · Screenshot 71.7% · Sports 69.7%
+770,27,27/27_2788.jpg,Vehicle,0.966487,Vehicle 96.6% · Car 92.5% · Toy 70.0% · Race 62.0% · Racing 61.7%
+818,27,27/27_2759.jpg,Vehicle,0.966487,Vehicle 96.6% · Car 90.6% · Race 77.8% · Racing 70.2% · Sports 61.0%
+831,27,27/27_2774.jpg,Vehicle,0.961287,Vehicle 96.1% · Car 89.9% · Racing 78.7% · Sports 75.3% · Race 73.5% · Bumper 60.9%
+903,27,27/27_2739.jpg,Vehicle,0.958344,Vehicle 95.8% · Car 91.9% · Racing 67.0% · Sports 63.3%
+986,27,27/27_2799.jpg,Vehicle,0.923864,Vehicle 92.4% · Racing 91.0% · Car 85.5% · Sports 85.1% · Tire 80.7% · Race 70.7% · Wheel 70.5% · Toy 65.9%
+30,28,28/28_2821.jpg,Bridge,0.783952,Bridge 78.4% · Sky 72.9% · Leisure 68.6% · Vehicle 66.6% · Fun 61.3%
+71,28,28/28_2847.jpg,Bridge,0.891288,Bridge 89.1% · Sky 85.9% · Dog 77.2%
+103,28,28/28_2888.jpg,Bridge,0.906413,Bridge 90.6% · Vehicle 81.4% · River 80.2% · Mountain 70.9% · Leisure 69.8% · Plant 67.1%
+386,28,28/28_2860.jpg,Leisure,0.761640,Leisure 76.2% · Sky 71.1% · Road 70.3% · Bridge 69.1% · Vehicle 60.5%
+457,28,28/28_2870.jpg,Bridge,0.956744,Bridge 95.7% · River 84.4% · Dog 82.1% · Sky 71.1% · Vehicle 64.6% · Plant 60.6%
+629,28,28/28_2863.jpg,Bridge,0.956744,Bridge 95.7% · Sky 80.9% · River 76.5% · Dog 69.9%
+705,28,28/28_2859.jpg,Bridge,0.945783,Bridge 94.6% · Dog 91.3% · Vehicle 83.9% · Boat 77.7% · Pet 62.4%
+773,28,28/28_2856.jpg,Vehicle,0.904313,Vehicle 90.4% · Boat 89.6% · River 79.0% · Leisure 79.0% · Plant 75.8% · Bridge 67.0% · Lake 60.7%
+788,28,28/28_2814.jpg,Bridge,0.942313,Bridge 94.2% · River 80.2% · Sky 74.7% · Dog 66.6% · Leisure 65.0% · Lake 64.5% · Building 62.6% · Vehicle 62.6%
+873,28,28/28_2831.jpg,Bridge,0.863268,Bridge 86.3% · Forest 79.3% · Mountain 78.1% · Jungle 71.9% · Plant 69.2% · Garden 66.9% · Leisure 61.2%
+48,29,29/29_2938.jpg,Waterfall,0.981070,Waterfall 98.1% · Aircraft 86.2% · River 80.2% · Vehicle 80.1% · Forest 72.1% · Jungle 62.5%
+61,29,29/29_2940.jpg,Mountain,0.862012,Mountain 86.2% · Rock 76.8% · Sky 72.9%
+186,29,29/29_2930.jpg,Sky,0.609203,Sky 60.9%
+266,29,29/29_2969.jpg,Sky,0.888215,Sky 88.8% · Room 79.8%
+321,29,29/29_2923.jpg,Waterfall,0.977700,Waterfall 97.8% · Forest 89.3% · Jungle 85.5% · Aircraft 85.2% · Plant 73.1% · Vehicle 72.2% · River 69.3% · Rock 66.5%
+493,29,29/29_2936.jpg,Waterfall,0.951429,Waterfall 95.1% · Forest 87.8% · Jungle 86.3% · Aircraft 80.7% · River 75.1% · Vehicle 66.6% · Plant 62.8%
+559,29,29/29_2906.jpg,Sky,0.822407,Sky 82.2% · Poster 69.4%
+589,29,29/29_2958.jpg,Sky,0.728963,Sky 72.9% · Waterfall 67.8%
+775,29,29/29_2919.jpg,Forest,0.817867,Forest 81.8% · Sky 77.9% · Waterfall 77.5% · Jungle 74.6% · Mountain 64.7%
+958,29,29/29_2978.jpg,Forest,0.817867,Forest 81.8% · Mountain 81.1% · Rock 79.7% · Plant 72.1% · Jungle 71.9% · Bird 68.8%
+176,30,30/30_3003.jpg,Pattern,0.725735,Pattern 72.6% · Field 66.4%
+184,30,30/30_3049.jpg,Mountain,0.949752,Mountain 95.0% · Sky 76.3% · Rock 70.2% · Field 62.1% · Prairie 60.9% · Plant 60.6%
+218,30,30/30_3019.jpg,Mountain,0.746498,Mountain 74.6% · Rock 70.2% · Sky 65.2% · Prairie 63.8%
+278,30,30/30_3084.jpg,Mountain,0.603023,Mountain 60.3%
+302,30,30/30_3026.jpg,Field,0.885215,Field 88.5% · Farm 81.5% · Plant 76.6% · Building 71.6% · Screenshot 70.0%
+343,30,30/30_3005.jpg,Field,0.875987,Field 87.6% · Sky 71.1% · Prairie 69.4%
+631,30,30/30_3083.jpg,Mountain,0.929204,Mountain 92.9% · Field 84.4% · Forest 75.2% · Plant 72.1% · Building 63.6% · Prairie 62.4% · Farm 62.2%
+639,30,30/30_3091.jpg,Mountain,0.949752,Mountain 95.0% · Sky 84.7% · Prairie 77.6% · Field 62.1%
+741,30,30/30_3085.jpg,Field,0.933140,Field 93.3% · Farm 75.8% · Plant 71.2% · Sky 71.1% · Building 70.0%
+754,30,30/30_3054.jpg,Field,0.790169,Field 79.0% · Poster 74.1%
+73,31,31/31_3200.jpg,Room,0.860929,Room 86.1% · Building 70.8% · Pattern 63.2%
+182,31,31/31_3119.jpg,Room,0.785564,Room 78.6% · Building 70.8% · Chair 67.0%
+264,31,31/31_3157.jpg,Chair,0.844560,Chair 84.5% · Room 83.2% · Building 65.6% · Couch 60.8%
+269,31,31/31_3178.jpg,Room,0.842352,Room 84.2% · Chair 81.3% · Building 71.6% · Cabinetry 66.6% · Desk 64.1% · Countertop 63.5% · Metal 62.2%
+481,31,31/31_3142.jpg,Pattern,0.861607,Pattern 86.2% · Cabinetry 83.3% · Chair 82.4% · Room 81.0% · Desk 71.4% · Building 67.4%
+582,31,31/31_3117.jpg,Product,0.854814,Product 85.5% · Chair 79.0% · Room 74.4% · Building 63.6%
+681,31,31/31_3181.jpg,Room,0.821469,Room 82.1% · Building 76.3% · Desk 72.8% · Countertop 71.3% · Pattern 66.5% · Chair 65.3% · Cabinetry 63.1%
+699,31,31/31_3188.jpg,Building,0.636076,Building 63.6%
+868,31,31/31_3133.jpg,Bedroom,0.976918,Bedroom 97.7% · Room 96.8% · Wall 87.1% · Textile 85.3% · Drawer 77.9% · Curtain 74.1% · Pattern 72.6% · Building 69.2%
+887,31,31/31_3140.jpg,Stairs,0.933322,Stairs 93.3% · Handrail 89.6% · Product 86.0% · Room 81.0% · Pattern 77.9% · Building 63.6% · Metal 62.2%
+50,32,32/32_3272.jpg,Food,0.910401,Food 91.0% · Cuisine 84.3% · Bread 76.3% · Pizza 68.8%
+201,32,32/32_3257.jpg,Underwater,0.948597,Underwater 94.9% · Reef 79.2% · Food 67.8%
+301,32,32/32_3254.jpg,Helmet,0.671094,Helmet 67.1% · Bird 62.3%
+323,32,32/32_3293.jpg,Food,0.839934,Food 84.0% · Fruit 74.4% · Love 66.1% · Plant 60.6%
+341,32,32/32_3267.jpg,Insect,0.831459,Insect 83.1% · Bird 67.2%
+424,32,32/32_3250.jpg,Space,0.702240,Space 70.2% · Moon 65.0%
+541,32,32/32_3236.jpg,Poster,0.706565,Poster 70.7% · Flesh 64.7%
+587,32,32/32_3205.jpg,Space,0.678555,Space 67.9% · Pattern 61.5%
+685,32,32/32_3259.jpg,Flesh,0.674013,Flesh 67.4%
+722,32,32/32_3227.jpg,Underwater,0.877871,Underwater 87.8% · Reef 76.2% · Food 74.2% · Flesh 64.7% · Bird 60.6%
+26,33,33/33_3319.jpg,Room,0.713140,Room 71.3% · Sky 65.2%
+44,33,33/33_3303.jpg,Road,0.718156,Road 71.8% · Room 68.0%
+162,33,33/33_3304.jpg,Road,0.746994,Road 74.7% · Room 71.3%
+178,33,33/33_3321.jpg,Room,0.644570,Room 64.5%
+210,33,33/33_3333.jpg,Poster,0.772763,Poster 77.3% · Room 62.6%
+406,33,33/33_3374.jpg,,,
+661,33,33/33_3335.jpg,,,
+693,33,33/33_3322.jpg,Room,0.728867,Room 72.9%
+809,33,33/33_3315.jpg,Musical instrument,0.601162,Musical instrument 60.1%
+935,33,33/33_3370.jpg,Poster,0.706565,Poster 70.7%
+52,34,34/34_3486.jpg,Leisure,0.852210,Leisure 85.2% · Vacation 78.8% · Umbrella 74.3% · Event 68.9%
+252,34,34/34_3436.jpg,Sky,0.847249,Sky 84.7% · Leisure 61.2%
+362,34,34/34_3497.jpg,Leisure,0.650073,Leisure 65.0% · Crowd 64.6% · Poster 61.4%
+397,34,34/34_3487.jpg,Poster,0.752195,Poster 75.2% · Sky 72.9% · Leisure 65.0% · Mountain 64.7%
+689,34,34/34_3446.jpg,Bird,0.717901,Bird 71.8% · Poster 70.7%
+712,34,34/34_3438.jpg,Beach,0.883440,Beach 88.3% · Leisure 83.8% · Vacation 83.2% · Fun 78.9% · Event 68.9% · Sand 60.5%
+746,34,34/34_3445.jpg,Sky,0.858544,Sky 85.9% · Beach 64.5%
+892,34,34/34_3406.jpg,Mountain,0.908690,Mountain 90.9% · Sky 84.7% · Lake 79.0% · Vacation 77.1% · Beach 73.2% · Rock 66.5% · Event 60.6%
+893,34,34/34_3434.jpg,Lake,0.858397,Lake 85.8% · Sky 80.9% · Mountain 68.9%
+970,34,34/34_3410.jpg,Rock,0.796923,Rock 79.7% · Poster 68.2%
+79,35,35/35_3517.jpg,Pattern,0.779095,Pattern 77.9% · Flesh 64.7%
+88,35,35/35_3573.jpg,Pattern,0.766514,Pattern 76.7% · Metal 70.3%
+203,35,35/35_3549.jpg,Food,0.607020,Food 60.7%
+207,35,35/35_3533.jpg,Mouth,0.769094,Mouth 76.9% · Dog 63.2% · Food 60.7% · Flesh 60.5%
+307,35,35/35_3572.jpg,Pattern,0.725735,Pattern 72.6% · Rock 70.2%
+486,35,35/35_3550.jpg,Mouth,0.841319,Mouth 84.1% · Flesh 69.8% · Toy 61.4%
+539,35,35/35_3568.jpg,,,
+613,35,35/35_3564.jpg,Pattern,0.648393,Pattern 64.8%
+683,35,35/35_3580.jpg,,,
+819,35,35/35_3523.jpg,Pattern,0.779095,Pattern 77.9% · Rock 72.0% · Metal 69.0%
+112,36,36/36_3638.jpg,Sunset,0.926859,Sunset 92.7% · Sky 89.7% · Event 80.4%
+195,36,36/36_3686.jpg,Sky,0.710657,Sky 71.1% · Poster 66.9% · Flesh 62.7%
+268,36,36/36_3647.jpg,Sunset,0.963038,Sunset 96.3% · Sky 93.7% · Boat 81.5% · Vehicle 78.6% · Event 72.6%
+338,36,36/36_3635.jpg,Sunset,0.919158,Sunset 91.9% · Vehicle 88.9% · Boat 88.1% · Sky 65.2%
+365,36,36/36_3681.jpg,Sunset,0.910641,Sunset 91.1% · Sky 90.5% · Event 62.8%
+470,36,36/36_3682.jpg,Sky,0.878999,Sky 87.9% · Sunset 80.5% · Event 68.9% · Watercolor paint 62.6% · Room 60.7%
+668,36,36/36_3603.jpg,Sunset,0.945709,Sunset 94.6% · Sky 90.5% · Event 88.8%
+750,36,36/36_3626.jpg,Poster,0.681586,Poster 68.2%
+876,36,36/36_3645.jpg,Sky,0.869118,Sky 86.9% · Sunset 85.3% · Event 77.5% · Flesh 60.5%
+900,36,36/36_3639.jpg,Sky,0.946356,Sky 94.6% · Sunset 91.1% · Bird 68.8%
+367,37,37/37_3711.jpg,Vehicle,0.968777,Vehicle 96.9% · Car 83.2% · Wheel 76.5%
+383,37,37/37_3712.jpg,Vehicle,0.966487,Vehicle 96.6% · Car 85.5% · Wheel 79.2% · Tire 62.4%
+446,37,37/37_3704.jpg,Vehicle,0.970882,Vehicle 97.1% · Car 90.6% · Wheel 68.8%
+624,37,37/37_3798.jpg,Vehicle,0.963996,Vehicle 96.4% · Car 88.3% · Bumper 65.4% · Wheel 65.4% · Tire 62.4%
+637,37,37/37_3766.jpg,Vehicle,0.963996,Vehicle 96.4% · Car 89.1% · Wheel 63.6% · Tire 62.4% · Bumper 60.9%
+716,37,37/37_3721.jpg,Vehicle,0.963996,Vehicle 96.4% · Car 89.1%
+744,37,37/37_3748.jpg,Vehicle,0.947914,Vehicle 94.8% · Car 86.5% · Van 70.5% · Bumper 67.5%
+764,37,37/37_3708.jpg,Vehicle,0.972815,Vehicle 97.3% · Car 82.0% · Motorcycle 80.1% · Wheel 72.1%
+785,37,37/37_3752.jpg,Vehicle,0.970882,Vehicle 97.1% · Car 91.9%
+965,37,37/37_3744.jpg,Vehicle,0.966487,Vehicle 96.6% · Car 89.9% · Van 79.1%
+74,38,38/38_3826.jpg,,,
+92,38,38/38_3853.jpg,,,
+110,38,38/38_3868.jpg,Pattern,0.664709,Pattern 66.5%
+164,38,38/38_3817.jpg,,,
+199,38,38/38_3896.jpg,Poster,0.752195,Poster 75.2% · Flesh 71.9% · Eyelash 67.7%
+204,38,38/38_3843.jpg,Flag,0.763245,Flag 76.3% · Pattern 61.5%
+719,38,38/38_3891.jpg,,,
+932,38,38/38_3855.jpg,Poster,0.668589,Poster 66.9%
+940,38,38/38_3866.jpg,Poster,0.730121,Poster 73.0%
+993,38,38/38_3865.jpg,,,
+25,39,39/39_3940.jpg,Pattern,0.664709,Pattern 66.5%
+76,39,39/39_3931.jpg,Pattern,0.631709,Pattern 63.2%
+180,39,39/39_3960.jpg,Love,0.892228,Love 89.2% · Event 80.4%
+187,39,39/39_3933.jpg,Flesh,0.605205,Flesh 60.5%
+272,39,39/39_3930.jpg,Swimwear,0.701535,Swimwear 70.2% · Shorts 65.8%
+456,39,39/39_3932.jpg,Pattern,0.696117,Pattern 69.6%
+458,39,39/39_3978.jpg,Bird,0.605846,Bird 60.6%
+641,39,39/39_3979.jpg,Pattern,0.725735,Pattern 72.6%
+734,39,39/39_3983.jpg,,,
+977,39,39/39_3942.jpg,Flag,0.643455,Flag 64.3%
+143,40,40/40_4028.jpg,Horse,0.803439,Horse 80.3% · Poster 73.0% · Dog 66.6% · Race 62.0%
+286,40,40/40_4063.jpg,Safari,0.898963,Safari 89.9% · Prairie 75.5%
+328,40,40/40_4001.jpg,Dog,0.698867,Dog 69.9% · Bird 68.8% · Poster 65.5% · Vehicle 64.6% · Leisure 61.2%
+344,40,40/40_4067.jpg,Horse,0.833846,Horse 83.4% · Safari 75.7% · Jungle 65.8%
+570,40,40/40_4098.jpg,Horse,0.756566,Horse 75.7% · Dog 69.9% · Bird 65.6% · Jacket 61.1%
+651,40,40/40_4002.jpg,Poster,0.681586,Poster 68.2% · Dog 63.2% · Bird 62.3%
+669,40,40/40_4097.jpg,Bird,0.919874,Bird 92.0% · Dog 79.8% · Safari 63.7%
+687,40,40/40_4082.jpg,Jungle,0.871051,Jungle 87.1% · Safari 86.7% · Forest 67.1%
+691,40,40/40_4062.jpg,Safari,0.730014,Safari 73.0% · Dog 66.6% · Bird 65.6% · Horse 64.2%
+999,40,40/40_4054.jpg,Safari,0.887493,Safari 88.7% · Dog 69.9% · Prairie 68.0%
+90,41,41/41_4143.jpg,Insect,0.989670,Insect 99.0% · Butterfly 97.6% · Petal 94.2% · Flower 77.9% · Plant 61.7%
+333,41,41/41_4137.jpg,Insect,0.992658,Insect 99.3% · Butterfly 97.6% · Petal 95.0% · Flower 85.9% · Plant 61.7%
+349,41,41/41_4122.jpg,Insect,0.985147,Insect 98.5% · Butterfly 95.8% · Wing 60.2%
+361,41,41/41_4112.jpg,Insect,0.993936,Insect 99.4% · Butterfly 96.3% · Petal 73.4%
+417,41,41/41_4125.jpg,Insect,0.993936,Insect 99.4% · Butterfly 97.6% · Petal 96.1% · Flower 83.5% · Plant 60.6%
+433,41,41/41_4148.jpg,Insect,0.982747,Insect 98.3% · Butterfly 97.5% · Petal 81.2% · Bird 60.6%
+684,41,41/41_4149.jpg,Insect,0.993545,Insect 99.4% · Butterfly 97.6% · Petal 75.1%
+690,41,41/41_4104.jpg,Insect,0.993936,Insect 99.4% · Butterfly 97.3% · Petal 65.8%
+924,41,41/41_4157.jpg,Insect,0.976594,Insect 97.7% · Butterfly 95.8% · Petal 95.8% · Flower 92.0% · Plant 68.2%
+963,41,41/41_4189.jpg,Insect,0.842877,Insect 84.3% · Bird 62.3% · Jungle 60.8%
+225,42,42/42_4244.jpg,Room,0.626174,Room 62.6%
+324,42,42/42_4225.jpg,,,
+471,42,42/42_4231.jpg,Tableware,0.756438,Tableware 75.6% · Porcelain 61.4% · Jewellery 61.2%
+517,42,42/42_4251.jpg,Porcelain,0.931695,Porcelain 93.2% · Tableware 87.2% · Flower 72.9% · Flowerpot 66.0% · Cup 62.2% · Petal 61.6%
+605,42,42/42_4271.jpg,Porcelain,0.973896,Porcelain 97.4% · Tableware 91.2% · Bird 83.9% · Saucer 71.8% · Cup 64.4%
+664,42,42/42_4252.jpg,Porcelain,0.913932,Porcelain 91.4% · Tableware 91.2% · Cup 79.5% · Saucer 60.9%
+753,42,42/42_4224.jpg,Porcelain,0.945512,Porcelain 94.6% · Tableware 91.6% · Saucer 77.5%
+848,42,42/42_4264.jpg,Tableware,0.864881,Tableware 86.5% · Porcelain 81.5% · Bird 73.2% · Saucer 66.6%
+871,42,42/42_4259.jpg,Porcelain,0.926255,Porcelain 92.6% · Tableware 90.8% · Cup 81.0% · Saucer 60.9%
+877,42,42/42_4275.jpg,Tableware,0.856824,Tableware 85.7% · Porcelain 71.7%
+84,43,43/43_4329.jpg,Toy,0.831562,Toy 83.2% · Dance 74.4%
+97,43,43/43_4343.jpg,Toy,0.813724,Toy 81.4%
+106,43,43/43_4373.jpg,Toy,0.672844,Toy 67.3%
+650,43,43/43_4311.jpg,Toy,0.794285,Toy 79.4% · Poster 71.9%
+680,43,43/43_4333.jpg,Toy,0.658630,Toy 65.9% · Dance 63.2%
+733,43,43/43_4372.jpg,Toy,0.762057,Toy 76.2%
+835,43,43/43_4317.jpg,Toy,0.686719,Toy 68.7%
+874,43,43/43_4386.jpg,Dress,0.855629,Dress 85.6% · Pattern 63.2%
+897,43,43/43_4362.jpg,Toy,0.855439,Toy 85.5% · Metal 65.0%
+985,43,43/43_4314.jpg,Toy,0.822841,Toy 82.3%
+41,44,44/44_4454.jpg,Bag,0.877147,Bag 87.7% · Handbag 84.7%
+69,44,44/44_4432.jpg,,,
+273,44,44/44_4466.jpg,Metal,0.664087,Metal 66.4% · Bird 64.0%
+298,44,44/44_4415.jpg,,,
+391,44,44/44_4486.jpg,,,
+604,44,44/44_4404.jpg,,,
+670,44,44/44_4474.jpg,,,
+709,44,44/44_4422.jpg,,,
+808,44,44/44_4405.jpg,Bird,0.732247,Bird 73.2%
+971,44,44/44_4455.jpg,,,
+29,45,45/45_4544.jpg,Building,0.715937,Building 71.6% · Plant 69.2% · Leisure 61.2%
+158,45,45/45_4545.jpg,Building,0.723418,Building 72.3% · Plant 70.2% · Sky 67.2% · Castle 62.7%
+169,45,45/45_4503.jpg,Garden,0.798680,Garden 79.9% · Flower 77.9% · Petal 73.4% · Plant 66.1%
+235,45,45/45_4514.jpg,Plant,0.711713,Plant 71.2% · Building 70.0% · Roof 60.8%
+258,45,45/45_4515.jpg,Sky,0.763284,Sky 76.3% · Building 73.8% · Plant 69.2% · Roof 60.8%
+384,45,45/45_4570.jpg,Building,0.756792,Building 75.7% · Roof 72.8% · Sky 67.2% · Plant 65.0%
+444,45,45/45_4566.jpg,Leisure,0.845371,Leisure 84.5% · Plant 70.2% · Vehicle 64.6% · Building 64.6%
+594,45,45/45_4516.jpg,Building,0.655754,Building 65.6%
+654,45,45/45_4580.jpg,Plant,0.798626,Plant 79.9% · Building 72.3% · Mountain 68.9% · Road 68.7% · Leisure 67.4% · Vacation 62.9% · Roof 62.6%
+942,45,45/45_4593.jpg,Road,0.773720,Road 77.4% · Building 70.8% · Plant 70.2% · Leisure 68.6%
+98,46,46/46_4682.jpg,,,
+100,46,46/46_4614.jpg,Sports,0.753111,Sports 75.3%
+133,46,46/46_4692.jpg,,,
+151,46,46/46_4644.jpg,,,
+229,46,46/46_4689.jpg,Aircraft,0.780223,Aircraft 78.0% · Airplane 72.9% · Vehicle 70.4%
+283,46,46/46_4653.jpg,Sports,0.716505,Sports 71.7% · Toy 65.9%
+455,46,46/46_4686.jpg,,,
+599,46,46/46_4661.jpg,,,
+885,46,46/46_4687.jpg,Aircraft,0.807033,Aircraft 80.7% · Airplane 76.0% · Vehicle 68.5%
+899,46,46/46_4672.jpg,Insect,0.623156,Insect 62.3%
+20,47,47/47_4791.jpg,Shorts,0.765441,Shorts 76.5%
+142,47,47/47_4789.jpg,Swimwear,0.838373,Swimwear 83.8% · Shorts 82.6% · Flag 82.2%
+148,47,47/47_4728.jpg,Pillow,0.816104,Pillow 81.6% · Flag 78.8% · Cushion 64.7% · Paper 64.1%
+150,47,47/47_4719.jpg,Flag,0.851676,Flag 85.2% · Shorts 65.8% · Jeans 64.0%
+374,47,47/47_4763.jpg,Flag,0.953548,Flag 95.4% · Shorts 68.8% · Pillow 62.0%
+465,47,47/47_4799.jpg,Flag,0.968654,Flag 96.9%
+583,47,47/47_4768.jpg,Flag,0.961866,Flag 96.2% · Shorts 70.6%
+644,47,47/47_4762.jpg,Flag,0.966544,Flag 96.7% · Shorts 62.7%
+731,47,47/47_4772.jpg,Flag,0.964285,Flag 96.4% · Swimwear 85.8% · Shorts 85.3%
+904,47,47/47_4771.jpg,Flag,0.953548,Flag 95.4%
+28,48,48/48_4869.jpg,Vehicle,0.966487,Vehicle 96.6% · Wheel 82.7% · Field 80.5% · Tractor 76.7% · Car 69.4% · Tire 66.9% · Farm 65.5%
+171,48,48/48_4872.jpg,Vehicle,0.951678,Vehicle 95.2% · Wheel 80.4% · Field 68.4% · Car 67.4% · Tractor 65.3% · Motorcycle 64.2%
+172,48,48/48_4879.jpg,Vehicle,0.958344,Vehicle 95.8% · Wheel 87.6% · Car 82.0%
+522,48,48/48_4871.jpg,Vehicle,0.939413,Vehicle 93.9% · Tractor 85.1% · Wheel 79.2% · Tire 65.4% · Field 64.3%
+528,48,48/48_4807.jpg,Vehicle,0.963996,Vehicle 96.4% · Wheel 81.6% · Car 76.3% · Tractor 74.6% · Field 62.1%
+578,48,48/48_4818.jpg,Vehicle,0.963996,Vehicle 96.4% · Tractor 91.6% · Wheel 80.4% · Car 79.3% · Tire 72.5% · Field 68.4% · Farm 60.5%
+621,48,48/48_4802.jpg,Vehicle,0.968777,Vehicle 96.9% · Field 87.6% · Tractor 86.4% · Wheel 82.7% · Car 73.0% · Tire 71.1% · Farm 68.7% · Building 67.4%
+642,48,48/48_4813.jpg,Vehicle,0.958344,Vehicle 95.8% · Wheel 85.8% · Car 77.8% · Tire 71.1%
+858,48,48/48_4875.jpg,Vehicle,0.961287,Vehicle 96.1% · Wheel 87.6% · Tractor 85.1% · Car 82.0% · Tire 72.5%
+947,48,48/48_4862.jpg,Vehicle,0.963996,Vehicle 96.4% · Wheel 85.8% · Train 80.1%
+23,49,49/49_4981.jpg,Pattern,0.664709,Pattern 66.5%
+191,49,49/49_4995.jpg,Pattern,0.869772,Pattern 87.0% · Christmas 62.2%
+222,49,49/49_4989.jpg,,,
+354,49,49/49_4925.jpg,Necklace,0.800458,Necklace 80.0% · Pattern 74.0% · Jewellery 61.2%
+396,49,49/49_4955.jpg,Pattern,0.898218,Pattern 89.8% · Textile 80.7%
+453,49,49/49_4949.jpg,,,
+607,49,49/49_5000.jpg,Pattern,0.802718,Pattern 80.3%
+757,49,49/49_4916.jpg,,,
+778,49,49/49_4915.jpg,Pattern,0.877501,Pattern 87.8%
+841,49,49/49_4911.jpg,Pattern,0.711160,Pattern 71.1%
+8,50,50/50_5010.jpg,Sports,0.735282,Sports 73.5% · Event 72.6% · Leisure 67.4% · Competition 62.4%
+14,50,50/50_5005.jpg,Product,0.894532,Product 89.5% · Event 74.3% · Stadium 73.8% · Competition 65.8% · Team 64.9%
+67,50,50/50_5070.jpg,Vehicle,0.814054,Vehicle 81.4% · Toy 78.4% · Car 61.4%
+93,50,50/50_5030.jpg,Product,0.874536,Product 87.5% · Muscle 81.4% · Mouth 80.5% · Crowd 75.1% · Event 74.3% · Sports 69.7% · Fun 68.5% · Flesh 64.7%
+220,50,50/50_5072.jpg,Event,0.803580,Event 80.4% · Sports 73.5% · Stadium 70.8% · Team 68.4% · Poster 65.5%
+330,50,50/50_5008.jpg,Product,0.883111,Product 88.3% · Event 80.4% · Stadium 73.8% · Sports 73.5% · Team 71.6% · Competition 61.2%
+760,50,50/50_5058.jpg,Leisure,0.730946,Leisure 73.1% · Musical instrument 64.6%
+765,50,50/50_5086.jpg,Poster,0.817637,Poster 81.8% · Event 64.9%
+968,50,50/50_5083.jpg,Event,0.789640,Event 79.0% · Stadium 70.8% · Sports 69.7% · Competition 65.8%
+982,50,50/50_5074.jpg,Event,0.803580,Event 80.4% · Song 77.7% · Poster 66.9% · Concert 64.5%
+147,51,51/51_5145.jpg,Poster,0.853681,Poster 85.4% · Flesh 64.7%
+175,51,51/51_5174.jpg,Poster,0.718525,Poster 71.9%
+355,51,51/51_5150.jpg,Poster,0.791822,Poster 79.2% · Pattern 69.6%
+370,51,51/51_5120.jpg,Poster,0.613562,Poster 61.4%
+418,51,51/51_5123.jpg,Poster,0.706565,Poster 70.7% · Team 64.9%
+630,51,51/51_5191.jpg,Bird,0.919874,Bird 92.0% · Insect 89.1% · Toy 70.0% · Poster 68.2% · Butterfly 61.8%
+634,51,51/51_5190.jpg,Poster,0.694249,Poster 69.4%
+762,51,51/51_5193.jpg,Poster,0.741345,Poster 74.1% · Flesh 62.7% · Bird 60.6%
+923,51,51/51_5116.jpg,Bird,0.946212,Bird 94.6% · Poster 86.0%
+937,51,51/51_5154.jpg,Textile,0.726851,Textile 72.7% · Pattern 68.1% · Insect 60.3%
+460,52,52/52_5206.jpg,Umbrella,0.823831,Umbrella 82.4%
+464,52,52/52_5262.jpg,Poster,0.706565,Poster 70.7% · Aircraft 66.4% · Toy 65.9% · Goggles 63.5% · Vehicle 62.6%
+492,52,52/52_5255.jpg,Aircraft,0.961453,Aircraft 96.1% · Vehicle 92.9% · Toy 90.9% · Balloon 88.8% · Sports 77.0% · Sky 72.9% · Leisure 65.0% · Field 62.1%
+564,52,52/52_5225.jpg,Pattern,0.802718,Pattern 80.3% · Archery 79.1% · Flag 73.6%
+623,52,52/52_5294.jpg,Screenshot,0.825473,Screenshot 82.5% · Toy 65.9%
+782,52,52/52_5274.jpg,Christmas,0.851944,Christmas 85.2% · Screenshot 74.8% · Toy 62.9%
+807,52,52/52_5247.jpg,Aircraft,0.972983,Aircraft 97.3% · Vehicle 95.5% · Balloon 90.1% · Toy 89.9% · Sports 81.5% · Sky 79.4%
+901,52,52/52_5241.jpg,Aircraft,0.973798,Aircraft 97.4% · Vehicle 96.1% · Balloon 93.8% · Toy 93.5% · Sports 90.3% · Fun 81.4% · Leisure 80.7% · Sky 74.7%
+954,52,52/52_5236.jpg,Aircraft,0.970071,Aircraft 97.0% · Vehicle 94.4% · Balloon 93.5% · Toy 91.8% · Sports 84.0% · Sky 77.9% · Fun 70.1% · Leisure 61.2%
+984,52,52/52_5258.jpg,Vehicle,0.979090,Vehicle 97.9% · Aircraft 97.7% · Toy 95.1% · Balloon 95.0% · Sports 93.8% · Sky 88.8%
+439,53,53/53_5336.jpg,Pattern,0.664709,Pattern 66.5%
+505,53,53/53_5331.jpg,Skin,0.948599,Skin 94.9% · Mouth 84.6% · Toy 67.3% · Flesh 64.7% · Food 63.2% · Eyelash 61.6%
+520,53,53/53_5303.jpg,Mouth,0.816279,Mouth 81.6% · Toy 75.0% · Nail 69.0% · Flesh 67.4%
+562,53,53/53_5301.jpg,Jewellery,0.704184,Jewellery 70.4% · Metal 60.8%
+588,53,53/53_5307.jpg,Food,0.811492,Food 81.1% · Fruit 66.8%
+617,53,53/53_5335.jpg,Toy,0.644096,Toy 64.4%
+759,53,53/53_5400.jpg,Skin,0.951579,Skin 95.2% · Hand 93.8% · Nail 83.0% · Mouth 79.4% · Flesh 70.6% · Love 69.8%
+837,53,53/53_5311.jpg,Toy,0.726150,Toy 72.6%
+889,53,53/53_5395.jpg,Toy,0.882292,Toy 88.2% · Vehicle 83.9%
+959,53,53/53_5339.jpg,Hand,0.947917,Hand 94.8% · Skin 94.2% · Mouth 82.2% · Nail 78.1% · Flesh 71.3%
+31,54,54/54_5478.jpg,Vehicle,0.970882,Vehicle 97.1% · Boat 93.5%
+104,54,54/54_5445.jpg,Vehicle,0.963996,Vehicle 96.4% · Boat 94.8%
+154,54,54/54_5438.jpg,Vehicle,0.955148,Vehicle 95.5% · Boat 93.5%
+228,54,54/54_5486.jpg,Vehicle,0.958344,Vehicle 95.8% · Boat 94.2%
+237,54,54/54_5430.jpg,Vehicle,0.961287,Vehicle 96.1% · Boat 93.9%
+482,54,54/54_5497.jpg,Vehicle,0.961287,Vehicle 96.1% · Boat 94.2%
+560,54,54/54_5421.jpg,Vehicle,0.958344,Vehicle 95.8% · Boat 95.0%
+674,54,54/54_5480.jpg,Vehicle,0.966487,Vehicle 96.6% · Boat 94.8%
+796,54,54/54_5457.jpg,Vehicle,0.955148,Vehicle 95.5% · Boat 94.5%
+845,54,54/54_5417.jpg,Vehicle,0.961287,Vehicle 96.1% · Boat 94.8%
+173,55,55/55_5577.jpg,Food,0.910401,Food 91.0% · Meal 89.8% · Cuisine 86.5% · Supper 66.2% · Sushi 62.6% · Tableware 60.2%
+202,55,55/55_5564.jpg,Food,0.910401,Food 91.0% · Cuisine 80.2% · Fruit 63.4% · Meal 62.5% · Vegetable 62.2%
+448,55,55/55_5595.jpg,Food,0.910401,Food 91.0% · Cuisine 80.2% · Meal 74.1% · Vegetable 69.5% · Fast food 67.9%
+468,55,55/55_5574.jpg,Food,0.934886,Food 93.5% · Meal 87.9% · Cuisine 87.4% · Vegetable 67.1% · Supper 64.8% · Lunch 61.5%
+640,55,55/55_5552.jpg,Food,0.826229,Food 82.6% · Meal 74.1% · Fast food 69.6% · Cuisine 68.3% · Event 62.8%
+767,55,55/55_5509.jpg,Tableware,0.770279,Tableware 77.0% · Alcohol 71.8%
+768,55,55/55_5517.jpg,Food,0.917404,Food 91.7% · Meal 84.3% · Cuisine 84.3% · Fast food 64.5%
+792,55,55/55_5501.jpg,Food,0.917404,Food 91.7% · Cuisine 85.5% · Meal 72.0% · Vegetable 67.1%
+798,55,55/55_5531.jpg,Food,0.885193,Food 88.5% · Cuisine 68.3% · Vegetable 63.4%
+981,55,55/55_5507.jpg,Food,0.875224,Food 87.5% · Meal 72.0% · Cuisine 65.8%
+1,56,56/56_5693.jpg,Bus,0.980200,Bus 98.0% · Vehicle 97.6% · Car 85.5% · Road 67.1%
+118,56,56/56_5682.jpg,Bus,0.978786,Bus 97.9% · Vehicle 97.3% · Car 88.3% · Road 77.4%
+248,56,56/56_5629.jpg,Vehicle,0.976221,Vehicle 97.6% · Bus 96.3% · Car 88.3% · Road 68.7%
+276,56,56/56_5679.jpg,Bus,0.981514,Bus 98.2% · Vehicle 96.6% · Car 86.5%
+576,56,56/56_5618.jpg,Vehicle,0.972815,Vehicle 97.3% · Bus 97.0% · Car 85.5% · Road 84.1% · Plant 66.1%
+647,56,56/56_5678.jpg,Vehicle,0.976221,Vehicle 97.6% · Bus 97.2% · Car 89.1% · Road 74.7%
+811,56,56/56_5684.jpg,Vehicle,0.972815,Vehicle 97.3% · Bus 90.1% · Car 89.1% · Wheel 61.7%
+870,56,56/56_5635.jpg,Bus,0.990432,Bus 99.0% · Vehicle 97.3% · Car 87.4% · Road 76.1%
+933,56,56/56_5694.jpg,Bus,0.988418,Bus 98.8% · Vehicle 97.5% · Car 89.9% · Toy 62.9%
+994,56,56/56_5651.jpg,Bus,0.969925,Bus 97.0% · Vehicle 95.8% · Road 67.1% · Car 65.5% · Plant 61.7%
+6,57,57/57_5784.jpg,Mouth,0.762564,Mouth 76.3% · Flesh 74.9%
+117,57,57/57_5764.jpg,Dog,0.649015,Dog 64.9% · Flesh 62.7%
+271,57,57/57_5719.jpg,Pattern,0.664709,Pattern 66.5% · Flesh 61.6%
+380,57,57/57_5755.jpg,Bird,0.784793,Bird 78.5% · Flesh 68.2%
+428,57,57/57_5752.jpg,Textile,0.762216,Textile 76.2% · Jacket 67.5% · Flesh 63.7% · Pattern 61.5%
+509,57,57/57_5773.jpg,,,
+561,57,57/57_5767.jpg,Jacket,0.722781,Jacket 72.3% · Jeans 72.2% · Pattern 71.1%
+789,57,57/57_5746.jpg,Pattern,0.824307,Pattern 82.4% · Jacket 74.1% · Jeans 60.1%
+790,57,57/57_5726.jpg,Flesh,0.743321,Flesh 74.3%
+995,57,57/57_5785.jpg,Watercolor paint,0.720578,Watercolor paint 72.1%
+189,58,58/58_5864.jpg,Jewellery,0.640419,Jewellery 64.0% · Metal 60.8%
+265,58,58/58_5900.jpg,,,
+434,58,58/58_5809.jpg,,,
+485,58,58/58_5829.jpg,Jewellery,0.640419,Jewellery 64.0%
+554,58,58/58_5858.jpg,,,
+646,58,58/58_5852.jpg,,,
+677,58,58/58_5834.jpg,Metal,0.761355,Metal 76.1% · Jewellery 72.6% · Wheel 68.8%
+751,58,58/58_5878.jpg,Tableware,0.676927,Tableware 67.7% · Hat 60.6%
+836,58,58/58_5891.jpg,,,
+919,58,58/58_5874.jpg,,,
+122,59,59/59_5938.jpg,Motorcycle,0.987393,Motorcycle 98.7% · Vehicle 95.8% · Racing 83.3% · Sports 82.8% · Race 80.1% · Helmet 77.7% · Event 70.7% · Car 65.5%
+135,59,59/59_5908.jpg,Motorcycle,0.943711,Motorcycle 94.4% · Vehicle 91.1% · Racing 76.1% · Sports 73.5% · Race 73.5% · Leisure 65.0% · Bicycle 62.6%
+224,59,59/59_5992.jpg,Motorcycle,0.981691,Motorcycle 98.2% · Vehicle 96.4% · Wheel 85.8% · Tire 76.2% · Car 74.7% · Bicycle 64.2%
+261,59,59/59_5966.jpg,Motorcycle,0.981691,Motorcycle 98.2% · Vehicle 94.4% · Racing 91.6% · Sports 89.6% · Soil 84.4% · Helmet 77.7% · Race 77.0% · Event 75.9%
+277,59,59/59_5980.jpg,Vehicle,0.939413,Vehicle 93.9% · Motorcycle 92.5% · Helmet 87.3% · Race 80.1% · Jeans 78.2% · Umbrella 71.6% · Wheel 67.1% · Hat 65.3%
+696,59,59/59_5976.jpg,Motorcycle,0.987393,Motorcycle 98.7% · Vehicle 96.4% · Helmet 88.1% · Racing 85.2% · Sports 77.0% · Car 76.3% · Race 76.2% · Wheel 68.8%
+758,59,59/59_5926.jpg,Motorcycle,0.957882,Motorcycle 95.8% · Vehicle 92.9% · Sports 88.0% · Racing 86.1% · Bicycle 81.4% · Race 69.7% · Soil 62.6%
+817,59,59/59_5924.jpg,Motorcycle,0.979099,Motorcycle 97.9% · Vehicle 94.4% · Wheel 80.4% · Poster 80.1% · Tire 75.0% · Car 67.4%
+927,59,59/59_5927.jpg,Motorcycle,0.986622,Motorcycle 98.7% · Vehicle 97.1% · Racing 86.1% · Sports 81.5% · Helmet 79.0% · Race 76.2% · Car 74.7% · Wheel 67.1%
+992,59,59/59_5934.jpg,Motorcycle,0.934901,Motorcycle 93.5% · Helmet 90.3% · Vehicle 82.7% · Racing 79.9% · Sports 67.6% · Toy 67.3% · Event 66.9% · Goggles 66.7%
+9,60,60/60_6095.jpg,Christmas,0.744085,Christmas 74.4% · Food 65.5% · Toy 61.4%
+75,60,60/60_6035.jpg,Food,0.917404,Food 91.7% · Fruit 70.5% · Vegetable 62.2%
+120,60,60/60_6016.jpg,Space,0.682018,Space 68.2% · Pattern 64.8%
+503,60,60/60_6046.jpg,Pattern,0.843910,Pattern 84.4% · Jewellery 66.7%
+566,60,60/60_6022.jpg,Metal,0.850595,Metal 85.1% · Muscle 82.1% · Food 70.1% · Flesh 60.5%
+710,60,60/60_6048.jpg,Pattern,0.711160,Pattern 71.1% · Metal 66.4%
+795,60,60/60_6082.jpg,Pattern,0.753422,Pattern 75.3% · Space 67.5%
+930,60,60/60_6060.jpg,Food,0.778822,Food 77.9% · Pattern 75.3% · Insect 68.0% · Cuisine 60.6%
+946,60,60/60_6091.jpg,Petal,0.837512,Petal 83.8% · Flower 76.3% · Pattern 71.1%
+980,60,60/60_6038.jpg,Food,0.885193,Food 88.5% · Fruit 71.9% · Flesh 60.5%
+231,61,61/61_6141.jpg,Toy,0.913334,Toy 91.3% · Horse 80.3% · Dinosaur 72.9% · Dog 71.5%
+263,61,61/61_6160.jpg,Dinosaur,0.904369,Dinosaur 90.4% · Toy 88.8% · Dog 61.4%
+312,61,61/61_6103.jpg,Insect,0.806631,Insect 80.7% · Dinosaur 80.1% · Toy 68.7%
+375,61,61/61_6194.jpg,Insect,0.806631,Insect 80.7% · Dinosaur 76.7% · Toy 72.6% · Dog 63.2%
+388,61,61/61_6125.jpg,Toy,0.893778,Toy 89.4% · Dog 75.9% · Dinosaur 72.9%
+544,61,61/61_6101.jpg,Toy,0.899076,Toy 89.9% · Bird 85.8% · Dog 75.9% · Dinosaur 70.1% · Horse 67.3% · Insect 62.3%
+679,61,61/61_6121.jpg,Toy,0.804208,Toy 80.4% · Bird 74.6%
+771,61,61/61_6143.jpg,Toy,0.847853,Toy 84.8% · Insect 79.3% · Dinosaur 72.9% · Dog 63.2%
+772,61,61/61_6170.jpg,Toy,0.750492,Toy 75.0% · Bird 74.6% · Insect 73.3% · Horse 67.3% · Dinosaur 60.8%
+872,61,61/61_6186.jpg,Toy,0.813724,Toy 81.4% · Dinosaur 70.1% · Dog 66.6% · Horse 64.2% · Insect 62.3%
+68,62,62/62_6246.jpg,Skin,0.963850,Skin 96.4% · Hand 93.0% · Mouth 88.2% · Muscle 84.8% · Food 81.1% · Flesh 72.6% · Eyelash 69.1% · Fruit 60.7%
+166,62,62/62_6244.jpg,,,
+198,62,62/62_6208.jpg,Pattern,0.766514,Pattern 76.7%
+382,62,62/62_6210.jpg,Pattern,0.843910,Pattern 84.4%
+426,62,62/62_6260.jpg,Textile,0.800256,Textile 80.0% · Pattern 79.1% · Wool 74.2% · Flesh 67.4% · Knitting 64.8%
+512,62,62/62_6278.jpg,Food,0.864389,Food 86.4% · Cuisine 72.8% · Metal 72.7% · Bread 64.1%
+545,62,62/62_6201.jpg,Pattern,0.725735,Pattern 72.6% · Food 63.2% · Metal 60.8%
+602,62,62/62_6273.jpg,Pattern,0.834352,Pattern 83.4%
+694,62,62/62_6202.jpg,Shelf,0.826645,Shelf 82.7% · Building 75.1%
+769,62,62/62_6269.jpg,Eyelash,0.731361,Eyelash 73.1% · Pattern 68.1%
+359,63,63/63_6309.jpg,Poster,0.907389,Poster 90.7% · Bicycle 76.9% · Fiction 62.5%
+369,63,63/63_6379.jpg,Poster,0.876858,Poster 87.7%
+499,63,63/63_6324.jpg,Poster,0.903706,Poster 90.4% · Motorcycle 69.5% · Vehicle 64.6% · Bicycle 64.2%
+774,63,63/63_6390.jpg,Bicycle,0.947589,Bicycle 94.8% · Vehicle 92.4% · Poster 88.7% · Sports 69.7% · Motorcycle 69.5% · Cycling 64.5% · Wheel 61.7%
+825,63,63/63_6355.jpg,Bicycle,0.950797,Bicycle 95.1% · Vehicle 91.1% · Poster 87.1% · Wheel 65.4%
+844,63,63/63_6315.jpg,Poster,0.899814,Poster 90.0% · Bicycle 85.2% · Vehicle 68.5% · Fiction 65.8%
+865,63,63/63_6360.jpg,Poster,0.871495,Poster 87.1% · Bicycle 86.8% · Vehicle 75.6%
+896,63,63/63_6394.jpg,Bicycle,0.953811,Bicycle 95.4% · Vehicle 90.4% · Poster 87.1% · Cycling 72.9% · Wheel 61.7%
+997,63,63/63_6392.jpg,Bicycle,0.923632,Bicycle 92.4% · Poster 90.0% · Vehicle 87.1%
+1000,63,63/63_6333.jpg,Poster,0.886780,Poster 88.7% · Bicycle 61.0% · Vehicle 60.5%
+22,64,64/64_6466.jpg,Vehicle,0.968777,Vehicle 96.9% · Sailboat 95.8% · Boat 95.5% · Sports 84.0% · Skiff 69.9% · Leisure 65.0%
+59,64,64/64_6438.jpg,Flag,0.926385,Flag 92.6%
+192,64,64/64_6416.jpg,Vehicle,0.814054,Vehicle 81.4% · Boat 80.3% · Flag 76.3% · Aircraft 62.5%
+254,64,64/64_6442.jpg,Vehicle,0.958344,Vehicle 95.8% · Boat 95.3% · Sailboat 95.0% · Sports 88.9% · Skiff 68.7% · Leisure 61.2%
+538,64,64/64_6441.jpg,Vehicle,0.961287,Vehicle 96.1% · Boat 95.3% · Sailboat 94.3% · Sports 88.9% · Leisure 76.2% · Skiff 72.0%
+783,64,64/64_6484.jpg,Vehicle,0.870691,Vehicle 87.1% · Boat 86.5% · Team 86.5% · Sailboat 81.2% · Leisure 68.6% · Crew 65.6% · Sports 63.3% · Poster 62.8%
+793,64,64/64_6428.jpg,Vehicle,0.951678,Vehicle 95.2% · Boat 94.8% · Sailboat 92.6% · Flag 80.0% · Sports 73.5%
+847,64,64/64_6485.jpg,Boat,0.901870,Boat 90.2% · Vehicle 87.1% · Sailboat 85.1% · Leisure 69.8% · Wheel 68.8% · Windshield 61.5%
+908,64,64/64_6479.jpg,Flag,0.950384,Flag 95.0% · Boat 85.6% · Vehicle 83.9% · Sailboat 70.6%
+926,64,64/64_6452.jpg,Skyscraper,0.893544,Skyscraper 89.4% · Skyline 88.6% · Sky 80.9% · Building 74.4% · Tower 68.4%
+87,65,65/65_6591.jpg,Poster,0.741345,Poster 74.1% · Insect 62.3% · Dog 61.4%
+346,65,65/65_6596.jpg,Rock,0.899848,Rock 90.0% · Sky 82.2% · Monument 68.4% · Mountain 64.7%
+476,65,65/65_6502.jpg,Poster,0.718525,Poster 71.9% · Rock 68.4% · Pattern 63.2%
+558,65,65/65_6577.jpg,Rock,0.899848,Rock 90.0% · Sky 83.5% · Mountain 81.1% · Monument 75.3%
+636,65,65/65_6553.jpg,Rock,0.736658,Rock 73.7% · Sky 71.1%
+714,65,65/65_6536.jpg,Rock,0.925217,Rock 92.5% · Poster 64.2% · Soil 62.6% · Monument 61.8%
+747,65,65/65_6547.jpg,Rock,0.899848,Rock 90.0% · Sky 79.4% · Mountain 76.4% · Poster 75.2% · Monument 69.6%
+849,65,65/65_6573.jpg,Rock,0.845830,Rock 84.6% · Sky 77.9% · Mountain 70.9% · Monument 64.5%
+861,65,65/65_6588.jpg,Sky,0.878999,Sky 87.9% · Rock 82.3% · Sunset 72.2%
+979,65,65/65_6548.jpg,Rock,0.930472,Rock 93.0% · Sky 71.1% · Mountain 70.9% · Monument 67.1% · Soil 61.1%
+91,66,66/66_6640.jpg,Toy,0.713386,Toy 71.3% · Balloon 65.5%
+181,66,66/66_6698.jpg,Toy,0.700238,Toy 70.0%
+232,66,66/66_6663.jpg,Balloon,0.778877,Balloon 77.9% · Toy 77.3% · Food 67.8%
+404,66,66/66_6643.jpg,Toy,0.938492,Toy 93.8% · Balloon 93.1%
+543,66,66/66_6692.jpg,Toy,0.899076,Toy 89.9% · Balloon 84.7%
+600,66,66/66_6602.jpg,Toy,0.783953,Toy 78.4% · Balloon 73.7% · Food 72.2% · Fruit 60.7%
+671,66,66/66_6693.jpg,Balloon,0.826406,Balloon 82.6% · Toy 82.3%
+742,66,66/66_6670.jpg,Toy,0.713386,Toy 71.3% · Balloon 65.5%
+863,66,66/66_6611.jpg,Balloon,0.826406,Balloon 82.6% · Toy 81.4% · Sky 65.2%
+989,66,66/66_6651.jpg,Sky,0.651566,Sky 65.2%
+320,67,67/67_6714.jpg,Pattern,0.925482,Pattern 92.5% · Textile 74.5%
+373,67,67/67_6702.jpg,Pattern,0.834352,Pattern 83.4%
+480,67,67/67_6732.jpg,Pattern,0.766514,Pattern 76.7%
+546,67,67/67_6711.jpg,,,
+662,67,67/67_6763.jpg,Poster,0.694249,Poster 69.4% · Bird 64.0%
+713,67,67/67_6761.jpg,Statue,0.813329,Statue 81.3% · Monument 61.8%
+779,67,67/67_6771.jpg,Poster,0.668589,Poster 66.9%
+797,67,67/67_6779.jpg,Vehicle,0.739037,Vehicle 73.9%
+801,67,67/67_6740.jpg,Poster,0.627738,Poster 62.8%
+911,67,67/67_6789.jpg,,,
+99,68,68/68_6859.jpg,Airplane,0.906615,Airplane 90.7% · Aircraft 90.1% · Vehicle 85.0% · Aviation 76.2% · Bird 71.8% · Wing 64.3%
+139,68,68/68_6850.jpg,Aviation,0.982856,Aviation 98.3% · Vehicle 97.8% · Aircraft 97.6% · Airplane 97.2%
+205,68,68/68_6876.jpg,Person,0.997326,Person 99.7% · Aviation 97.5% · Airplane 97.1% · Aircraft 96.8% · Vehicle 95.2% · Aerospace engineering 83.2% · Airliner 60.3%
+259,68,68/68_6866.jpg,Aircraft,0.918926,Aircraft 91.9% · Airplane 89.3% · Aviation 84.9% · Vehicle 80.1% · Leisure 68.6% · Fun 66.7% · Aerospace engineering 65.7%
+309,68,68/68_6877.jpg,Aviation,0.975492,Aviation 97.5% · Airplane 97.5% · Aircraft 97.1% · Vehicle 96.6% · Airliner 72.5% · Aerospace engineering 71.7%
+325,68,68/68_6867.jpg,Vehicle,0.888678,Vehicle 88.9% · Aircraft 87.9% · Airplane 83.8% · Aerospace engineering 62.5% · Aviation 60.7%
+663,68,68/68_6836.jpg,Aircraft,0.972983,Aircraft 97.3% · Vehicle 97.3% · Aviation 96.9% · Airplane 94.6%
+725,68,68/68_6872.jpg,Vehicle,0.923864,Vehicle 92.4% · Aircraft 91.3% · Airplane 89.3% · Aviation 70.5% · Boat 70.0% · Leisure 66.2% · Underwater 65.6% · Swimming 60.4%
+803,68,68/68_6848.jpg,Airplane,0.929145,Airplane 92.9% · Aircraft 92.4% · Vehicle 88.0% · Aviation 78.7% · Food 76.1% · Underwater 67.9%
+843,68,68/68_6831.jpg,Aircraft,0.913476,Aircraft 91.3% · Airplane 90.7% · Underwater 88.8% · Vehicle 86.1% · Food 82.6% · Aviation 73.5% · Aerospace engineering 62.5%
+5,69,69/69_6902.jpg,Musical instrument,0.901042,Musical instrument 90.1% · Piano 88.3% · Toy 70.0% · Poster 62.8%
+24,69,69/69_6973.jpg,Chair,0.948776,Chair 94.9% · Room 75.8% · Sitting 64.0% · Couch 60.8%
+179,69,69/69_6986.jpg,Toy,0.804208,Toy 80.4%
+246,69,69/69_6950.jpg,Chair,0.898891,Chair 89.9% · Room 64.5%
+405,69,69/69_6935.jpg,Chair,0.834736,Chair 83.5% · Desk 60.9%
+451,69,69/69_6998.jpg,Umbrella,0.608112,Umbrella 60.8%
+573,69,69/69_6931.jpg,Pattern,0.791163,Pattern 79.1% · Room 72.9%
+645,69,69/69_6958.jpg,Clock,0.733134,Clock 73.3%
+867,69,69/69_6980.jpg,Vehicle,0.625734,Vehicle 62.6%
+929,69,69/69_6988.jpg,Poster,0.762668,Poster 76.3%
+11,70,70/70_7063.jpg,Dog,0.946547,Dog 94.7% · Cat 82.0% · Pet 80.5% · Bird 64.0% · Fur 61.1%
+32,70,70/70_7094.jpg,Dog,0.714556,Dog 71.5% · Poster 70.7% · Bird 68.8% · Cat 67.9%
+81,70,70/70_7014.jpg,Bird,0.958917,Bird 95.9% · Dog 68.3%
+337,70,70/70_7097.jpg,Dog,0.714556,Dog 71.5% · Cat 64.4% · Poster 62.8%
+387,70,70/70_7019.jpg,Bird,0.687847,Bird 68.8%
+525,70,70/70_7072.jpg,Cat,0.860583,Cat 86.1% · Poster 65.5%
+632,70,70/70_7008.jpg,Bird,0.796687,Bird 79.7% · Dog 73.0%
+736,70,70/70_7052.jpg,Cat,0.963332,Cat 96.3% · Pet 90.9% · Dog 85.2% · Fur 64.1%
+833,70,70/70_7018.jpg,Bird,0.829386,Bird 82.9%
+925,70,70/70_7099.jpg,Bird,0.818980,Bird 81.9% · Dog 64.9%
+66,71,71/71_7187.jpg,Herd,0.839970,Herd 84.0% · Dog 78.5% · Poster 74.1% · Horse 64.2%
+153,71,71/71_7103.jpg,Bird,0.829386,Bird 82.9% · Dog 73.0% · Rock 70.2%
+279,71,71/71_7184.jpg,Dog,0.797615,Dog 79.8% · Herd 77.0% · Cattle 76.2% · Horse 61.0%
+303,71,71/71_7192.jpg,Bird,0.839308,Bird 83.9% · Bull 72.3% · Poster 71.9% · Cattle 61.6%
+326,71,71/71_7149.jpg,Dog,0.772109,Dog 77.2% · Herd 75.3% · Horse 74.4% · Bird 73.2% · Poster 65.5%
+371,71,71/71_7175.jpg,Bird,0.981737,Bird 98.2%
+376,71,71/71_7106.jpg,Bird,0.639683,Bird 64.0% · Dog 61.4%
+515,71,71/71_7165.jpg,Herd,0.769887,Herd 77.0% · Dog 74.4% · Horse 70.3% · Poster 62.8%
+738,71,71/71_7141.jpg,Herd,0.882315,Herd 88.2% · Dog 79.8% · Horse 65.8% · Cattle 64.3%
+756,71,71/71_7195.jpg,Bird,0.796687,Bird 79.7% · Bull 75.2% · Poster 64.2% · Dog 63.2%
+132,72,72/72_7208.jpg,Tableware,0.741898,Tableware 74.2%
+160,72,72/72_7261.jpg,Flag,0.776069,Flag 77.6% · Team 64.9% · Event 62.8%
+329,72,72/72_7267.jpg,Product,0.849306,Product 84.9% · Flag 77.6% · Event 77.5% · Crowd 75.1% · Team 66.7%
+478,72,72/72_7252.jpg,Event,0.774868,Event 77.5% · Musical instrument 72.8% · Musician 66.9% · Team 61.3%
+526,72,72/72_7285.jpg,Team,0.936647,Team 93.7% · Crew 70.2%
+579,72,72/72_7231.jpg,Event,0.707485,Event 70.7% · Poster 65.5% · Crowd 61.6%
+672,72,72/72_7289.jpg,Poster,0.833063,Poster 83.3% · Team 76.1%
+766,72,72/72_7215.jpg,,,
+820,72,72/72_7234.jpg,Flag,0.921417,Flag 92.1% · Crowd 87.9% · Product 87.9% · Event 77.5%
+990,72,72/72_7222.jpg,Vehicle,0.665972,Vehicle 66.6%
+165,73,73/73_7382.jpg,,,
+190,73,73/73_7324.jpg,Sky,0.835210,Sky 83.5% · Mountain 64.7% · Television 62.1%
+236,73,73/73_7319.jpg,Sky,0.763284,Sky 76.3%
+294,73,73/73_7393.jpg,Sky,0.878999,Sky 87.9% · Mountain 79.6%
+469,73,73/73_7337.jpg,Sky,0.609203,Sky 60.9%
+638,73,73/73_7386.jpg,Sky,0.779263,Sky 77.9%
+678,73,73/73_7357.jpg,Sky,0.858544,Sky 85.9%
+916,73,73/73_7359.jpg,,,
+945,73,73/73_7377.jpg,,,
+952,73,73/73_7343.jpg,Sky,0.710657,Sky 71.1%
+223,74,74/74_7401.jpg,Cat,0.995129,Cat 99.5% · Pet 95.3%
+535,74,74/74_7448.jpg,Event,0.669053,Event 66.9% · Flesh 62.7%
+695,74,74/74_7463.jpg,Cat,0.985846,Cat 98.6% · Pet 85.5%
+720,74,74/74_7436.jpg,Cat,0.893417,Cat 89.3% · Dog 87.8% · Pet 81.9% · Poster 65.5% · Toy 61.4% · Bird 60.6%
+721,74,74/74_7408.jpg,Cat,0.995449,Cat 99.5% · Pet 97.2%
+732,74,74/74_7449.jpg,Cat,0.995449,Cat 99.5% · Pet 96.9%
+832,74,74/74_7454.jpg,Cat,0.992601,Cat 99.3% · Pet 93.8%
+834,74,74/74_7471.jpg,Tableware,0.726663,Tableware 72.7% · Flesh 61.6%
+906,74,74/74_7435.jpg,Cat,0.769827,Cat 77.0% · Dog 73.0% · Poster 66.9% · Food 63.2% · Metal 62.2%
+996,74,74/74_7459.jpg,Cat,0.995449,Cat 99.5% · Pet 96.5%
+96,75,75/75_7562.jpg,Muscle,0.918213,Muscle 91.8% · Swimwear 85.8% · Poster 81.8% · Dude 67.4%
+219,75,75/75_7565.jpg,Muscle,0.914739,Muscle 91.5% · Swimwear 85.8% · Team 78.8% · Shorts 76.5% · Dude 69.1% · Competition 65.8% · Event 62.8%
+463,75,75/75_7533.jpg,Swimwear,0.933709,Swimwear 93.4% · Muscle 91.1% · Event 74.3% · Competition 72.9% · Dude 70.7% · Poster 64.2%
+547,75,75/75_7508.jpg,Muscle,0.847601,Muscle 84.8% · Poster 84.7%
+577,75,75/75_7556.jpg,Poster,0.871495,Poster 87.1% · Muscle 84.8% · Flesh 66.5%
+590,75,75/75_7512.jpg,Swimwear,0.867692,Swimwear 86.8% · Muscle 83.5% · Swimming 79.7% · Competition 73.9% · Event 68.9% · Leisure 65.0% · Fun 61.3%
+665,75,75/75_7502.jpg,Muscle,0.885835,Muscle 88.6% · Fun 74.8% · Poster 66.9%
+708,75,75/75_7501.jpg,Muscle,0.870695,Muscle 87.1% · Swimwear 79.1% · Toy 72.6% · Statue 70.6% · Balance 68.4% · Competition 65.8%
+866,75,75/75_7522.jpg,Muscle,0.914739,Muscle 91.5% · Shorts 89.0% · Swimwear 87.6% · Dude 74.2% · Poster 66.9% · Team 61.3%
+894,75,75/75_7560.jpg,Swimwear,0.867692,Swimwear 86.8% · Muscle 82.8% · Shorts 80.1% · Team 77.5% · Toy 70.0% · Competition 70.0%
+316,76,76/76_7658.jpg,Scarf,0.689525,Scarf 69.0% · Pattern 68.1%
+331,76,76/76_7607.jpg,Poster,0.791822,Poster 79.2%
+340,76,76/76_7678.jpg,Pattern,0.680626,Pattern 68.1%
+347,76,76/76_7602.jpg,Shorts,0.605258,Shorts 60.5%
+357,76,76/76_7613.jpg,Poster,0.655270,Poster 65.5%
+438,76,76/76_7686.jpg,Pattern,0.648393,Pattern 64.8%
+521,76,76/76_7666.jpg,Pattern,0.631709,Pattern 63.2%
+615,76,76/76_7664.jpg,Pattern,0.696117,Pattern 69.6%
+724,76,76/76_7640.jpg,Pattern,0.753422,Pattern 75.3%
+822,76,76/76_7632.jpg,Pattern,0.664709,Pattern 66.5%
+10,77,77/77_7739.jpg,Pattern,0.739827,Pattern 74.0%
+51,77,77/77_7761.jpg,Crochet,0.812296,Crochet 81.2% · Textile 74.5% · Pattern 68.1%
+174,77,77/77_7779.jpg,Crochet,0.905431,Crochet 90.5% · Textile 83.7% · Knitting 81.5% · Wool 74.2% · Pattern 71.1%
+217,77,77/77_7745.jpg,Textile,0.793185,Textile 79.3% · Hat 72.7% · Pattern 72.6% · Cap 67.2% · Knitting 60.1%
+257,77,77/77_7707.jpg,Textile,0.813618,Textile 81.4% · Pattern 75.3% · Knitting 73.2% · Wool 67.9%
+474,77,77/77_7711.jpg,Food,0.607020,Food 60.7%
+513,77,77/77_7701.jpg,Space,0.678555,Space 67.9% · Pattern 64.8%
+703,77,77/77_7778.jpg,,,
+850,77,77/77_7789.jpg,Pattern,0.843910,Pattern 84.4%
+956,77,77/77_7718.jpg,Pattern,0.648393,Pattern 64.8% · Sky 63.1%
+2,78,78/78_7834.jpg,Forest,0.934427,Forest 93.4% · Branch 90.6% · Trunk 84.1% · Sky 80.9% · Jungle 79.6% · Plant 76.6% · Twig 72.6%
+19,78,78/78_7884.jpg,Plant,0.782951,Plant 78.3% · Lake 69.9% · Building 69.2% · Leisure 63.8% · Jungle 62.5% · Bird 60.6%
+39,78,78/78_7813.jpg,Branch,0.888500,Branch 88.8% · Forest 81.8% · Jungle 81.7% · Trunk 78.5% · Plant 74.9% · Twig 69.0% · Rock 68.4% · Bird 67.2%
+77,78,78/78_7878.jpg,Mountain,0.900697,Mountain 90.1% · Forest 86.0% · Jungle 79.6% · Branch 78.4% · Plant 76.6% · Rock 60.6%
+197,78,78/78_7900.jpg,Plant,0.701888,Plant 70.2% · Sky 65.2% · Leisure 62.5%
+327,78,78/78_7825.jpg,Leisure,0.852210,Leisure 85.2% · Beach 83.5% · Plant 78.3% · Vacation 77.1% · Event 66.9% · Sky 65.2%
+402,78,78/78_7858.jpg,Branch,0.952061,Branch 95.2% · Twig 81.8% · Plant 76.6% · Trunk 74.0% · Sky 72.9% · Bird 70.3%
+490,78,78/78_7843.jpg,Plant,0.827393,Plant 82.7% · Building 72.3% · Garden 69.3% · Fruit 69.1% · Food 67.8% · Leisure 65.0%
+718,78,78/78_7853.jpg,Jungle,0.919650,Jungle 92.0% · Forest 91.9% · Plant 78.3%
+966,78,78/78_7839.jpg,Mountain,0.882767,Mountain 88.3% · Sky 80.9% · Rock 78.3% · Forest 67.1% · Screenshot 66.2% · Bird 64.0%
+83,79,79/79_7902.jpg,Underwater,0.968075,Underwater 96.8% · Food 95.5%
+161,79,79/79_7950.jpg,Food,0.960363,Food 96.0% · Underwater 89.7% · Aquarium 81.8% · Reef 67.6%
+194,79,79/79_7945.jpg,Underwater,0.970330,Underwater 97.0% · Food 95.2% · Reef 92.9% · Pomacentridae 81.5%
+208,79,79/79_7942.jpg,Underwater,0.939120,Underwater 93.9% · Food 93.5% · Aquarium 61.3%
+288,79,79/79_7919.jpg,Food,0.957720,Food 95.8% · Underwater 95.6% · Pomacentridae 74.1% · Reef 71.3%
+379,79,79/79_7932.jpg,Food,0.852640,Food 85.3% · Aquarium 72.0% · Bird 65.6% · Underwater 60.8%
+616,79,79/79_7941.jpg,Underwater,0.927666,Underwater 92.8% · Food 86.4%
+667,79,79/79_7960.jpg,Underwater,0.877871,Underwater 87.8% · Food 86.4% · Aquarium 80.6%
+852,79,79/79_7912.jpg,Underwater,0.972368,Underwater 97.2% · Food 97.0% · Aquarium 72.0% · Reef 71.3% · Pomacentridae 63.9%
+856,79,79/79_7995.jpg,Food,0.974048,Food 97.4% · Underwater 86.7% · Aquarium 68.7%
+27,80,80/80_8002.jpg,Food,0.721723,Food 72.2% · Cuisine 60.6% · Flesh 60.5%
+45,80,80/80_8047.jpg,Underwater,0.854855,Underwater 85.5% · Reef 65.7%
+57,80,80/80_8093.jpg,Pattern,0.680626,Pattern 68.1%
+188,80,80/80_8078.jpg,Pattern,0.766514,Pattern 76.7% · Sky 69.2%
+335,80,80/80_8036.jpg,Flesh,0.646625,Flesh 64.7%
+390,80,80/80_8021.jpg,Pattern,0.802718,Pattern 80.3%
+450,80,80/80_8089.jpg,Pattern,0.725735,Pattern 72.6% · Jacket 65.4% · Flesh 60.5%
+739,80,80/80_8009.jpg,Curtain,0.878310,Curtain 87.8% · Textile 82.6% · Pattern 68.1%
+830,80,80/80_8029.jpg,Jacket,0.694370,Jacket 69.4% · Poster 66.9%
+957,80,80/80_8045.jpg,Pattern,0.680626,Pattern 68.1% · Flesh 63.7% · Food 63.2%
+310,81,81/81_8132.jpg,Flower,0.983028,Flower 98.3% · Petal 90.5% · Plant 85.9% · Flesh 62.7%
+494,81,81/81_8145.jpg,Skin,0.911204,Skin 91.1% · Selfie 78.7% · Pattern 66.5% · Flesh 62.7%
+496,81,81/81_8174.jpg,Flower,0.858761,Flower 85.9% · Petal 71.6% · Plant 61.7%
+514,81,81/81_8136.jpg,Flower,0.808749,Flower 80.9% · Petal 79.8%
+533,81,81/81_8198.jpg,Flower,0.808749,Flower 80.9% · Plant 61.7% · Petal 61.6%
+549,81,81/81_8150.jpg,,,
+702,81,81/81_8185.jpg,Skin,0.911204,Skin 91.1% · Flower 88.9% · Mouth 78.2% · Petal 67.8% · Eyelash 66.2% · Plant 66.1% · Tableware 65.9% · Building 63.6%
+755,81,81/81_8165.jpg,Flesh,0.646625,Flesh 64.7% · Pattern 63.2%
+826,81,81/81_8146.jpg,Flesh,0.690514,Flesh 69.1% · Eyelash 61.6%
+922,81,81/81_8178.jpg,Food,0.795696,Food 79.6% · Flesh 64.7%
+86,82,82/82_8300.jpg,Lighthouse,0.942810,Lighthouse 94.3% · Sky 89.7% · Sunset 83.9% · Tower 79.5% · Rock 62.6%
+146,82,82/82_8271.jpg,Boat,0.856395,Boat 85.6% · Vehicle 85.0% · Room 77.2%
+149,82,82/82_8270.jpg,Lighthouse,0.870467,Lighthouse 87.0% · Sky 82.2% · Tower 73.5% · Rock 72.0% · Mountain 66.9% · Vacation 60.6%
+183,82,82/82_8249.jpg,Lighthouse,0.933503,Lighthouse 93.4% · Sky 84.7% · Tower 81.7% · Building 65.6% · Church 61.9%
+209,82,82/82_8246.jpg,Lighthouse,0.991372,Lighthouse 99.1% · Tower 89.9% · Sky 65.2% · Rock 62.6%
+400,82,82/82_8216.jpg,Lighthouse,0.991372,Lighthouse 99.1% · Tower 91.5% · Sky 71.1%
+462,82,82/82_8279.jpg,Lighthouse,0.950814,Lighthouse 95.1% · Tower 80.3% · Sky 74.7%
+648,82,82/82_8210.jpg,Lighthouse,0.775357,Lighthouse 77.5% · Sky 65.2% · Building 63.6% · Tower 62.8%
+711,82,82/82_8242.jpg,Lighthouse,0.988607,Lighthouse 98.9% · Tower 88.3% · Sky 80.9%
+973,82,82/82_8257.jpg,Lighthouse,0.976471,Lighthouse 97.6% · Tower 85.4% · Sky 82.2% · Aircraft 71.8% · Vehicle 62.6%
+4,83,83/83_8313.jpg,Food,0.875224,Food 87.5% · Bird 74.6%
+58,83,83/83_8328.jpg,Bird,0.919874,Bird 92.0% · Poster 70.7%
+72,83,83/83_8382.jpg,Bird,0.902592,Bird 90.3% · Insect 71.6%
+131,83,83/83_8384.jpg,Bird,0.970714,Bird 97.1%
+293,83,83/83_8349.jpg,Insect,0.873335,Insect 87.3% · Bird 73.2% · Butterfly 60.2%
+408,83,83/83_8381.jpg,Bird,0.914453,Bird 91.4% · Poster 74.1%
+421,83,83/83_8301.jpg,Bird,0.974422,Bird 97.4%
+838,83,83/83_8363.jpg,Bird,0.976094,Bird 97.6% · Insect 60.3%
+878,83,83/83_8397.jpg,Bird,0.976094,Bird 97.6%
+879,83,83/83_8324.jpg,Bird,0.968662,Bird 96.9%
+129,84,84/84_8449.jpg,Metal,0.664087,Metal 66.4%
+157,84,84/84_8435.jpg,Jewellery,0.726425,Jewellery 72.6%
+461,84,84/84_8474.jpg,Rock,0.752792,Rock 75.3% · Metal 65.0%
+556,84,84/84_8448.jpg,,,
+688,84,84/84_8423.jpg,Flesh,0.646625,Flesh 64.7%
+704,84,84/84_8415.jpg,Jewellery,0.726425,Jewellery 72.6% · Ice 64.0%
+784,84,84/84_8439.jpg,,,
+799,84,84/84_8407.jpg,Petal,0.837512,Petal 83.8% · Flower 83.5% · Plant 62.8%
+842,84,84/84_8433.jpg,Flesh,0.605205,Flesh 60.5%
+967,84,84/84_8467.jpg,Statue,0.771419,Statue 77.1%
+144,85,85/85_8514.jpg,,,
+168,85,85/85_8517.jpg,,,
+332,85,85/85_8518.jpg,Poster,0.655270,Poster 65.5%
+403,85,85/85_8578.jpg,Flag,0.659939,Flag 66.0%
+487,85,85/85_8543.jpg,,,
+501,85,85/85_8547.jpg,Flag,0.800186,Flag 80.0%
+510,85,85/85_8587.jpg,Poster,0.613562,Poster 61.4%
+536,85,85/85_8504.jpg,Flag,0.643455,Flag 64.3% · Flesh 60.5%
+593,85,85/85_8589.jpg,Concert,0.777994,Concert 77.8% · Event 62.8%
+928,85,85/85_8592.jpg,Metal,0.690430,Metal 69.0% · Shoe 62.8%
+13,86,86/86_8607.jpg,Hair,0.980186,Hair 98.0% · Horse 96.2% · Polo 84.6% · Sports 78.6% · Bridle 76.1% · Rein 60.3%
+42,86,86/86_8688.jpg,Horse,0.966696,Horse 96.7% · Bridle 85.5% · Sports 80.1% · Racing 78.7% · Race 73.5% · Rein 71.1%
+138,86,86/86_8658.jpg,Horse,0.986175,Horse 98.6% · Hair 98.0% · Bridle 95.0% · Polo 92.3% · Sports 90.3% · Rein 89.8% · Race 67.6%
+196,86,86/86_8616.jpg,Team,0.835486,Team 83.5% · Event 79.0% · Sports 78.6%
+479,86,86/86_8700.jpg,Product,0.869938,Product 87.0% · Stadium 83.4% · Team 82.5% · Event 72.6% · Sports 71.7% · Horse 65.8%
+598,86,86/86_8675.jpg,Horse,0.975770,Horse 97.6% · Bridle 90.7% · Rein 89.0% · Sports 73.5%
+697,86,86/86_8679.jpg,Horse,0.988467,Horse 98.8% · Hair 98.1% · Bridle 94.0% · Sports 90.3% · Rein 86.2% · Racing 77.4% · Polo 76.2% · Race 71.6%
+851,86,86/86_8637.jpg,Horse,0.972491,Horse 97.2% · Bridle 90.7% · Polo 89.1% · Rein 82.6% · Sports 63.3%
+913,86,86/86_8696.jpg,Horse,0.982306,Horse 98.2% · Bridle 95.8% · Rein 91.2% · Polo 89.1% · Sports 87.2% · Race 64.3%
+949,86,86/86_8619.jpg,Horse,0.984370,Horse 98.4% · Hair 98.0% · Bridle 96.1% · Rein 91.8% · Sports 88.9% · Polo 81.8% · Race 62.0%
+7,87,87/87_8744.jpg,Pattern,0.766514,Pattern 76.7% · Metal 66.4%
+113,87,87/87_8751.jpg,Metal,0.715475,Metal 71.5% · Pattern 71.1% · Food 65.5%
+304,87,87/87_8731.jpg,Textile,0.726851,Textile 72.7%
+416,87,87/87_8765.jpg,Pattern,0.843910,Pattern 84.4% · Textile 74.5%
+595,87,87/87_8732.jpg,Metal,0.827556,Metal 82.8% · Pattern 79.1% · Insect 73.3% · Food 72.2%
+800,87,87/87_8722.jpg,Knitting,0.841216,Knitting 84.1% · Wool 84.0% · Textile 82.0% · Crochet 81.2% · Pattern 77.9%
+802,87,87/87_8791.jpg,Skin,0.921410,Skin 92.1% · Food 82.6% · Cuisine 70.6% · Metal 67.7%
+814,87,87/87_8709.jpg,Wool,0.912793,Wool 91.3% · Knitting 88.3% · Crochet 85.6% · Textile 84.3% · Pattern 74.0%
+828,87,87/87_8760.jpg,Food,0.910401,Food 91.0% · Vegetable 70.6% · Cuisine 68.3% · Fruit 67.6%
+972,87,87/87_8707.jpg,Pattern,0.725735,Pattern 72.6% · Food 72.2%
+249,88,88/88_8845.jpg,,,
+290,88,88/88_8819.jpg,Skin,0.934548,Skin 93.5% · Mouth 83.7% · Flesh 73.2% · Food 67.8% · Eyelash 61.6%
+389,88,88/88_8877.jpg,Food,0.741824,Food 74.2% · Vegetable 67.1% · Fruit 60.7%
+409,88,88/88_8813.jpg,Food,0.852640,Food 85.3% · Flesh 61.6%
+489,88,88/88_8859.jpg,Food,0.795696,Food 79.6%
+529,88,88/88_8865.jpg,Skin,0.942024,Skin 94.2% · Food 84.0% · Mouth 78.8% · Dog 73.0% · Cuisine 70.6% · Eyelash 66.2%
+676,88,88/88_8840.jpg,Skin,0.930439,Skin 93.0% · Mouth 83.2% · Pattern 79.1% · Flesh 68.2%
+735,88,88/88_8858.jpg,Food,0.852640,Food 85.3% · Cuisine 72.8% · Pattern 66.5%
+914,88,88/88_8856.jpg,Metal,0.750428,Metal 75.0%
+950,88,88/88_8826.jpg,Love,0.698114,Love 69.8% · Sky 69.2% · Balloon 65.5%
+163,89,89/89_8999.jpg,Flower,0.897326,Flower 89.7% · Field 87.6% · Petal 86.0% · Building 68.3% · Farm 65.5% · Plant 65.0%
+392,89,89/89_8941.jpg,Garden,0.693127,Garden 69.3% · Building 67.4% · Plant 65.0% · Flower 63.0%
+420,89,89/89_8984.jpg,Flower,0.888666,Flower 88.9% · Petal 86.0% · Garden 83.2% · Plant 76.6% · Leisure 63.8%
+447,89,89/89_8971.jpg,Flower,0.926235,Flower 92.6% · Field 92.2% · Petal 88.0% · Plant 79.1% · Mountain 76.4% · Sky 67.2% · Prairie 65.3% · Farm 62.2%
+519,89,89/89_8927.jpg,Flower,0.763037,Flower 76.3% · Petal 73.4% · Plant 66.1% · Sky 63.1% · Building 62.6%
+540,89,89/89_8976.jpg,Flower,0.932185,Flower 93.2% · Field 92.8% · Petal 90.5% · Food 79.6% · Plant 69.2% · Sky 65.2%
+563,89,89/89_8956.jpg,Flower,0.947449,Flower 94.7% · Petal 93.7% · Garden 84.7% · Plant 76.6%
+854,89,89/89_8967.jpg,Mountain,0.825037,Mountain 82.5% · Sky 80.9% · Field 68.4% · Forest 63.4% · Plant 61.7%
+915,89,89/89_8950.jpg,Petal,0.767174,Petal 76.7% · Flower 76.3% · Building 63.6% · Plant 60.6%
+998,89,89/89_8931.jpg,Flower,0.942764,Flower 94.3% · Field 90.2% · Petal 88.0% · Plant 71.2% · Building 62.6%
+17,90,90/90_9029.jpg,Hair,0.980720,Hair 98.1% · Horse 94.5% · Prairie 81.5% · Herd 73.6% · Ranch 71.9% · Dog 69.9%
+18,90,90/90_9041.jpg,Dog,0.682696,Dog 68.3% · Forest 61.6% · Horse 61.0%
+244,90,90/90_9021.jpg,Hair,0.980776,Hair 98.1% · Horse 96.5% · Prairie 80.6% · Ranch 62.7%
+256,90,90/90_9042.jpg,Horse,0.902618,Horse 90.3% · Prairie 79.6% · Dog 77.2% · Herd 71.8%
+322,90,90/90_9037.jpg,Horse,0.913915,Horse 91.4% · Herd 78.6% · Dog 75.9%
+622,90,90/90_9006.jpg,Hair,0.980050,Hair 98.0% · Horse 93.3% · Prairie 71.9% · Field 62.1%
+655,90,90/90_9009.jpg,Horse,0.843100,Horse 84.3% · Jungle 79.6% · Forest 78.0% · Herd 75.3% · Poster 66.9% · Dog 66.6%
+730,90,90/90_9045.jpg,Horse,0.984370,Horse 98.4% · Hair 98.1% · Ranch 68.6% · Prairie 63.8%
+931,90,90/90_9074.jpg,Horse,0.896477,Horse 89.6% · Herd 81.4% · Dog 75.9% · Prairie 62.4% · Ranch 60.2%
+988,90,90/90_9044.jpg,Hair,0.980050,Hair 98.0% · Horse 93.3% · Prairie 76.6% · Herd 68.0% · Ranch 63.9% · Dog 61.4%
+55,91,91/91_9181.jpg,Musical instrument,0.969326,Musical instrument 96.9% · Musician 77.7% · Event 62.8%
+123,91,91/91_9187.jpg,Musical instrument,0.945159,Musical instrument 94.5% · Concert 68.2% · Event 60.6% · Musician 60.6%
+305,91,91/91_9197.jpg,Necklace,0.777794,Necklace 77.8%
+425,91,91/91_9152.jpg,Musical instrument,0.960777,Musical instrument 96.1%
+427,91,91/91_9155.jpg,Musical instrument,0.688458,Musical instrument 68.8% · Building 64.6%
+548,91,91/91_9186.jpg,Tower,0.762208,Tower 76.2% · Musical instrument 62.4%
+586,91,91/91_9173.jpg,Tower,0.725336,Tower 72.5% · Rocket 65.6%
+666,91,91/91_9162.jpg,Musical instrument,0.980756,Musical instrument 98.1%
+810,91,91/91_9184.jpg,Musical instrument,0.850917,Musical instrument 85.1%
+886,91,91/91_9105.jpg,Musical instrument,0.646059,Musical instrument 64.6%
+40,92,92/92_9235.jpg,Petal,0.986998,Petal 98.7% · Flower 98.3% · Plant 85.9%
+78,92,92/92_9280.jpg,Petal,0.977218,Petal 97.7% · Flower 97.4% · Plant 78.3%
+95,92,92/92_9268.jpg,Petal,0.969070,Petal 96.9% · Flower 94.7% · Plant 74.9% · Bird 60.6%
+308,92,92/92_9211.jpg,Flower,0.981477,Flower 98.1% · Petal 97.9% · Plant 82.7%
+422,92,92/92_9264.jpg,Flower,0.983028,Flower 98.3% · Petal 96.7% · Plant 85.9%
+445,92,92/92_9259.jpg,Petal,0.971379,Petal 97.1% · Flower 95.9% · Plant 79.1%
+483,92,92/92_9297.jpg,Petal,0.980342,Petal 98.0% · Flower 98.0% · Plant 85.3%
+706,92,92/92_9233.jpg,Flower,0.983028,Flower 98.3% · Petal 98.3% · Plant 84.1%
+853,92,92/92_9294.jpg,Petal,0.905441,Petal 90.5% · Flower 88.9% · Garden 81.6% · Plant 73.1% · Building 64.6% · Flowerpot 61.5%
+964,92,92/92_9218.jpg,Petal,0.950223,Petal 95.0% · Skin 92.1% · Flower 92.0% · Mouth 84.1% · Plant 70.2% · Flesh 68.2%
+250,93,93/93_9310.jpg,,,
+262,93,93/93_9308.jpg,,,
+285,93,93/93_9337.jpg,,,
+300,93,93/93_9395.jpg,,,
+319,93,93/93_9372.jpg,,,
+352,93,93/93_9359.jpg,Pattern,0.680626,Pattern 68.1%
+432,93,93/93_9373.jpg,Plant,0.650041,Plant 65.0%
+585,93,93/93_9379.jpg,Flesh,0.626604,Flesh 62.7%
+591,93,93/93_9393.jpg,,,
+875,93,93/93_9324.jpg,,,
+82,94,94/94_9494.jpg,Bird,0.934279,Bird 93.4% · Duck 72.3% · Tableware 69.4%
+130,94,94/94_9444.jpg,Bird,0.746119,Bird 74.6% · Tableware 65.9%
+155,94,94/94_9416.jpg,Bird,0.732247,Bird 73.2% · Food 67.8% · Goggles 61.9%
+230,94,94/94_9477.jpg,Bird,0.839308,Bird 83.9% · Tableware 72.7% · Shoe 65.7%
+351,94,94/94_9476.jpg,Bird,0.970714,Bird 97.1% · Duck 83.9% · Waterfowl 81.2%
+410,94,94/94_9459.jpg,Bird,0.796687,Bird 79.7%
+551,94,94/94_9433.jpg,Bird,0.934279,Bird 93.4% · Penguin 76.5% · Duck 65.5% · Toy 61.4%
+584,94,94/94_9456.jpg,Bird,0.968662,Bird 96.9% · Duck 89.6% · Waterfowl 84.5%
+740,94,94/94_9448.jpg,Tableware,0.741898,Tableware 74.2% · Handbag 73.6% · Bag 72.9% · Poster 65.5%
+864,94,94/94_9407.jpg,Bird,0.929771,Bird 93.0% · Duck 78.2% · Waterfowl 66.4%
+33,95,95/95_9524.jpg,Bird,0.942486,Bird 94.2%
+36,95,95/95_9514.jpg,Poster,0.772763,Poster 77.3% · Bird 71.8%
+394,95,95/95_9597.jpg,Bird,0.991119,Bird 99.1%
+401,95,95/95_9511.jpg,Bird,0.866265,Bird 86.6% · Screenshot 71.7% · Insect 62.3%
+443,95,95/95_9569.jpg,Bird,0.964116,Bird 96.4% · Safari 63.7%
+502,95,95/95_9521.jpg,Bird,0.938513,Bird 93.9% · Insect 66.2%
+620,95,95/95_9576.jpg,Bird,0.964116,Bird 96.4% · Insect 64.3%
+633,95,95/95_9510.jpg,Insect,0.793200,Insect 79.3% · Bird 78.5%
+660,95,95/95_9507.jpg,Bird,0.896120,Bird 89.6%
+815,95,95/95_9565.jpg,Bird,0.732247,Bird 73.2%
+35,96,96/96_9664.jpg,Pattern,0.898218,Pattern 89.8%
+152,96,96/96_9634.jpg,Pattern,0.614690,Pattern 61.5%
+274,96,96/96_9616.jpg,Pattern,0.824307,Pattern 82.4% · Textile 77.8%
+423,96,96/96_9621.jpg,Pattern,0.951679,Pattern 95.2% · Textile 87.4%
+454,96,96/96_9652.jpg,Pattern,0.904354,Pattern 90.4%
+506,96,96/96_9645.jpg,Pattern,0.877501,Pattern 87.8% · Textile 72.7%
+569,96,96/96_9611.jpg,Pattern,0.824307,Pattern 82.4%
+748,96,96/96_9647.jpg,Pattern,0.884807,Pattern 88.5% · Textile 73.6%
+860,96,96/96_9636.jpg,Christmas,0.673699,Christmas 67.4% · Screenshot 64.1%
+960,96,96/96_9662.jpg,Pattern,0.813765,Pattern 81.4%
+12,97,97/97_9715.jpg,Swimwear,0.912401,Swimwear 91.2% · Beach 90.3% · Vacation 83.2% · Fun 77.6% · Leisure 74.1% · Model 73.4% · Event 68.9% · Sitting 65.3%
+37,97,97/97_9708.jpg,Swimwear,0.946180,Swimwear 94.6% · Muscle 84.1% · Poster 77.3% · Dog 77.2% · Model 71.8%
+102,97,97/97_9747.jpg,Beach,0.860889,Beach 86.1% · Fun 78.9% · Mouth 78.2% · Leisure 76.2% · Vacation 73.5% · Flesh 68.2% · Dog 63.2% · Bird 60.6%
+287,97,97/97_9738.jpg,Fun,0.864627,Fun 86.5% · Vacation 85.7% · Leisure 82.3% · Event 80.4% · Poster 78.2% · Swimwear 77.8% · Shorts 73.3%
+414,97,97/97_9734.jpg,Poster,0.876858,Poster 87.7% · Vacation 75.4% · Flesh 65.6% · Event 62.8% · Vehicle 62.6%
+472,97,97/97_9773.jpg,Dance,0.859619,Dance 86.0% · Muscle 84.8% · Event 82.9% · Flesh 67.4% · Swimwear 66.7% · Sports 61.0%
+497,97,97/97_9782.jpg,Fun,0.908275,Fun 90.8% · Leisure 88.8% · Vacation 86.8% · Swimming 84.4% · Event 77.5%
+572,97,97/97_9792.jpg,Chair,0.719537,Chair 72.0% · Sitting 71.6% · Poster 70.7% · Flesh 61.6%
+700,97,97/97_9780.jpg,Sitting,0.880388,Sitting 88.0% · Fun 82.5% · Chair 80.2% · Poster 75.2% · Leisure 75.2% · Vacation 73.5% · Flesh 64.7% · Couch 64.3%
+976,97,97/97_9733.jpg,Beach,0.893455,Beach 89.3% · Leisure 87.1% · Vacation 86.8% · Chair 82.4% · Fun 81.4% · Sitting 77.1% · Event 74.3% · Vehicle 70.4%
+226,98,98/98_9836.jpg,Vehicle,0.929454,Vehicle 92.9% · Train 89.5% · Track 74.5% · Metal 60.8%
+234,98,98/98_9862.jpg,Vehicle,0.888678,Vehicle 88.9% · Train 84.1% · Field 62.1% · Wheel 61.7%
+241,98,98/98_9892.jpg,Vehicle,0.923864,Vehicle 92.4% · Train 88.2% · Track 72.6% · Sky 65.2%
+500,98,98/98_9852.jpg,Vehicle,0.911321,Vehicle 91.1% · Boat 73.3% · Poster 70.7%
+567,98,98/98_9894.jpg,Bridge,0.913041,Bridge 91.3% · Dog 83.2% · River 76.5% · Sky 74.7% · Lake 62.6% · Plant 60.6%
+603,98,98/98_9839.jpg,Sky,0.728963,Sky 72.9% · Building 60.5%
+652,98,98/98_9851.jpg,Vehicle,0.888678,Vehicle 88.9% · Asphalt 71.3%
+657,98,98/98_9856.jpg,Vehicle,0.870691,Vehicle 87.1% · Train 75.3% · Asphalt 61.2% · Metal 60.8%
+673,98,98/98_9883.jpg,Train,0.917852,Train 91.8% · Vehicle 91.8% · Track 76.4% · Sky 71.1%
+934,98,98/98_9893.jpg,Vehicle,0.923864,Vehicle 92.4% · Train 90.7% · Track 70.5%
+89,99,99/99_9940.jpg,,,
+206,99,99/99_9949.jpg,Pattern,0.631709,Pattern 63.2%
+413,99,99/99_9928.jpg,Curtain,0.687641,Curtain 68.8% · Pattern 68.1%
+430,99,99/99_9981.jpg,,,
+518,99,99/99_9915.jpg,Flesh,0.636789,Flesh 63.7%
+781,99,99/99_9958.jpg,Metal,0.782102,Metal 78.2% · Pattern 72.6%
+888,99,99/99_9913.jpg,Sky,0.779263,Sky 77.9% · Event 72.6% · Fireworks 68.8% · Space 67.5%
+962,99,99/99_9990.jpg,Pattern,0.614690,Pattern 61.5%
+975,99,99/99_9918.jpg,Fire,0.780824,Fire 78.1%
+983,99,99/99_9908.jpg,Curtain,0.834498,Curtain 83.4% · Textile 78.6% · Pattern 71.1%

@@ -14,7 +14,12 @@ android {
     buildFeatures { buildConfig = true }
     // 地址由发行构建注入；用户界面不暴露服务地址或供应商密钥。
     buildTypes {
-        debug { buildConfigField("String", "AI_GATEWAY_URL", "\"http://127.0.0.1:8765/v1/enhance\"") }
+        debug {
+            buildConfigField("String", "AI_GATEWAY_URL", "\"http://127.0.0.1:8765/v1/enhance\"")
+            // 保留主分支的独立测试包名，避免评测时覆盖普通调试版数据。
+            if (providers.gradleProperty("searchLatency").isPresent) applicationIdSuffix = ".latency"
+            if (providers.gradleProperty("mixedPoc").isPresent) applicationIdSuffix = ".mixedpoc"
+        }
         release {
             val gateway = providers.gradleProperty("dropzoneAiGatewayUrl").orNull.orEmpty()
             require(gateway.isEmpty() || (gateway.startsWith("https://") && !gateway.contains('"') && !gateway.contains('\\')))

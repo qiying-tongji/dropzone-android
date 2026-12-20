@@ -1,4 +1,8 @@
 <!-- 明文仅用于 Debug 模拟器通过 adb reverse 连接本机；Release 不开放。 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:networkSecurityConfig="@xml/debug_network_security" />
+    <application android:networkSecurityConfig="@xml/debug_network_security">
+        <activity android:name=".CorelPocActivity" android:exported="true" />
+        <activity android:name=".SearchLatencyActivity" android:exported="true" />
+        <activity android:name=".MixedSearchPocActivity" android:exported="true" />
+    </application>
 </manifest>

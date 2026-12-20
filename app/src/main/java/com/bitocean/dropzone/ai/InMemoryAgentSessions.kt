@@ -15,6 +15,11 @@ internal open class InMemoryAgentSessions : AgentSessions {
     }
 
     @Synchronized override fun get(id: String): AgentSession = requireNotNull(sessions[id])
+    @Synchronized open fun refreshScope(id:String,scope:AgentScope) {
+        val old=get(id)
+        check(old.checkpoint.status!=AgentStatus.Running)
+        sessions[id]=old.copy(scope=scope)
+    }
 
     @Synchronized override fun isActive(token: AgentRunToken): Boolean = sessions[token.sessionId]?.let {
         it.generation == token.generation && it.checkpoint.status == AgentStatus.Running
@@ -50,6 +55,8 @@ internal open class InMemoryAgentSessions : AgentSessions {
     // 先失效代次；即使模型 SDK 不响应取消，迟到结果也不能发布。
     @Synchronized override fun cancel(id: String) {
         val old = get(id)
+        // 返回页面不是取消已经结束的任务，保留原失败与已完成检查点。
+        if(old.checkpoint.status !in setOf(AgentStatus.Created,AgentStatus.Running)) return
         sessions[id] = old.copy(generation = old.generation + 1,
             checkpoint = old.checkpoint.copy(status = AgentStatus.Cancelled, stop = AgentStop.Cancelled))
     }

@@ -33,8 +33,12 @@ internal sealed interface AgentDecision {
     data object Finish : AgentDecision
 }
 
-internal data class AgentAnswer(val text: String, val sources: List<EvidenceRef>)
+internal data class AgentAnswer(val text: String, val sources: List<EvidenceRef>, val insufficient:Boolean=false)
 internal data class AgentObservation(val action: String, val evidence: List<AgentEvidence>)
+
+// 只描述实际执行阶段与数量，不包含模型内部思考或资料正文。
+internal enum class AgentStep { Deciding, Searching, Found, Reading, Read, Composing }
+internal data class AgentProgress(val step: AgentStep, val count: Int = 0)
 
 // 资料实现决定如何读取数据；核心只接收有版本的证据，不解释数据库字段。
 internal interface AgentMemorySource {
@@ -100,7 +104,8 @@ internal data class AgentCheckpoint(
     val evidence: List<AgentEvidence> = emptyList(),
     val fingerprints: Set<String> = emptySet(),
     val question: String? = null,
-    val answer: AgentAnswer? = null
+    val answer: AgentAnswer? = null,
+    val failure: AiFailure? = null
 )
 
 internal data class AgentSession(

@@ -16,10 +16,18 @@ class AgentConversationViewModelTest {
         var valid = true
         var cancelled = 0
         var waiting: CompletableDeferred<Unit>? = null
+        var failed=false
+        override suspend fun runWithProgress(id:String, progress:suspend (AgentProgress)->Unit):AgentCheckpoint {
+            progress(AgentProgress(AgentStep.Searching))
+            progress(AgentProgress(AgentStep.Found,1))
+            return run(id)
+        }
         override suspend fun restore(id: String?) = ConversationThread(null, emptyList())
         override suspend fun submit(id: String?, text: String) = id ?: "thread"
         override suspend fun run(id: String): AgentCheckpoint {
             runs++; waiting?.await()
+            if(failed) return AgentCheckpoint(status=AgentStatus.Failed,stop=AgentStop.ModelFailure,
+                evidence=listOf(AgentEvidence(ref,"合成资料","测试")))
             return AgentCheckpoint(status = AgentStatus.Completed,
                 answer = AgentAnswer("本机回答", listOf(ref)))
         }
@@ -55,6 +63,25 @@ class AgentConversationViewModelTest {
         backend.valid = false; model.revalidate(); advanceUntilIdle()
         assertTrue(model.state.value.lines.all { it.user })
         assertTrue(model.state.value.message!!.contains("旧回答已移除"))
+    }
+
+    @Test fun progressArrivesWhileGenerationIsStillWaiting() = runTest(dispatcher) {
+        advanceUntilIdle(); backend.waiting=CompletableDeferred()
+        model.draft("我吃过的美食");model.send();runCurrent()
+        assertTrue(model.state.value.running)
+        assertEquals(AgentProgress(AgentStep.Found,1),model.state.value.progress.last())
+        assertTrue(model.state.value.lines.all { it.user })
+        model.stop();backend.waiting!!.complete(Unit);advanceUntilIdle()
+        assertTrue(model.state.value.lines.all { it.user })
+    }
+    @Test fun failedCompositionKeepsOnlyStillAuthorizedCandidateLinks() = runTest(dispatcher) {
+        advanceUntilIdle();backend.failed=true
+        model.draft("美食");model.send();advanceUntilIdle()
+        assertTrue(model.state.value.lines.last().sources.isEmpty())
+        assertEquals(listOf(ref),model.state.value.lines.last().candidates)
+        backend.valid=false
+        model.draft("继续");model.send();advanceUntilIdle()
+        assertTrue(model.state.value.lines.last().candidates.isEmpty())
     }
 
 }

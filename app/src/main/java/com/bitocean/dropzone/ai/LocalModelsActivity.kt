@@ -28,7 +28,7 @@ class LocalModelsActivity : ComponentActivity() {
             orientation = LinearLayout.VERTICAL; setPadding(padding, padding, padding, padding)
         }
         fun text(value: Int, size: Float = 15f) {
-            column.addView(TextView(this).apply { setText(value); textSize = size; setTextColor(0xff292723.toInt()); if(size>20) setTypeface(typeface,1); setPadding(0, 12, 0, 12) })
+            column.addView(TextView(this).apply { setText(value); textSize = size; setTextColor(0xff292723.toInt()); if(size>20) setTypeface(typeface,android.graphics.Typeface.BOLD); setPadding(0, 12, 0, 12) })
         }
         fun button(value: Int, action: () -> Unit) {
             column.addView(Button(this).apply { setText(value); setOnClickListener { action() } })
@@ -44,7 +44,7 @@ class LocalModelsActivity : ComponentActivity() {
         title.addView(TextView(this).apply {
             setText(R.string.ai_settings_title)
             textSize = 22f
-            setTypeface(typeface,1)
+            setTypeface(typeface,android.graphics.Typeface.BOLD)
             setTextColor(0xff292723.toInt())
         })
         column.addView(title)
@@ -76,6 +76,14 @@ class LocalModelsActivity : ComponentActivity() {
         }; column.addView(descriptionSwitch)
 
         status = TextView(this).apply { setPadding(0, 18, 0, 18) }; column.addView(status)
+        button(R.string.ai_diagnostics) {
+            val text=AiDiagnostics.snapshot().takeLast(80).joinToString("\n") {
+                "${it.call} ${it.stage} ${it.outcome} ${it.elapsedMillis}ms ${it.metadata}"
+            }.ifBlank { "本次进程尚无诊断记录；请重试失败操作后查看。" }
+            val body=TextView(this).apply { setText(text);setTextIsSelectable(true);setPadding(padding,padding,padding,padding) }
+            AlertDialog.Builder(this).setTitle(R.string.ai_diagnostics)
+                .setView(ScrollView(this).apply { addView(body) }).setPositiveButton(android.R.string.ok,null).show()
+        }
         button(R.string.ai_refresh_index) { operation { feature.schedule(force = true) } }
         button(R.string.ai_clear) {
             AlertDialog.Builder(this).setTitle(R.string.ai_clear).setMessage(R.string.ai_clear_notice)

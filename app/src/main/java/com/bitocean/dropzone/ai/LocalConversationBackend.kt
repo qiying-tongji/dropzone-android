@@ -19,12 +19,16 @@ internal class LocalConversationBackend(context: Context, private val feature: A
                 val row = rows.getJSONObject(i)
                 if (row.optBoolean("cloud")) return@mapNotNull null
                 val refs = row.getJSONArray("sources")
+                val verified=row.optBoolean("verified_sources",false)
+                val candidateRefs=if(verified)row.optJSONArray("candidates") ?: JSONArray() else refs
                 val dependencies = row.optJSONArray("dependencies") ?: refs
                 ConversationLine(row.getBoolean("user"), row.getString("text"),
-                    (0 until refs.length()).map { r -> refs.getJSONObject(r).let {
+                    (0 until if(verified)refs.length() else 0).map { r -> refs.getJSONObject(r).let {
                         EvidenceRef(it.getString("id"), it.getString("revision"))
                     } },
                     (0 until dependencies.length()).map { r -> dependencies.getJSONObject(r).let {
+                        EvidenceRef(it.getString("id"),it.getString("revision"))
+                    } }, (0 until candidateRefs.length()).take(3).map { r -> candidateRefs.getJSONObject(r).let {
                         EvidenceRef(it.getString("id"),it.getString("revision"))
                     } })
             }.takeLast(20)
@@ -34,13 +38,14 @@ internal class LocalConversationBackend(context: Context, private val feature: A
 
     override suspend fun submit(id: String?, text: String): String {
         val old = id?.let { runCatching { sessions.get(it) }.getOrNull() }
-        if (old?.checkpoint?.status in setOf(AgentStatus.Completed, AgentStatus.Limited, AgentStatus.WaitingUser)) {
-            sessions.reply(old!!.id, text)
-            return old.id
-        }
         val items = feature.memories.snapshot().items.filter { !it.hidden && feature.memories.readable(it) }
         val scope = AgentScope(items.map { it.id.toString() }.toSet(),
-            ContentFingerprint.strings(items.map { feature.memories.revision(it) }))
+            ContentFingerprint.strings(items.map { SearchDocumentBuilder.revision(it) }))
+        if (old?.checkpoint?.status in setOf(AgentStatus.Completed, AgentStatus.Limited, AgentStatus.WaitingUser)) {
+            sessions.reply(old!!.id, text)
+            sessions.refreshScope(old.id,scope)
+            return old.id
+        }
         val next = UUID.randomUUID().toString()
         val goal = if(old == null) text else SearchDocumentBuilder.bound(
             (listOf(old.goal) + old.messages.filter { it != old.goal }.takeLast(3) + "用户补充：$text")
@@ -49,11 +54,12 @@ internal class LocalConversationBackend(context: Context, private val feature: A
         sessions.create(next, goal, scope)
         return next
     }
-    override suspend fun run(id: String): AgentCheckpoint {
+    override suspend fun run(id: String) = runWithProgress(id) {}
+    override suspend fun runWithProgress(id: String, progress: suspend (AgentProgress) -> Unit): AgentCheckpoint {
         if(!feature.enabled || !feature.runtime.present(ModelKind.Generation))
             return AgentCheckpoint(status=AgentStatus.Failed,stop=AgentStop.ModelFailure,
-                question="请在设置的「本地 AI 能力」下载两个模型并开启智能整理，也可以直接使用精准搜索。")
-        val result = agent.run(id)
+                question="请在设置的「本地 AI 能力」下载两个模型并开启智能整理，也可以直接使用资料搜索。")
+        val result = feature.foreground { agent.run(id,progress) }
         return if(result.stop == AgentStop.ModelFailure && feature.runtime.state.value.message.contains("存储空间不足"))
             result.copy(question="本机可用空间不足，暂时无法运行模型。请释放空间后再试。")
         else result
@@ -64,6 +70,8 @@ internal class LocalConversationBackend(context: Context, private val feature: A
         val rows = JSONArray()
         thread.lines.takeLast(20).forEach { line ->
             rows.put(JSONObject().put("user", line.user).put("text", line.text)
+                .put("verified_sources",true)
+                .put("candidates",JSONArray(line.candidates.map { JSONObject().put("id",it.id).put("revision",it.revision) }))
                 .put("sources", JSONArray(line.sources.map {
                     JSONObject().put("id", it.id).put("revision", it.revision)
                 })).put("dependencies",JSONArray(line.dependencies.map {
@@ -74,6 +82,7 @@ internal class LocalConversationBackend(context: Context, private val feature: A
         preferences.edit().clear().putString("latest", id).putString(id, rows.toString()).apply()
     }
     override suspend fun valid(refs: List<EvidenceRef>): Boolean {
+        if(refs.isEmpty())return true
         val items = feature.memories.snapshot().items.associateBy { it.id.toString() }
         return refs.all { ref -> items[ref.id]?.let {
             !it.hidden && feature.memories.readable(it) && feature.memories.revision(it) == ref.revision

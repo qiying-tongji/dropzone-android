@@ -29,7 +29,7 @@ class AiProductPlatformTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 activity.search()
-                assertEquals("记忆拾取", activity.screen)
+                assertEquals(activity.getString(R.string.agent_title), activity.screen)
                 val composer = descendants(activity.root).filterIsInstance<EditText>().single()
                 assertFalse(composer.parent is ScrollView)
                 assertSame(activity.root, (composer.parent as View).parent)
@@ -37,7 +37,7 @@ class AiProductPlatformTest {
                 activity.agentRenderer?.invoke(activity.agentModel.state.value.copy(message="测试进度"))
                 assertSame(composer, descendants(activity.root).filterIsInstance<EditText>().single())
                 activity.traditionalSearch()
-                assertEquals("精准搜索",activity.screen)
+                assertEquals(activity.getString(R.string.agent_exact),activity.screen)
                 assertNull(activity.agentRenderer)
                 assertNotNull(activity.searchRenderer)
             }

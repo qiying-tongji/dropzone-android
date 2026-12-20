@@ -45,8 +45,8 @@ class LocalIndexRulesTest {
         val evidence=AgentEvidence(EvidenceRef("known","r1"),"合成资料","fixture")
         val context=AgentContext("旅行",emptyList(),emptyList(),listOf(evidence))
         assertEquals(AgentDecision.Read(listOf(evidence.ref)),LocalToolCodec.decode("read_memories",mapOf("ids" to listOf("known")),context))
-        assertThrows(IllegalStateException::class.java){LocalToolCodec.decode("read_memories",mapOf("ids" to listOf("unknown")),context)}
-        assertThrows(IllegalStateException::class.java){LocalToolCodec.decode("upload_all",emptyMap(),context)}
+        assertThrows(ModelContractException::class.java){LocalToolCodec.decode("read_memories",mapOf("ids" to listOf("unknown")),context)}
+        assertThrows(ModelContractException::class.java){LocalToolCodec.decode("upload_all",emptyMap(),context)}
         assertThrows(IllegalArgumentException::class.java){LocalToolCodec.decode("finish",mapOf("upload" to true),context)}
     }
 }

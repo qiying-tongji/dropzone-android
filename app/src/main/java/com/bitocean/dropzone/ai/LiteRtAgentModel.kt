@@ -4,75 +4,113 @@ package com.bitocean.dropzone.ai
 import com.google.ai.edge.litertlm.OpenApiTool
 import com.google.ai.edge.litertlm.tool
 import org.json.JSONArray
-import org.json.JSONObject
+
 
 internal object LocalToolCodec {
+    const val MaxRead=1
+    private fun expect(valid:Boolean,code:String) { if(!valid) throw ModelContractException(code) }
     fun decode(name:String,args:Map<String,Any?>,context:AgentContext):AgentDecision = when(name) {
         "search_memories" -> {
-            require(args.keys.all{it in setOf("query","source","date")})
-            val query=args["query"] as? String ?: error("检索词缺失")
-            require(query.isNotBlank() && query.length<=200)
-            val source=args["source"]?.let { require(it is String && it.length<=80);it }
-            val date=args["date"]?.let { require(it is String);java.time.LocalDate.parse(it);it }
-            AgentDecision.Search(AgentQuery(query,source,date))
+            expect(args.keys.all { it in setOf("query","source","date") },"TOOL_EXTRA_FIELDS")
+            val query=args["query"] as? String ?: throw ModelContractException("TOOL_QUERY_TYPE")
+            expect(query.isNotBlank() && query.length<=200,"TOOL_QUERY_LENGTH")
+            fun optional(key:String):String? {
+                val value=args[key]
+                if(value==null || value==org.json.JSONObject.NULL) return null
+                expect(value is String,"TOOL_${key.uppercase()}_TYPE")
+                return (value as String).trim().takeIf { it.isNotEmpty() }
+            }
+            val source=optional("source")
+            expect(source==null || (source.length<=80 && Regex("(photo|text|link|event|journal|chat|contact|web)(\\.[a-z0-9_-]+)*").matches(source)),"TOOL_SOURCE_VALUE")
+            val date=optional("date")
+            if(date!=null) {
+                expect(Regex("\\d{4}-\\d{2}-\\d{2}").matches(date),"TOOL_DATE_FORMAT")
+                try { java.time.LocalDate.parse(date) } catch(_:java.time.DateTimeException) { throw ModelContractException("TOOL_DATE_FORMAT") }
+            }
+            AgentDecision.Search(AgentQuery(query.trim(),source,date))
         }
         "read_memories" -> {
-            require(args.keys==setOf("ids"))
-            val ids=args["ids"] as? List<*> ?: error("读取编号缺失")
-            require(ids.isNotEmpty() && ids.size<=5 && ids.all{it is String})
-            AgentDecision.Read(ids.map { id -> context.evidence.singleOrNull{it.ref.id==id}?.ref ?: error("非法证据编号") }.distinct())
+            expect(args.keys==setOf("ids"),"TOOL_READ_FIELDS")
+            val ids=args["ids"] as? List<*> ?: throw ModelContractException("TOOL_IDS_TYPE")
+            expect(ids.isNotEmpty() && ids.size<=MaxRead,"TOOL_IDS_COUNT")
+            expect(ids.all { it is String },"TOOL_ID_TYPE")
+            AgentDecision.Read(ids.map { id -> context.evidence.singleOrNull { it.ref.id==id }?.ref
+                ?: throw ModelContractException("TOOL_ID_UNKNOWN") }.distinct())
         }
         "ask_user" -> {
-            require(args.keys==setOf("question"))
-            val question=args["question"] as? String ?: error("追问缺失")
-            require(question.isNotBlank() && question.length<=300)
-            AgentDecision.AskUser(question)
+            expect(args.keys==setOf("question"),"TOOL_ASK_FIELDS")
+            val question=args["question"] as? String ?: throw ModelContractException("TOOL_QUESTION_TYPE")
+            expect(question.isNotBlank() && question.length<=300,"TOOL_QUESTION_LENGTH")
+            AgentDecision.AskUser(question.trim())
         }
-        "finish" -> { require(args.isEmpty());AgentDecision.Finish }
-        else -> error("禁止的工具")
+        "finish" -> { expect(args.isEmpty(),"TOOL_FINISH_FIELDS");AgentDecision.Finish }
+        else -> throw ModelContractException("TOOL_UNKNOWN")
     }
 }
-
 internal class LiteRtAgentModel(private val runtime:ModelRuntimeManager):AgentDecisionModel {
     override suspend fun decide(context:AgentContext):AgentDecision {
-        val result=runtime.generate("先检索和阅读需要的资料，有歧义则追问，有足够证据则结束。只调用一个工具。\n"+payload(context),
-            tools=listOf(
-                definition("search_memories","搜索本地记忆，source 可选，支持 photo/text/link/event/journal/chat/contact/web 或更细子类型","""{"query":{"type":"string"},"source":{"type":"string"},"date":{"type":"string"}}""","\"query\""),
-                definition("read_memories","读取已知编号的本地资料","""{"ids":{"type":"array","items":{"type":"string"}}}""","\"ids\""),
-                definition("ask_user","请求用户补充条件","""{"question":{"type":"string"}}""","\"question\""),
-                definition("finish","已有足够证据，可以生成答案","{}","")),outputTokens=256)
-        require(result.calls.size==1) { "模型没有返回唯一合法工具调用" }
-        val call=result.calls.single()
-        return LocalToolCodec.decode(call.name,call.arguments,context)
+        var correction:String?=null
+        for(attempt in 0..1) {
+            try { return decideOnce(context,correction) }
+            catch(error:AiStageException) {
+                if(attempt==1 || error.cause !is ModelContractException) throw error
+                correction=error.failure.code
+                AiDiagnostics.record("tool","agent.tool.retry",System.nanoTime()/1_000_000,"纠正重试",error.failure.code)
+            }
+        }
+        error("工具决策未完成")
     }
+
+    private suspend fun decideOnce(context:AgentContext,correction:String?):AgentDecision {
+        val prompt=AgentModelPrompts.decision(context,correction)
+        val read=AgentModelPrompts.readRefs(context)
+        val unread=prompt.evidence.filter { it.ref !in read }.take(LocalToolCodec.MaxRead)
+        // 仅提供当前可执行的工具；读过的资料不再列入 read_memories 的枚举范围。
+        val tools=buildList {
+            add(definition("search_memories","搜索本地记忆；缺少资料时换检索词，source/date可省略",
+                """{"query":{"type":"string","maxLength":200},"source":{"type":"string","enum":["photo","text","link","event","journal","chat","contact","web"]},"date":{"type":"string"}}""","\"query\""))
+            if(unread.isNotEmpty()) {
+                val ids=JSONArray(unread.map { it.ref.id })
+                add(definition("read_memories","读取尚未阅读的已知编号，每次1条，更多资料可下一轮读取",
+                    """{"ids":{"type":"array","minItems":1,"maxItems":1,"items":{"type":"string","enum":$ids}}}""","\"ids\""))
+            }
+            add(definition("ask_user","请求用户补充条件","""{"question":{"type":"string"}}""","\"question\""))
+            if(prompt.evidence.isNotEmpty()) add(definition("finish","已有足够证据，结束检索并回答","{}",""))
+        }
+        val result=AiDiagnostics.trace("agent.generate",AiDiagnostics::shape) {
+            runtime.generate(prompt.text,tools=tools,outputTokens=256)
+        }
+        return AiDiagnostics.trace("agent.tool.validate") {
+            if(result.calls.size!=1) throw ModelContractException("TOOL_CALL_COUNT")
+            val call=result.calls.single()
+            if(call.name=="finish" && prompt.evidence.isEmpty()) throw ModelContractException("NO_EVIDENCE")
+            if(call.name=="read_memories" && unread.isEmpty()) throw ModelContractException("REPEATED_READ")
+            LocalToolCodec.decode(call.name,call.arguments,context.copy(evidence=unread))
+        }
+    }
+
     override suspend fun compose(context:AgentContext):AgentAnswer {
         require(context.evidence.isNotEmpty()) { "没有证据，不能编造答案" }
-        val result=runtime.generate("只依据证据回答，用途是检索总结或任务建议。建议与原始事实分开；条件不足明确说明。"+
-            "只输出完整JSON：{\"answer\":\"中文答案\",\"sources\":[\"引用编号\"]}。\n"+payload(context),outputTokens=1024)
-        require(result.calls.isEmpty())
-        val json=JSONObject(result.text.trim())
-        val answer=json.getString("answer")
-        val ids=json.getJSONArray("sources")
-        require(answer.isNotBlank() && ids.length() in 1..context.evidence.size)
-        val sources=(0 until ids.length()).map { index ->
-            context.evidence.singleOrNull{it.ref.id==ids.getString(index)}?.ref ?: error("模型引用了未知资料")
-        }.distinct()
-        return AgentAnswer(answer,sources)
+        // 最多一次纠正重试，仍受外层 Agent 总时限约束；不回填来源、不复用未经校验的旧答案。
+        for(attempt in 0..1) {
+            val prompt=AgentModelPrompts.answer(context,correction=attempt>0)
+            val result=AiDiagnostics.trace("agent.generate",AiDiagnostics::shape) {
+                runtime.generate(prompt.text,outputTokens=1024)
+            }
+            try {
+                return AiDiagnostics.trace("agent.answer.parse") {
+                    if(result.calls.isNotEmpty()) throw ModelContractException("ANSWER_TOOL_CALL")
+                    ModelJson.answer(result.text,prompt.citations)
+                }
+            } catch(error:AiStageException) {
+                if(attempt==1 || error.cause !is ModelContractException) throw error
+                AiDiagnostics.record("answer","agent.answer.retry",System.nanoTime()/1_000_000,"纠正重试",error.failure.code)
+            }
+        }
+        error("回答未完成")
     }
     private fun definition(name:String,description:String,properties:String,required:String)=tool(object:OpenApiTool {
         override fun getToolDescriptionJsonString()="""{"name":"$name","description":"$description","parameters":{"type":"object","properties":$properties,"required":[$required]}}"""
         override fun execute(paramsJsonString:String):String=error("禁止自动执行工具")
     })
-    /** 结构化字段保持完整；超预算时删减证据数量，而不是截断 JSON 或偷带全部历史。 */
-    private fun payload(context:AgentContext):String {
-        val json=JSONObject().put("goal",SearchDocumentBuilder.bound(context.goal,500))
-            .put("messages",JSONArray(context.messages.takeLast(2).map{SearchDocumentBuilder.bound(it,120)}))
-        val evidence=context.evidence.takeLast(10).toMutableList()
-        while(true) {
-            json.put("evidence",JSONArray(evidence.map { JSONObject().put("id",it.ref.id)
-                .put("text",SearchDocumentBuilder.bound(it.text,120)).put("source",it.source.take(40)) }))
-            if(json.toString().toByteArray().size<=1500)return json.toString()
-            require(evidence.isNotEmpty()) { "任务超过本地输入预算" };evidence.removeAt(0)
-        }
-    }
 }

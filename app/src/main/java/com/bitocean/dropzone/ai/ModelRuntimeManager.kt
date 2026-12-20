@@ -19,7 +19,8 @@ internal data class ModelRuntimeState(val phase: String = "idle", val kind: Mode
 internal data class GenerationOutput(val text: String, val calls: List<ToolCall>, val finishReason: String?)
 
 internal class ModelRuntimeManager(private val artifacts: ModelArtifacts, private val cache: File,
-    private val defaultGenerationTimeoutMillis:Long=90_000) {
+    private val defaultGenerationTimeoutMillis:Long=90_000,
+    private val syntheticOutputObserver:((GenerationOutput)->Unit)? = null) {
     private val dispatcher = Executors.newSingleThreadExecutor { task ->
         Thread(task, "dropzone-local-model").apply { isDaemon = true }
     }.asCoroutineDispatcher()
@@ -35,7 +36,10 @@ internal class ModelRuntimeManager(private val artifacts: ModelArtifacts, privat
     fun present(kind: ModelKind) = artifacts.present(kind)
 
     private suspend fun <T> exclusive(kind: ModelKind?, label: String, operation: suspend () -> T): T =
-        gate.withLock {
+        AiDiagnostics.trace("runtime.$label") {
+            val queued=System.nanoTime()/1_000_000
+            gate.withLock {
+                AiDiagnostics.record("queue","runtime.queue",queued,"成功")
             withContext(dispatcher) {
                 mutableState.value = ModelRuntimeState("busy", kind, label)
                 try {
@@ -52,7 +56,7 @@ internal class ModelRuntimeManager(private val artifacts: ModelArtifacts, privat
                         if(embedding==null && generation==null)"模型未驻留，需要时加载" else "本地模型就绪；未发送资料到云端")
                 }
             }
-        }
+        } }
 
     suspend fun install(kind: ModelKind, input: InputStream) = exclusive(kind, "正在校验并导入模型") {
         release(); input.use { artifacts.install(kind, it) }
@@ -86,7 +90,7 @@ internal class ModelRuntimeManager(private val artifacts: ModelArtifacts, privat
             // UTF-8 字节上界是无公开 tokenizer API 时的保守预算，不声称是精确 token 数。
             require(text == null || text.toByteArray().size <= 448) { "文本片段过长" }
             require(image == null || image.size <= 2 * 1024 * 1024) { "图片过大" }
-            val path = artifacts.verify(ModelKind.Embedding)
+            val path = AiDiagnostics.trace("embedding.verify") { artifacts.verify(ModelKind.Embedding) }
             if (embedding == null) {
                 release()
                 Engine.setNativeMinLogSeverity(LogSeverity.ERROR)
@@ -94,7 +98,7 @@ internal class ModelRuntimeManager(private val artifacts: ModelArtifacts, privat
                     visionBackend = Backend.CPU(2), maxInputLength = 512,
                     visionTokensPerImage = 70, minVisionTokensPerImage = 70,
                     cacheDir = ModelCacheDirectory.prepare(cache, path.length() * 2 + 512L * 1024 * 1024)))
-                try { engine.initialize(); currentCoroutineContext().ensureActive(); embedding = engine }
+                try { AiDiagnostics.trace("embedding.initialize") { engine.initialize() }; currentCoroutineContext().ensureActive(); embedding = engine }
                 finally { if (embedding !== engine && engine.isInitialized()) engine.close() }
             }
             val input = if (text != null) InputData.Text(text) else InputData.Image(checkNotNull(image))
@@ -111,14 +115,14 @@ internal class ModelRuntimeManager(private val artifacts: ModelArtifacts, privat
             require(prompt.toByteArray().size <= 2200) { "生成输入超过本地上下文预算" }
             require(outputTokens in 1..1024)
             require(image == null || image.size <= 2 * 1024 * 1024)
-            val path = artifacts.verify(ModelKind.Generation)
+            val path = AiDiagnostics.trace("generation.verify") { artifacts.verify(ModelKind.Generation) }
             if (generation == null) {
                 release()
                 Engine.setNativeMinLogSeverity(LogSeverity.ERROR)
                 val engine = Engine(EngineConfig(path.path, backend = Backend.CPU(2), visionBackend = Backend.CPU(2),
                     maxNumTokens = 4096, maxNumImages = 1,
                     cacheDir = ModelCacheDirectory.prepare(cache, path.length() + 512L * 1024 * 1024)))
-                try { engine.initialize(); currentCoroutineContext().ensureActive(); generation = engine }
+                try { AiDiagnostics.trace("generation.initialize") { engine.initialize() }; currentCoroutineContext().ensureActive(); generation = engine }
                 finally { if (generation !== engine && engine.isInitialized()) engine.close() }
             }
             currentCoroutineContext().ensureActive()
@@ -130,7 +134,7 @@ internal class ModelRuntimeManager(private val artifacts: ModelArtifacts, privat
             activeConversation.set(active)
             mutableState.value=ModelRuntimeState("generating",ModelKind.Generation,"正在本地生成；可请求停止")
             try {
-                withTimeout(timeoutMillis) {
+                AiDiagnostics.trace("generation.inference",AiDiagnostics::shape) { withTimeout(timeoutMillis) {
                     val body = StringBuilder()
                     val calls = mutableListOf<ToolCall>()
                     var finish: String? = null
@@ -143,8 +147,8 @@ internal class ModelRuntimeManager(private val artifacts: ModelArtifacts, privat
                     }
                     if(active.cancelled.get())throw CancellationException("用户停止了本地生成")
                     check(finish != "max_tokens") { "上下文已满，回答不完整" }
-                    GenerationOutput(body.toString(), calls, finish)
-                }
+                    GenerationOutput(body.toString(), calls, finish).also { syntheticOutputObserver?.invoke(it) }
+                } }
             } catch(failure:Exception) {
                 if(active.cancelled.get())throw CancellationException("用户停止了本地生成").apply{initCause(failure)}
                 throw failure

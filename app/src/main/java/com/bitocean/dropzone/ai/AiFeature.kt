@@ -11,6 +11,16 @@ import kotlinx.coroutines.flow.*
 
 @OptIn(kotlinx.coroutines.FlowPreview::class)
 internal class AiFeature(private val context: Context, val store: Store, val photos: PhotoLibrary) {
+    private val foregroundUsers=java.util.concurrent.atomic.AtomicInteger()
+    private val cacheReset=java.util.concurrent.CopyOnWriteArrayList<()->Unit>()
+    fun onCacheReset(action:()->Unit) { cacheReset.add(action) }
+    private fun resetCaches() { index.invalidateCaches();cacheReset.forEach { it() } }
+    val foregroundBusy get()=foregroundUsers.get()>0
+    // 前台问答期间后台整理让出后续批次，避免两个模型反复切换；不丢弃已有索引。
+    suspend fun <T> foreground(action:suspend ()->T):T {
+        foregroundUsers.incrementAndGet()
+        try { return action() } finally { foregroundUsers.decrementAndGet() }
+    }
     private val preferences=context.getSharedPreferences("local_ai",0)
     private val keyEnabled="enabled"
     private val keyDescriptions="descriptions"
@@ -28,9 +38,10 @@ internal class AiFeature(private val context: Context, val store: Store, val pho
     val descriptions get()=preferences.getBoolean(keyDescriptions,false)
     fun sessionToken(): Long = preferences.getLong(keySession,0L)
     init {
+        AiDiagnosticStore.attach(context)
         // 迁移移除旧版开发者配置，App 不再保存供应商密钥。
         preferences.edit().remove("cloud_endpoint").remove("cloud_api_key").remove("cloud_enhanced").remove("model_base_url").apply()
-        scope.launch { DataChanges.changes.debounce(400).collect { if(enabled)schedule() } }
+        scope.launch { DataChanges.changes.debounce(400).collect { index.invalidateCaches();if(enabled)schedule() } }
         reconcileEnabledState()
         if(enabled)schedule()
     }
@@ -52,6 +63,7 @@ internal class AiFeature(private val context: Context, val store: Store, val pho
         if(!value)editor.putLong(keySession,sessionToken()+1)
         editor.apply()
         if(value)schedule() else {
+            resetCaches()
             WorkManager.getInstance(context).cancelAllWorkByTag("local-ai")
             runtime.cancelGeneration()
             scope.launch { runtime.unload() }
@@ -81,7 +93,7 @@ internal class AiFeature(private val context: Context, val store: Store, val pho
         withContext(Dispatchers.IO){index.clear()}
         changed()
     }
-    fun releaseMemory() { runtime.cancelGeneration();scope.launch { runtime.unload() } }
+    fun releaseMemory() { resetCaches();runtime.cancelGeneration();scope.launch { runtime.unload() } }
     private suspend fun ensureLocalModelReady(kind: ModelKind) {
         if (runtime.present(kind)) return
         val target = ModelCatalog.get(kind)

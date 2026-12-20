@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="ai_diagnostics">查看本机 AI 失败诊断</string>
     <string name="ai_settings_title">本地 AI 能力</string>
     <string name="ai_settings_summary">下载模型，管理本机搜索与图片理解</string>
     <string name="ai_enable_local">在本机智能整理与拾取</string>
@@ -8,7 +9,7 @@
     <string name="ai_clear">关闭并清理 AI 索引</string>
     <string name="ai_unload">释放模型内存</string>
     <string name="ai_stop">请求停止当前生成</string>
-    <string name="ai_privacy">照片、文字和对话只在本机处理。无需下载模型也能使用精准搜索。</string>
+    <string name="ai_privacy">照片、文字和对话只在本机处理。无需下载模型也能使用资料搜索。</string>
     <string name="ai_privacy_full">DropZone AI 隐私协议与处理说明</string>
     <string name="ai_privacy_policy">一、本机处理\n开启智能整理后，DropZone 在设备上处理已授权照片、保存的文字、链接信息、日记和事件；生成文字识别结果、图片描述及检索向量。隐藏、最近删除和无权访问的资料不进入正常 AI 检索。不会读取微信等其他 App 的私有聊天库；相关记录需要你自行保存或导入。\n\n二、本地保存\n资料与索引保存在本机应用私有目录，会话用于连续追问。清理 AI 数据会移除派生索引、描述和拾取会话，不删除原始资料；卸载应用会删除应用私有数据。关闭智能整理会停止后续整理，已有索引需要单独清理。\n\n三、网络使用\n仅在你主动下载模型时访问 HF Mirror 或 Hugging Face，下载服务可见网络地址与模型名称。不会上传照片、日记或问题。</string>
     <string name="ai_local_consent">同意在本机处理当前已授权、正常可见的资料，生成本地向量和检索索引。不会上传私人资料。首次整理可能较慢并占用存储与电量；可随时关闭和清理。</string>
@@ -19,8 +20,8 @@
     <string name="ai_preparing">正在准备本地能力，请稍候…</string>
     <string name="ai_local_off">本机智能整理已关闭</string>
     <string name="ai_local_on">本机智能整理已开启，模型在需要时加载</string>
-    <string name="ai_runtime_failed">本地 AI 暂不可用，请重试整理；仍可使用精准搜索。</string>
-    <string name="ai_storage_shortage">本机可用空间不足，暂时无法运行 AI。请释放空间后重试；仍可使用精准搜索。</string>
+    <string name="ai_runtime_failed">本地 AI 暂不可用，请重试整理；仍可使用资料搜索。</string>
+    <string name="ai_storage_shortage">本机可用空间不足，暂时无法运行 AI。请释放空间后重试；仍可使用资料搜索。</string>
     <string name="ai_processing">正在本机处理资料，未上传云端</string>
     <string name="ai_index_summary">已整理文字 %1$d 份、图片 %2$d 张、图片描述 %3$d 份\n待整理 %4$d 项，需重试 %5$d 项</string>
     <string name="ai_model_status">本地能力资源：%1$s\n视觉增强资源：%2$s\n运行：%3$s\n文字索引 %4$d，图片索引 %5$d，描述 %6$d，失败阶段 %7$d</string>

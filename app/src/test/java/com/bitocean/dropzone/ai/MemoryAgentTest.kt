@@ -102,6 +102,38 @@ class MemoryAgentTest {
         assertEquals(3, model.decisions)
     }
 
+    @Test fun firstSuccessfulReadIsProgressAndItsObservationReachesTheNextDecision() = runTest {
+        val source=Source(listOf(chat))
+        var step=0
+        val model=Model { context ->
+            when(step++) {
+                0 -> AgentDecision.Search(AgentQuery("日本"))
+                1 -> AgentDecision.Read(listOf(chat.ref))
+                else -> {
+                    assertTrue(context.observations.any { it.action=="read" && it.evidence.single().ref==chat.ref })
+                    AgentDecision.Finish
+                }
+            }
+        }
+        val result=MemoryAgent(model,source,sessions(limits=AgentLimits(noProgress=1))).run("s")
+        assertEquals(AgentStatus.Completed,result.status)
+        assertEquals(0,result.counters.noProgress)
+    }
+
+    @Test fun repeatedReadsNeverRunTheSourceTwiceAndStillHitTheLoopLimit() = runTest {
+        var reads=0
+        val source=object:AgentMemorySource {
+            override suspend fun search(query:AgentQuery,scope:AgentScope)=listOf(chat)
+            override suspend fun read(ref:EvidenceRef,scope:AgentScope):AgentEvidence { reads++;return chat }
+            override suspend fun isCurrent(ref:EvidenceRef,scope:AgentScope)=ref==chat.ref
+        }
+        val model=Model { if(it.evidence.isEmpty()) AgentDecision.Search(AgentQuery("日本")) else AgentDecision.Read(listOf(chat.ref)) }
+        val result=MemoryAgent(model,source,sessions()).run("s")
+        assertEquals(AgentStop.NoProgress,result.stop)
+        assertEquals(1,reads)
+        assertEquals(2,result.counters.tools)
+    }
+
     @Test fun emptyResultsStopInsteadOfRepeatedlyRewordingForever() = runTest {
         var query = 0
         val model = Model { AgentDecision.Search(AgentQuery("无匹配-${query++}")) }

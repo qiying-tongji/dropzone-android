@@ -5,26 +5,34 @@ import com.bitocean.dropzone.*
 import java.time.LocalDate
 
 internal class SearchAgentMemorySource(private val search:SearchOperations,private val repository:MemoryRepository,
-    private val photoReview:(suspend (Memory,String,()->Unit)->String)? = null):AgentMemorySource {
+    private val photoReview:(suspend (Memory,String,()->Unit)->String)? = null,
+    private val photoDescription:(suspend (Memory)->String)? = null):AgentMemorySource {
     override suspend fun search(query:AgentQuery,scope:AgentScope):List<AgentEvidence> {
         val day=query.date?.let(LocalDate::parse)
         val result=search.search(SearchRequest(query.text,dates=day?.let{it..it},ignoreParsedDate=day!=null))
-        return result.hits.map { it.item }.filter {
+        val selected=CandidatePolicy.select(result.hits.map { ScoredCandidate(it.item.id,result.ai?.scores?.get(it.item.id) ?: 1.0,
+            result.ai?.duplicateKeys?.get(it.item.id).orEmpty()) })
+        return result.hits.filter { it.item.id in selected }.map { it.item }.filter {
             eligible(it,scope) && (query.source == null || query.source in sourceKeys(it))
-        }.take(30).map { evidence(it,200) }
+        }.map { item ->
+            val description=if(item.kind=="photo")photoDescription?.invoke(item).orEmpty() else ""
+            evidence(item,600,query.text,description)
+        }
     }
     override suspend fun read(ref:EvidenceRef,scope:AgentScope):AgentEvidence? = current(ref,scope)?.let { evidence(it,1600) }
     override suspend fun readForTask(ref:EvidenceRef,scope:AgentScope,question:String):AgentEvidence? {
         val item = current(ref,scope) ?: return null
-        val base = evidence(item,1600)
+        val base = evidence(item,1600,question)
         if(item.kind != "photo" || photoReview == null) return base
         val observation = photoReview.invoke(item,question) { check(current(ref,scope) == item) { "资料已变化" } }
         if(current(ref,scope) != item) return null
-        return base.copy(text=SearchDocumentBuilder.bound(base.text + "\nAI 视觉观察（需核对原图）：" + observation,2000))
+        return base.copy(text=AgentEvidenceText.build(item,question,2000,observation))
     }
     override suspend fun isCurrent(ref:EvidenceRef,scope:AgentScope)=current(ref,scope)!=null
-    private fun current(ref:EvidenceRef,scope:AgentScope):Memory?=repository.snapshot().items.firstOrNull {
-        "${it.id}"==ref.id && eligible(it,scope) && runCatching{repository.revision(it)}.getOrNull()==ref.revision
+    private fun current(ref:EvidenceRef,scope:AgentScope):Memory? {
+        if(ref.id !in scope.ids)return null
+        val item=ref.id.toLongOrNull()?.let(repository::find) ?: return null
+        return item.takeIf { eligible(it,scope) && runCatching{repository.revision(it)}.getOrNull()==ref.revision }
     }
     private fun eligible(item:Memory,scope:AgentScope)=!item.hidden && "${item.id}" in scope.ids && repository.readable(item)
     private fun sourceKeys(item: Memory): Set<String> {
@@ -32,11 +40,11 @@ internal class SearchAgentMemorySource(private val search:SearchOperations,priva
         val top = descriptor.substringBefore('.')
         return setOf(item.kind, descriptor, top)
     }
-    private fun evidence(item:Memory,bytes:Int):AgentEvidence {
+    private fun evidence(item:Memory,bytes:Int,question:String="",observation:String=""):AgentEvidence {
         val source = SearchDocumentBuilder.source(item)
         return AgentEvidence(
             EvidenceRef("${item.id}",repository.revision(item)),
-            SearchDocumentBuilder.bound(SearchDocumentBuilder.text(item),bytes),
+            AgentEvidenceText.build(item,question,bytes,observation),
             source.display,
             item.date,
             source.kind,

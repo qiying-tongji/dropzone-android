@@ -29,7 +29,10 @@ jobs:
       # API 37 的平台包名包含次版本号，官方仓库不存在 android-37。
       - name: Install compile platform
         run: sdkmanager "platforms;android-37.0"
+      - name: Resolve build plugins (retry Maven 429)
+        run: bash scripts/resolve-gradle-plugins.sh
       - name: Build, unit tests and Lint
+        # 此步骤前只重试依赖服务限流，不重试或忽略测试失败。
         run: bash gradlew --no-daemon --max-workers=1 "-Dorg.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=768m" :app:testDebugUnitTest :app:testReleaseUnitTest :app:assembleDebug :app:assembleRelease :app:lintDebug :app:lintRelease
       - name: Upload reports
         if: always()
@@ -61,6 +64,8 @@ jobs:
         uses: android-actions/setup-android@v4
       - name: Install compile platform
         run: sdkmanager "platforms;android-37.0"
+      - name: Resolve build plugins (retry Maven 429)
+        run: bash scripts/resolve-gradle-plugins.sh
       - name: Enable emulator acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

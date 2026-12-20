@@ -79,7 +79,7 @@ class StoreChecks {
     db.version=3
    }
    Store(isolated).use { s ->
-    check(s.writableDatabase.path==file.path && s.writableDatabase.version==12)
+    check(s.writableDatabase.path==file.path && s.writableDatabase.version==13)
     check(s.get(1)!!.let { it.manualUri==it.uri && it.ocr=="ticket" && it.body=="note" })
     report+="v3-v10 OK"
     val a=s.savePhoto("content://test/a","keyA","A","2025-01-01",false)!!

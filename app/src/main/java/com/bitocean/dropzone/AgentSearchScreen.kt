@@ -13,9 +13,16 @@ internal fun MainActivity.search() {
     tab = "搜索"
     val scroll = frame(getString(R.string.agent_title))
     val shortcuts = row(content)
-    chip(shortcuts, getString(R.string.agent_exact)) { traditionalSearch() }
+    chip(shortcuts, getString(R.string.agent_exact)) {
+        searchModel.useSearch(appContainer.traditionalSearchService, false)
+        traditionalSearch()
+    }
+    if (localAi.enabled) chip(shortcuts, "智能搜索") {
+        searchModel.useSearch(appContainer.searchService, true)
+        traditionalSearch()
+    }
     chip(shortcuts, getString(R.string.agent_new)) { agentModel.newThread() }
-    chip(shortcuts, getString(R.string.agent_privacy)) { startActivity(Intent(this, LocalModelsActivity::class.java)) }
+    chip(shortcuts, "模型") { startActivity(Intent(this, LocalModelsActivity::class.java)) }
     val messages = col(content)
     // 将输入区插到滚动区和底栏之间；消息变化不重建页面或移动输入框。
     val composer = row().apply { setPadding(0, dp(10), 0, dp(8)); gravity = Gravity.BOTTOM }
@@ -32,7 +39,7 @@ internal fun MainActivity.search() {
     composer.addView(send)
     root.addView(composer, root.indexOfChild(scroll) + 1, LinearLayout.LayoutParams(-1, -2))
     fun submit() {
-        if (agentModel.state.value.running || agentModel.state.value.cloudRunning) { agentModel.stop(); cloudJob?.cancel() }
+        if (agentModel.state.value.running) { agentModel.stop() }
         else { agentModel.draft(input.text.toString()); agentModel.send(); input.setText("") }
     }
     send.setOnClickListener { submit() }
@@ -57,7 +64,7 @@ internal fun MainActivity.search() {
         }
         (if(state.checking) state.lines.filter { it.user } else state.lines).forEach { message ->
             val card = card(messages).apply { if(message.user) background = shape(pale, 16) }
-            txt(card, getString(if(message.user) R.string.agent_you else if(message.cloud) R.string.agent_cloud else R.string.agent_local), 12, true, muted)
+            txt(card, getString(if(message.user) R.string.agent_you else R.string.agent_local), 12, true, muted)
             gap(card, 8)
             txt(card, message.text, 15).setTextIsSelectable(true)
             message.sources.forEach { ref ->
@@ -65,16 +72,8 @@ internal fun MainActivity.search() {
             }
         }
         state.message?.let { txt(messages, it, 13, false, muted) }
-        send.setText(if(state.running || state.cloudRunning) R.string.agent_stop else R.string.agent_send)
-        if (!state.running && !state.cloudRunning && state.id != null && state.lines.any { !it.user }) {
-            subtle(messages, getString(R.string.agent_cloud_action)) {
-                if(!localAi.cloudEnhanced) {
-                    AlertDialog.Builder(this).setTitle(R.string.ai_enable_cloud).setMessage(R.string.ai_cloud_consent)
-                        .setNegativeButton(android.R.string.cancel,null)
-                        .setPositiveButton(R.string.ai_agree) { _, _ -> localAi.setCloudEnhanced(true); chooseCloudEvidence() }.show()
-                } else chooseCloudEvidence()
-            }
-        }
+        send.setText(if(state.running) R.string.agent_stop else R.string.agent_send)
+
     }
     agentRenderer?.invoke(agentModel.state.value)
     agentModel.revalidate()

@@ -57,6 +57,10 @@ internal class ModelRuntimeManager(private val artifacts: ModelArtifacts, privat
     suspend fun install(kind: ModelKind, input: InputStream) = exclusive(kind, "正在校验并导入模型") {
         release(); input.use { artifacts.install(kind, it) }
     }
+    suspend fun adopt(kind: ModelKind, source: File) = exclusive(kind, "正在校验模型") {
+        release()
+        artifacts.adopt(kind, source)
+    }
     suspend fun unload() = exclusive(null, "正在释放模型") { release() }
 
     /** 取消生成只请求 SDK 停止；队列在会话关闭后才允许下一任务进入。初始化/embedding 无硬取消承诺。 */

@@ -44,20 +44,4 @@ internal class AppContainer(context: android.content.Context) {
             com.bitocean.dropzone.ai.LocalPhotoEvidenceReader(ai)::review),agentSessions) }
     val assistant by lazy { com.bitocean.dropzone.ai.LocalSearchAssistant(ai,agentSessions,agent) }
     val conversations by lazy { com.bitocean.dropzone.ai.LocalConversationBackend(context.applicationContext, ai, agentSessions, agent) }
-    val cloudPayloadBuilder by lazy { com.bitocean.dropzone.ai.LocalCloudPayloadBuilder }
-    val cloudConsentGuard by lazy {
-        com.bitocean.dropzone.ai.OutboundConsentGuard(
-            access = { refId ->
-                val item = ai.memories.snapshot().items.firstOrNull { it.id.toString() == refId }
-                if (item == null || item.hidden || !ai.memories.readable(item)) null
-                else com.bitocean.dropzone.ai.EvidenceAccess(
-                    com.bitocean.dropzone.ai.EvidenceRef(refId, ai.memories.revision(item)),
-                    com.bitocean.dropzone.ai.CloudPrivacy.RequireApproval)
-            },
-            currentGeneration = { sessionId -> agentSessions.generation(sessionId) }
-        )
-    }
-    val cloudEnhancement by lazy {
-        com.bitocean.dropzone.ai.CloudEnhancementService(ai,agentSessions,cloudPayloadBuilder,cloudConsentGuard)
-    }
 }

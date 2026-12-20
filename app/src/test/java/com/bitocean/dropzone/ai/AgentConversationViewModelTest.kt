@@ -1,4 +1,4 @@
-// 验证独立对话的追问、取消、引用撤销和云端迟到结果，不依赖真实模型。
+// 验证独立对话的追问、取消、引用撤销，不依赖真实模型。
 package com.bitocean.dropzone.ai
 
 import androidx.lifecycle.SavedStateHandle
@@ -57,13 +57,4 @@ class AgentConversationViewModelTest {
         assertTrue(model.state.value.message!!.contains("旧回答已移除"))
     }
 
-    @Test fun newConversationDiscardsLateCloudResult() = runTest(dispatcher) {
-        advanceUntilIdle(); model.draft("日本攻略"); model.send(); advanceUntilIdle()
-        val token = model.beginCloud()
-        model.newThread()
-        model.appendCloud(CloudAnswer("旧云端回答",listOf(ref)),"thread",token)
-        advanceUntilIdle()
-        assertTrue(model.state.value.lines.isEmpty())
-        assertFalse(model.state.value.cloudRunning)
-    }
 }

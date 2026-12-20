@@ -8,12 +8,12 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
 internal data class ConversationLine(val user: Boolean, val text: String,
-    val sources: List<EvidenceRef> = emptyList(), val cloud: Boolean = false,
+    val sources: List<EvidenceRef> = emptyList(),
     val dependencies: List<EvidenceRef> = sources)
 internal data class ConversationThread(val id: String?, val lines: List<ConversationLine>)
 internal data class AgentConversationState(val id: String? = null, val draft: String = "",
     val lines: List<ConversationLine> = emptyList(), val running: Boolean = false,
-    val message: String? = null, val cloudRunning: Boolean = false, val checking: Boolean = false)
+    val message: String? = null, val checking: Boolean = false)
 
 internal interface ConversationBackend {
     suspend fun restore(id: String?): ConversationThread
@@ -48,7 +48,7 @@ internal class AgentConversationViewModel(private val saved: SavedStateHandle,
 
     fun send() {
         val text = state.value.draft.trim()
-        if (text.isBlank() || state.value.running || state.value.cloudRunning) return
+        if (text.isBlank() || state.value.running) return
         if (text.length > 4000) { mutable.value = state.value.copy(message = "问题过长，请简化后发送"); return }
         job?.cancel()
         val token = ++generation
@@ -67,7 +67,7 @@ internal class AgentConversationViewModel(private val saved: SavedStateHandle,
                 if (generation != token) return@launch
                 val answer = result.answer
                 val content = answer?.text ?: result.question ?: when(result.stop) {
-                    AgentStop.Timeout -> "本机处理超时。可以简化问题，或选择资料后使用云端增强。"
+                    AgentStop.Timeout -> "本机处理超时。可以简化问题，或使用精准搜索。"
                     AgentStop.EvidenceChanged -> "资料发生变化，请重新拾取。"
                     AgentStop.ModelFailure -> "本地模型暂未完成回答。你可以重试，或使用精准搜索查找资料。"
                     else -> "本轮检索已停止。可以补充条件继续拾取。"
@@ -88,8 +88,8 @@ internal class AgentConversationViewModel(private val saved: SavedStateHandle,
         generation++
         job?.cancel()
         state.value.id?.let(backend::cancel)
-        mutable.value = state.value.copy(running = false, cloudRunning = false,
-            message = if(state.value.running || state.value.cloudRunning) "已停止本次拾取" else state.value.message)
+        mutable.value = state.value.copy(running = false,
+            message = if(state.value.running) "已停止本次拾取" else state.value.message)
     }
 
     fun newThread() {
@@ -99,27 +99,6 @@ internal class AgentConversationViewModel(private val saved: SavedStateHandle,
         draft("")
         mutable.value = AgentConversationState()
         viewModelScope.launch { withContext(io) { old?.let { backend.remove(it) } } }
-    }
-
-    fun beginCloud(): Long {
-        check(!state.value.running && !state.value.cloudRunning)
-        mutable.value = state.value.copy(cloudRunning = true, message = "正在阅读本次批准的资料…")
-        return ++generation
-    }
-
-    fun cloudFinished(token: Long) {
-        if(generation == token) mutable.value = state.value.copy(cloudRunning = false, message = null)
-    }
-
-    fun appendCloud(answer: CloudAnswer, expectedId: String, token: Long) {
-        viewModelScope.launch {
-            if (withContext(io) { backend.valid(answer.origins) } && generation == token && state.value.id == expectedId) {
-                mutable.value = state.value.copy(lines = (state.value.lines +
-                    ConversationLine(false, answer.text, answer.sources, cloud = true, dependencies = answer.origins)).takeLast(20))
-                withContext(io) { backend.save(ConversationThread(state.value.id, state.value.lines)) }
-            }
-            cloudFinished(token)
-        }
     }
 
     // 返回前台及资料变更时校验全部历史引用；不保留已失效证据派生的回答。

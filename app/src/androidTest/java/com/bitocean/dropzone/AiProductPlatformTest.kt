@@ -54,17 +54,6 @@ class AiProductPlatformTest {
         }
     }
 
-    @Test fun simulatorReachesLocalGateway() = runBlocking {
-        Assume.assumeTrue("仅显式本机网关联调执行，不要求 CI 存在本机服务", 
-            androidx.test.platform.app.InstrumentationRegistry.getArguments().getString("cloudSmoke") == "true")
-        val connection = URL("http://127.0.0.1:8765/health").openConnection() as HttpURLConnection
-        try {
-            connection.connectTimeout=5000; connection.readTimeout=5000
-            assertEquals(200,connection.responseCode)
-            assertTrue(connection.inputStream.bufferedReader().use { it.readText() }.contains("cn-beijing"))
-        } finally { connection.disconnect() }
-    }
-
     @Test fun realTextAndImageEmbeddingRecreatesDeletedCache() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val feature = (context.applicationContext as DropZoneApplication).container.ai

@@ -45,7 +45,7 @@ private fun MainActivity.searchSuggestions() {
 
 internal fun MainActivity.traditionalSearch(restoreOffset: Int = 0, restoreCount: Int = 0) {
     tab = "搜索"
-    val scroll = frame("精准搜索", back=true, backAction={search()})
+    val scroll = frame(if(searchModel.semantic) "智能搜索" else "精准搜索", back=true, backAction={search()})
     val state = searchModel.state.value
     val request = state.request
     val landing = request.landing

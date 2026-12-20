@@ -5,8 +5,6 @@ import android.content.Context
 import androidx.work.*
 import com.bitocean.dropzone.*
 import java.io.File
-import java.net.HttpURLConnection
-import java.net.URL
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
@@ -16,7 +14,6 @@ internal class AiFeature(private val context: Context, val store: Store, val pho
     private val preferences=context.getSharedPreferences("local_ai",0)
     private val keyEnabled="enabled"
     private val keyDescriptions="descriptions"
-    private val keyCloudEnhanced="cloud_enhanced"
     private val keySession="session_token"
     val runtime=ModelRuntimeManager(ModelArtifacts(File(context.filesDir,"local_models")),File(context.cacheDir,"local_models").apply{mkdirs()})
     val embedding=LiteRtEmbeddingGateway(runtime)
@@ -29,12 +26,10 @@ internal class AiFeature(private val context: Context, val store: Store, val pho
     val changes=revision.asStateFlow()
     val enabled get()=preferences.getBoolean(keyEnabled,false)
     val descriptions get()=preferences.getBoolean(keyDescriptions,false)
-    val cloudEnhanced get()=preferences.getBoolean(keyCloudEnhanced,false)
-    val cloudEndpoint get()=BuildConfig.AI_GATEWAY_URL
     fun sessionToken(): Long = preferences.getLong(keySession,0L)
     init {
         // 迁移移除旧版开发者配置，App 不再保存供应商密钥。
-        preferences.edit().remove("cloud_endpoint").remove("cloud_api_key").apply()
+        preferences.edit().remove("cloud_endpoint").remove("cloud_api_key").remove("cloud_enhanced").remove("model_base_url").apply()
         scope.launch { DataChanges.changes.debounce(400).collect { if(enabled)schedule() } }
         reconcileEnabledState()
         if(enabled)schedule()
@@ -80,10 +75,6 @@ internal class AiFeature(private val context: Context, val store: Store, val pho
         ensureLocalModelReady(ModelKind.Generation)
         setDescriptions(true)
     }
-    fun setCloudEnhanced(value: Boolean) {
-        preferences.edit().putBoolean(keyCloudEnhanced,value).apply()
-        changed()
-    }
     suspend fun clear() {
         setEnabled(false)
         runtime.unload()
@@ -103,35 +94,9 @@ internal class AiFeature(private val context: Context, val store: Store, val pho
             withContext(Dispatchers.IO) { runtime.install(kind, source.inputStream()) }
             return
         }
-        val downloaded = downloadModelIfConfigured(target)
-        if (downloaded != null) {
-            try { withContext(Dispatchers.IO) { runtime.install(kind, downloaded.inputStream()) } }
-            finally { downloaded.delete() }
-            return
-        }
-        if (!runtime.present(kind)) {
-            throw IllegalStateException("本地 AI 资源尚未就绪，请连接网络后重试；不会上传你的资料")
-        }
+        error("请先下载模型")
     }
-    private suspend fun downloadModelIfConfigured(artifact: ModelArtifact): File? = withContext(Dispatchers.IO) {
-        val base = preferences.getString("model_base_url","")?.trim().orEmpty()
-        if (base.isBlank()) return@withContext null
-        val url = (if (base.endsWith("/")) base else "$base/") + artifact.fileName
-        val targetDir = File(context.cacheDir, "local_models_download").apply { mkdirs() }
-        val output = File(targetDir, artifact.fileName)
-        val connection = (URL(url).openConnection() as HttpURLConnection).apply {
-            requestMethod = "GET"
-            connectTimeout = 20_000
-            readTimeout = 60_000
-        }
-        try {
-            check(connection.responseCode in 200..299) { "模型下载失败：HTTP ${connection.responseCode}" }
-            connection.inputStream.use { input -> output.outputStream().use { input.copyTo(it) } }
-            output
-        } finally {
-            connection.disconnect()
-        }
-    }
+    val downloads = ModelDownloads(context, runtime, scope)
     private fun reconcileEnabledState() {
         if(!enabled)return
         if(runtime.present(ModelKind.Embedding))return

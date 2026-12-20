@@ -1,4 +1,4 @@
-// 隐私协议与用户控制：区分端侧处理、逐次云端授权和本地派生资料删除。
+// 管理本机模型与资料处理权限。
 package com.bitocean.dropzone.ai
 
 import android.app.AlertDialog
@@ -16,25 +16,40 @@ class LocalModelsActivity : ComponentActivity() {
     private val feature get() = container.ai
     private lateinit var status: TextView
     private lateinit var localSwitch: Switch
-    private lateinit var cloudSwitch: Switch
     private lateinit var descriptionSwitch: Switch
     private var binding = false
     private var working = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.decorView.systemUiVisibility = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
         val padding = (20 * resources.displayMetrics.density).toInt()
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; setPadding(padding, padding, padding, padding)
         }
         fun text(value: Int, size: Float = 15f) {
-            column.addView(TextView(this).apply { setText(value); textSize = size; setPadding(0, 12, 0, 12) })
+            column.addView(TextView(this).apply { setText(value); textSize = size; setTextColor(0xff292723.toInt()); if(size>20) setTypeface(typeface,1); setPadding(0, 12, 0, 12) })
         }
         fun button(value: Int, action: () -> Unit) {
             column.addView(Button(this).apply { setText(value); setOnClickListener { action() } })
         }
-        text(R.string.ai_settings_title, 24f)
+        val title = LinearLayout(this).apply { gravity = android.view.Gravity.CENTER_VERTICAL }
+        title.addView(Button(this).apply {
+            text = "‹"
+            textSize = 29f
+            contentDescription = "返回"
+            background = null
+            setOnClickListener { finish() }
+        }, padding*5/2,padding*5/2)
+        title.addView(TextView(this).apply {
+            setText(R.string.ai_settings_title)
+            textSize = 22f
+            setTypeface(typeface,1)
+            setTextColor(0xff292723.toInt())
+        })
+        column.addView(title)
         text(R.string.ai_privacy)
+        modelCards(column, feature.downloads)
         button(R.string.ai_privacy_full) {
             val policy = TextView(this).apply {
                 setText(R.string.ai_privacy_policy); setPadding(padding, padding, padding, padding)
@@ -59,15 +74,7 @@ class LocalModelsActivity : ComponentActivity() {
                 if (!binding) operation { feature.setDescriptionsForUsers(enabled) }
             }
         }; column.addView(descriptionSwitch)
-        cloudSwitch = Switch(this).apply {
-            setText(R.string.ai_enable_cloud)
-            setOnCheckedChangeListener { _, enabled ->
-                if (!binding) {
-                    if (!enabled) operation { feature.setCloudEnhanced(false); container.cloudEnhancement.revokeAll() }
-                    else consent(R.string.ai_cloud_consent) { feature.setCloudEnhanced(true) }
-                }
-            }
-        }; column.addView(cloudSwitch)
+
         status = TextView(this).apply { setPadding(0, 18, 0, 18) }; column.addView(status)
         button(R.string.ai_refresh_index) { operation { feature.schedule(force = true) } }
         button(R.string.ai_clear) {
@@ -75,20 +82,18 @@ class LocalModelsActivity : ComponentActivity() {
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.ai_clear_confirm) { _, _ ->
                     operation {
-                        container.cloudEnhancement.revokeAll()
                         feature.clear()
                         container.conversations.clear()
                         withContext(Dispatchers.IO) { container.agentSessions.clearAll() }
                     }
                 }.show()
         }
-        button(R.string.ai_authorization_history) {
-            val content = container.cloudEnhancement.historySnapshot().joinToString("\n").ifBlank { getString(R.string.ai_no_history) }
-            AlertDialog.Builder(this).setTitle(R.string.ai_authorization_history).setMessage(content)
-                .setPositiveButton(android.R.string.ok, null).show()
-        }
-        button(R.string.ai_back) { finish() }
-        setContentView(ScrollView(this).apply { addView(column) })
+
+        setContentView(ScrollView(this).apply {
+            setBackgroundColor(0xfffaf9f6.toInt())
+            setOnApplyWindowInsetsListener { v, i -> v.setPadding(0,i.systemWindowInsetTop,0,i.systemWindowInsetBottom); i }
+            addView(column)
+        })
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 merge(feature.runtime.state.map { Unit }, feature.changes.map { Unit }).collect { render() }
@@ -119,11 +124,9 @@ class LocalModelsActivity : ComponentActivity() {
         val health = withContext(Dispatchers.IO) { feature.index.queueHealth() }
         binding = true
         localSwitch.isChecked = feature.enabled
-        cloudSwitch.isChecked = feature.cloudEnhanced
         descriptionSwitch.isChecked = feature.descriptions
-        localSwitch.isEnabled = !working
-        cloudSwitch.isEnabled = !working
-        descriptionSwitch.isEnabled = !working && feature.enabled
+        localSwitch.isEnabled = !working && feature.runtime.present(ModelKind.Embedding)
+        descriptionSwitch.isEnabled = !working && feature.enabled && feature.runtime.present(ModelKind.Generation)
         binding = false
         val runtime = feature.runtime.state.value
         val message = when {

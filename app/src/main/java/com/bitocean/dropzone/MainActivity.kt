@@ -31,10 +31,9 @@ import java.util.concurrent.Executors
 class MainActivity : ComponentActivity() {
  internal lateinit var db: Store
  internal lateinit var photos:PhotoLibrary
- private val appContainer get() = (application as DropZoneApplication).container
+ internal val appContainer get() = (application as DropZoneApplication).container
  internal val visualSearch get() = appContainer.visual
  internal val localAi get() = appContainer.ai
- internal val cloudEnhancement get() = appContainer.cloudEnhancement
  internal val dataReader get() = appContainer.readModels
  internal val importRepository get() = appContainer.imports
  internal val reminderRepository get() = appContainer.reminders
@@ -42,7 +41,6 @@ class MainActivity : ComponentActivity() {
  internal val searchModel by lazy { screenModel(SearchViewModel::class.java) }
  internal val agentModel by lazy { screenModel(com.bitocean.dropzone.ai.AgentConversationViewModel::class.java) }
  internal var agentRenderer: ((com.bitocean.dropzone.ai.AgentConversationState) -> Unit)? = null
- internal var cloudJob: Job? = null
  internal val detailModel by lazy { screenModel(DetailViewModel::class.java) }
  internal val editorModel by lazy { screenModel(EditorViewModel::class.java) }
  private fun <T : ViewModel> screenModel(type: Class<T>): T {
@@ -216,7 +214,6 @@ class MainActivity : ComponentActivity() {
  override fun onStop(){
   agentModel.stop()
   agentModel.hide()
-  cloudJob?.cancel()
   searchModel.deactivate()
   searchRenderer?.invoke(searchModel.state.value)
   detailModel.deactivate()

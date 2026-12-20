@@ -30,7 +30,6 @@ internal fun MainActivity.primary(p:ViewGroup,s:String,click:()->Unit)=txt(p,s,1
 internal fun MainActivity.frame(title:String,back:Boolean=false,nav:Boolean=true,backAction:(()->Unit)?=null):ScrollView{
   if(agentRenderer != null) agentModel.stop()
   agentRenderer = null
-  cloudJob?.cancel()
   searchRenderer = null
   searchModel.deactivate()
   detailRenderer = null

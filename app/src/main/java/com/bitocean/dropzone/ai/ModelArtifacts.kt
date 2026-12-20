@@ -70,6 +70,19 @@ internal class ModelArtifacts(private val directory: File,
         } finally { temporary.delete() }
     }
 
+    suspend fun adopt(kind: ModelKind, source: File) {
+        val artifact = catalog(kind)
+        if (source.length() != artifact.size ||
+            source.inputStream().use { digest(it, artifact.size) } != artifact.sha256) {
+            source.delete()
+            error("文件校验失败，请重新下载")
+        }
+        currentCoroutineContext().ensureActive()
+        Files.move(source.toPath(), file(kind).toPath(), StandardCopyOption.ATOMIC_MOVE,
+            StandardCopyOption.REPLACE_EXISTING)
+        verified.remove(kind)
+    }
+
     suspend fun installFromFile(kind: ModelKind, file: File) {
         require(file.isFile) { "模型资源不存在：${file.path}" }
         file.inputStream().use { install(kind, it) }

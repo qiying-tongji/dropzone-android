@@ -55,7 +55,7 @@ internal interface SearchAssistant {
 @OptIn(kotlinx.coroutines.FlowPreview::class)
 internal class SearchViewModel(
     private val saved: SavedStateHandle,
-    private val service: SearchOperations,
+    private var service: SearchOperations,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
     changes: kotlinx.coroutines.flow.Flow<Long> = kotlinx.coroutines.flow.emptyFlow(),
     private val assistant: SearchAssistant? = null
@@ -113,6 +113,14 @@ internal class SearchViewModel(
         mutableState.value = state.value.copy(request = request, result = null,
             phase = SearchPhase.Loading, shown = 30, offset = 0)
         if (active) refresh()
+    }
+
+    var semantic = false
+        private set
+    fun useSearch(next: SearchOperations, useSemantic: Boolean) {
+        deactivate()
+        service = next
+        semantic = useSemantic
     }
 
     fun activate() { active = true; refresh() }

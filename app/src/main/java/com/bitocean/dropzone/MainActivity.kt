@@ -33,18 +33,27 @@ class MainActivity : ComponentActivity() {
  internal lateinit var photos:PhotoLibrary
  private val appContainer get() = (application as DropZoneApplication).container
  internal val visualSearch get() = appContainer.visual
+ internal val localAi get() = appContainer.ai
+ internal val cloudEnhancement get() = appContainer.cloudEnhancement
  internal val dataReader get() = appContainer.readModels
  internal val importRepository get() = appContainer.imports
  internal val reminderRepository get() = appContainer.reminders
  internal val photoGroupRepository get() = appContainer.groups
  internal val searchModel by lazy { screenModel(SearchViewModel::class.java) }
+ internal val agentModel by lazy { screenModel(com.bitocean.dropzone.ai.AgentConversationViewModel::class.java) }
+ internal var agentRenderer: ((com.bitocean.dropzone.ai.AgentConversationState) -> Unit)? = null
+ internal var cloudJob: Job? = null
  internal val detailModel by lazy { screenModel(DetailViewModel::class.java) }
  internal val editorModel by lazy { screenModel(EditorViewModel::class.java) }
  private fun <T : ViewModel> screenModel(type: Class<T>): T {
      val factory = object : AbstractSavedStateViewModelFactory(this@MainActivity, null) {
          override fun <V : ViewModel> create(key: String, modelClass: Class<V>, handle: SavedStateHandle): V {
              val model = when (modelClass) {
-                 SearchViewModel::class.java -> SearchViewModel(handle, appContainer.searchService, changes = DataChanges.changes)
+                 SearchViewModel::class.java -> SearchViewModel(handle, appContainer.traditionalSearchService,
+                    changes = DataChanges.changes)
+                 com.bitocean.dropzone.ai.AgentConversationViewModel::class.java ->
+                    com.bitocean.dropzone.ai.AgentConversationViewModel(handle, appContainer.conversations,
+                        changes = merge(DataChanges.changes, appContainer.ai.changes))
                  DetailViewModel::class.java -> DetailViewModel(handle, appContainer.items, changes = DataChanges.changes)
                  EditorViewModel::class.java -> EditorViewModel(handle, appContainer.items)
                  else -> error(getString(R.string.main_activity_text_001))
@@ -138,6 +147,7 @@ class MainActivity : ComponentActivity() {
                  searchModel.state.map { it.copy(draft = "") }.distinctUntilChanged().collect { searchRenderer?.invoke(it) }
              }
              launch { detailModel.state.collect { detailRenderer?.invoke(it) } }
+             launch { agentModel.state.map { it.copy(draft = "") }.distinctUntilChanged().collect { agentRenderer?.invoke(it) } }
              launch { editorModel.state.collect { editorRenderer?.invoke(it) } }
              launch {
                  DataChanges.changes.debounce(200).collectLatest {
@@ -199,10 +209,14 @@ class MainActivity : ComponentActivity() {
  override fun onStart(){
   super.onStart()
   if (searchRenderer != null) searchModel.activate()
+  if (agentRenderer != null) agentModel.revalidate()
   if (detailRenderer != null) detailModel.state.value.id?.let(detailModel::load)
   runCatching{contentResolver.registerContentObserver(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,true,albumObserver)}
  }
  override fun onStop(){
+  agentModel.stop()
+  agentModel.hide()
+  cloudJob?.cancel()
   searchModel.deactivate()
   searchRenderer?.invoke(searchModel.state.value)
   detailModel.deactivate()

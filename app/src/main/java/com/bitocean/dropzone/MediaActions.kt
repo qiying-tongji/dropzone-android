@@ -103,6 +103,7 @@ internal fun MainActivity.disableOcr(){
   } }) { toast(getString(R.string.media_actions_text_012));settings() }
  }
 internal fun MainActivity.clearOcr(){
+  localAi.setEnabled(false)
   performData({ synchronized(Store.photoLock){
    visualSearch.clear()
    prefs.edit().putLong("epoch",prefs.getLong("epoch",0)+1).apply()
@@ -122,6 +123,7 @@ internal fun MainActivity.confirmClear(){
   AlertDialog.Builder(this).setTitle(getString(R.string.media_actions_text_017))
    .setMessage(getString(R.string.media_actions_text_018))
    .setNegativeButton(getString(R.string.detail_screen_text_020),null).setPositiveButton(getString(R.string.media_actions_text_019)){_,_->
+    localAi.setEnabled(false)
     performData({ synchronized(Store.photoLock){
      visualSearch.clear()
      val grants=db.records(true).map{it.manualUri}.filter{it.isNotBlank()}.distinct()

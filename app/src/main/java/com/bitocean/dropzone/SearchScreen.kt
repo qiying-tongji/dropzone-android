@@ -5,8 +5,12 @@ import android.app.AlertDialog
 import android.graphics.Color
 import android.view.Gravity
 import android.widget.*
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.Lifecycle
 import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private val kinds = mapOf("全部" to null, "照片" to "photo", "链接" to "link",
     "文字" to "text", "日记" to "journal", "事件" to "event")
@@ -30,7 +34,7 @@ private fun MainActivity.searchSuggestions() {
         txt(content,sample,13,false,muted).apply {
             background = shape(pale,24)
             setPadding(dp(18),dp(12),dp(18),dp(12))
-            setOnClickListener { searchModel.draft(sample); searchModel.submit(); search() }
+            setOnClickListener { searchModel.draft(sample); searchModel.submit(); traditionalSearch() }
         }
         gap(content,8)
     }
@@ -39,9 +43,9 @@ private fun MainActivity.searchSuggestions() {
 }
 
 
-internal fun MainActivity.search(restoreOffset: Int = 0, restoreCount: Int = 0) {
+internal fun MainActivity.traditionalSearch(restoreOffset: Int = 0, restoreCount: Int = 0) {
     tab = "搜索"
-    val scroll = frame("记忆搜索")
+    val scroll = frame("精准搜索", back=true, backAction={search()})
     val state = searchModel.state.value
     val request = state.request
     val landing = request.landing
@@ -59,7 +63,7 @@ internal fun MainActivity.search(restoreOffset: Int = 0, restoreCount: Int = 0) 
       }
       override fun afterTextChanged(text: android.text.Editable?) = Unit
   })
-  fun submit() { searchModel.submit(); search() }
+  fun submit() { searchModel.submit(); traditionalSearch() }
   input.setOnEditorActionListener{_,_,_->submit();true}
   val bar=if(landing) {
       box.addView(input,LinearLayout.LayoutParams(-1,dp(44)))
@@ -81,7 +85,7 @@ internal fun MainActivity.search(restoreOffset: Int = 0, restoreCount: Int = 0) 
   val filters=HorizontalScrollView(this).apply{isHorizontalScrollBarEnabled=false}
   val chips=row()
   listOf("全部","照片","链接","文字","日记","事件").forEach{name->
-   chip(chips,name,request.kind==kinds[name]){searchModel.submit(kinds[name]);search()}
+   chip(chips,name,request.kind==kinds[name]){searchModel.submit(kinds[name]);traditionalSearch()}
   }
   filters.addView(chips);content.addView(filters);gap(content,8)
   val extras=row(content)
@@ -103,7 +107,7 @@ private class SearchResultsBinding(private val activity:MainActivity,parent:Line
     private val header=activity.col(parent)
     private val list=MemoryListController(activity,parent,{ row,related ->
         activity.searchModel.open(row.item.id,related) { latest,events ->
-            val back={activity.search()}
+            val back={activity.traditionalSearch()}
             if(!related) activity.detail(latest.item.id,latest.evidence,back)
             else if(events.size==1) activity.detail(events.single().id,back=back,focusRelations=true)
             else AlertDialog.Builder(activity).setTitle(activity.getString(R.string.choose_event))
@@ -131,9 +135,20 @@ private class SearchResultsBinding(private val activity:MainActivity,parent:Line
             }
         }
         state.message?.let { txt(header,it,13,false,muted) }
-        list.view.visibility=if(state.phase==SearchPhase.Ready && !state.request.landing)android.view.View.VISIBLE else android.view.View.GONE
+        result?.ai?.let {
+            txt(header,it.message,12,false,muted)
+            if (it.message.contains("未导入") || it.message.contains("未开启")) {
+                subtle(header,"打开本地 AI 模型设置") {
+                    startActivity(android.content.Intent(this, com.bitocean.dropzone.ai.LocalModelsActivity::class.java))
+                }
+            }
+        }
+        list.view.visibility=if(state.result!=null && !state.request.landing)android.view.View.VISIBLE else android.view.View.GONE
         when(state.phase) {
-            SearchPhase.Loading -> { list.submit(emptyList()); txt(header,getString(R.string.loading),13,false,muted) }
+            SearchPhase.Loading -> {
+                list.submit(result?.hits.orEmpty().map { MemoryListRow(it.item,it.evidence,!result?.events?.get(it.item.id).isNullOrEmpty()) })
+                txt(header,getString(if(result==null)R.string.loading else R.string.ai_search_running),13,false,muted)
+            }
             SearchPhase.Error -> { list.submit(emptyList()); subtle(header,getString(R.string.retry)){searchModel.refresh()} }
             SearchPhase.Ready -> {
                 val hits=result?.hits.orEmpty()
@@ -156,7 +171,7 @@ private fun MainActivity.editSearchFilters(dates:ClosedRange<LocalDate>?){
   val tag=field(getString(R.string.search_screen_text_008),searchModel.state.value.request.tag)
   val dialog=AlertDialog.Builder(this).setTitle(getString(R.string.search_screen_text_011)).setView(form)
    .setNegativeButton(getString(R.string.detail_screen_text_020),null).setNeutralButton(getString(R.string.search_screen_text_012)){_,_->
-    searchModel.filters(null, ""); search()
+    searchModel.filters(null, ""); traditionalSearch()
    }.setPositiveButton(getString(R.string.search_screen_text_013),null).create()
   dialog.setOnShowListener{
    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener{
@@ -167,7 +182,7 @@ private fun MainActivity.editSearchFilters(dates:ClosedRange<LocalDate>?){
     if(start!=null&&end!=null&&start>end){to.error=getString(R.string.search_screen_text_015);return@setOnClickListener}
     val selectedDates=if(start==null&&end==null)null else (start?:LocalDate.MIN)..(end?:LocalDate.MAX)
     searchModel.filters(selectedDates, tag.text.toString())
-    dialog.dismiss();search()
+    dialog.dismiss();traditionalSearch()
    }
   }
   dialog.show()

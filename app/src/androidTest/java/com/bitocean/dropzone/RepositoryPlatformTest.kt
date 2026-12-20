@@ -28,7 +28,11 @@ class RepositoryPlatformTest {
             assertEquals("旧资料",entry.title)
             assertEquals("保留正文",entry.body)
             assertEquals("2024-02-29",entry.occurredDate)
-            assertEquals(11,store.readableDatabase.version)
+            assertEquals(13,store.readableDatabase.version)
+            assertTrue(store.readableDatabase.rawQuery("PRAGMA table_info(ai_source)",null).use { columns ->
+                val names=buildSet { while(columns.moveToNext()) add(columns.getString(1)) }
+                names.containsAll(listOf("source_kind","source_ref","source_meta"))
+            })
             assertTrue(MemoryExtras(store).themes().isEmpty())
         }
     }

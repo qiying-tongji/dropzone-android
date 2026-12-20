@@ -2,6 +2,11 @@
 package com.bitocean.dropzone
 
 import androidx.lifecycle.SavedStateHandle
+import com.bitocean.dropzone.ai.AgentAnswer
+import com.bitocean.dropzone.ai.AgentCheckpoint
+import com.bitocean.dropzone.ai.AgentScope
+import com.bitocean.dropzone.ai.AgentStatus
+import com.bitocean.dropzone.ai.EvidenceRef
 import java.time.LocalDate
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -21,6 +26,30 @@ class SearchViewModelTest {
     private val operations = object : SearchOperations {
         override suspend fun search(request: SearchRequest) = handler(request)
         override fun setVisualEnabled(enabled: Boolean) = Unit
+    }
+    private class FakeAssistant : SearchAssistant {
+        var availableValue = true
+        val checkpoints = mutableMapOf<String, AgentCheckpoint>()
+        override fun available() = availableValue
+        override fun checkpoint(sessionId: String) = checkpoints[sessionId]
+        override suspend fun create(goal: String, scope: AgentScope): String {
+            return "s1".also { checkpoints[it] = AgentCheckpoint() }
+        }
+        override suspend fun run(sessionId: String): AgentCheckpoint {
+            val current = checkpoints.getValue(sessionId)
+            val next = if (current.status != AgentStatus.WaitingUser || !current.question.isNullOrBlank())
+                AgentCheckpoint(status = AgentStatus.WaitingUser, question = "要几天？")
+            else AgentCheckpoint(status = AgentStatus.Completed,
+                answer = AgentAnswer("已按条件整理路线", listOf(EvidenceRef("1", "r1"))))
+            checkpoints[sessionId] = next
+            return next
+        }
+        override suspend fun reply(sessionId: String, message: String) {
+            checkpoints[sessionId] = checkpoints.getValue(sessionId)
+                .copy(status = AgentStatus.WaitingUser, question = null)
+        }
+        override fun cancel(sessionId: String) = Unit
+        override fun drop(sessionId: String) { checkpoints.remove(sessionId) }
     }
     private lateinit var model: SearchViewModel
 
@@ -148,5 +177,39 @@ class SearchViewModelTest {
         advanceUntilIdle()
         assertEquals("识别完成后的文字",reactive.state.value.result!!.hits.single().item.title)
         reactive.deactivate()
+    }
+
+    @Test fun assistantSessionSurvivesViewModelRecreateWithinProcess() = runTest(dispatcher) {
+        val assistant = FakeAssistant()
+        val localSaved = SavedStateHandle()
+        val withAssistant = SearchViewModel(localSaved, operations, dispatcher, assistant = assistant)
+        withAssistant.draft("日本")
+        withAssistant.submit()
+        withAssistant.activate()
+        advanceUntilIdle()
+        withAssistant.assistantStart()
+        advanceUntilIdle()
+        assertEquals("AI 追问：要几天？", withAssistant.state.value.assistant.prompt)
+        val restored = SearchViewModel(localSaved, operations, dispatcher, assistant = assistant)
+        assertEquals(withAssistant.state.value.assistant.sessionId, restored.state.value.assistant.sessionId)
+        assertEquals("AI 追问：要几天？", restored.state.value.assistant.prompt)
+        withAssistant.deactivate()
+        restored.deactivate()
+    }
+
+    @Test fun assistantReplyContinuesExistingSession() = runTest(dispatcher) {
+        val assistant = FakeAssistant()
+        val withAssistant = SearchViewModel(SavedStateHandle(), operations, dispatcher, assistant = assistant)
+        withAssistant.draft("日本")
+        withAssistant.submit()
+        withAssistant.activate()
+        advanceUntilIdle()
+        withAssistant.assistantStart()
+        advanceUntilIdle()
+        withAssistant.assistantReply("五天，预算五千")
+        advanceUntilIdle()
+        assertEquals("已按条件整理路线", withAssistant.state.value.assistant.answer)
+        assertEquals(listOf(1L), withAssistant.state.value.assistant.sources)
+        withAssistant.deactivate()
     }
 }

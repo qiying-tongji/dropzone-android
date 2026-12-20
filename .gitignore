@@ -24,6 +24,8 @@ Thumbs.db
 Desktop.ini
 *.log
 *.tmp
+*.pid
+*.sock
 
 # 本机配置、签名和凭据
 local.properties
@@ -48,10 +50,22 @@ google-services.json
 *.sqlite*
 *.pt
 *.pth
+# 外部分发的大模型权重、下载中间件和原生编译缓存
+*.litertlm
+*.safetensors
+*.gguf
+*.xnnpack_cache
+*.part
+*.download
 __pycache__/
 *.py[cod]
 .venv/
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
 node_modules/
 
 # 未脱敏的个人设计工作区与分工草稿

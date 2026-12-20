@@ -26,4 +26,19 @@ internal class SqliteMemoryRepository(
     // 原图权限与数据库事务无关，每次操作均重新检查。
     override fun readable(item: Memory): Boolean =
         photos.accessible(item) && (item.kind != "photo" || photos.readable(Uri.parse(item.uri)))
+
+    // 引用不仅绑定正文，也绑定最近删除/恢复代次，避免同一编号的旧会话证据复活。
+    override fun revision(item: Memory): String {
+        val database=store.writableDatabase
+        database.beginTransaction()
+        try {
+            check(store.get(item.id)==item && !item.hidden && readable(item)) { "资料已失效" }
+            val text=com.bitocean.dropzone.ai.SearchDocumentBuilder.revision(item)
+            database.execSQL("INSERT OR IGNORE INTO ai_source(memory_id,text_revision) VALUES(?,?)",arrayOf<Any?>(item.id,text))
+            val generation=database.rawQuery("SELECT generation FROM ai_source WHERE memory_id=?",arrayOf("${item.id}"))
+                .use{it.moveToFirst();it.getLong(0)}
+            database.setTransactionSuccessful()
+            return com.bitocean.dropzone.ai.ContentFingerprint.strings(listOf(text,"$generation"))
+        } finally { database.endTransaction() }
+    }
 }

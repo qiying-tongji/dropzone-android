@@ -6,7 +6,7 @@ import android.database.Cursor
 import android.database.sqlite.*
 import java.time.LocalDate
 
-class Store(context:Context): SQLiteOpenHelper(context,"memories.db",null,11) {
+class Store(context:Context): SQLiteOpenHelper(context,"memories.db",null,13) {
  internal val appContext = context.applicationContext
  internal var onReminderMoved: (Reminder) -> Unit = { ReminderWorker.enqueue(appContext, it) }
  // 平台层明确拒绝主线程 SQL，防止后续页面绕过后台入口。
@@ -22,6 +22,7 @@ class Store(context:Context): SQLiteOpenHelper(context,"memories.db",null,11) {
   createV9(db)
   migrateThemes(db)
   createTrash(db)
+  com.bitocean.dropzone.ai.AiIndexSchema.create(db)
  }
  internal fun createV9(db:SQLiteDatabase) {
   db.execSQL("CREATE TABLE memory(id INTEGER PRIMARY KEY AUTOINCREMENT,kind TEXT,title TEXT,body TEXT,uri TEXT,date TEXT,tags TEXT,ocr TEXT DEFAULT '',state TEXT DEFAULT 'ready',automatic INTEGER DEFAULT 0,hidden INTEGER DEFAULT 0,labels TEXT DEFAULT '',labels_en TEXT DEFAULT '')")
@@ -56,6 +57,8 @@ class Store(context:Context): SQLiteOpenHelper(context,"memories.db",null,11) {
   if(old<9)MemoryExtras.addPreviewsAndCollections(db)
   if(old<10)migrateThemes(db)
   if(old<11)createTrash(db)
+  if(old<12 && new>=12)com.bitocean.dropzone.ai.AiIndexSchema.create(db)
+  if(old>=12 && old<13 && new>=13)com.bitocean.dropzone.ai.AiIndexSchema.migrateTo13(db)
  }
  private fun addEventEndDate(db:SQLiteDatabase){
   db.execSQL("ALTER TABLE memory ADD COLUMN event_end_date TEXT NOT NULL DEFAULT ''")
@@ -311,6 +314,7 @@ writableDatabase.delete("visual_embedding",null,null)
 
   writableDatabase.execSQL("UPDATE memory SET ocr='',labels='',labels_en='',ocr_regions='',ocr_state='pending',label_state='pending',state=CASE WHEN state='unavailable' THEN state ELSE 'ready' END WHERE kind='photo'")
   clearVisualEmbeddings()
+  com.bitocean.dropzone.ai.AiIndexSchema.clear(writableDatabase)
 
  } finally { if (!writableDatabase.inTransaction()) DataChanges.committed() }
 }

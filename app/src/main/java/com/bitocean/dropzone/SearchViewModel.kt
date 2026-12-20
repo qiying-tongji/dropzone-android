@@ -4,6 +4,10 @@ package com.bitocean.dropzone
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.bitocean.dropzone.ai.AgentCheckpoint
+import com.bitocean.dropzone.ai.AgentScope
+import com.bitocean.dropzone.ai.AgentStatus
+import com.bitocean.dropzone.ai.ContentFingerprint
 import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -25,16 +29,36 @@ internal data class SearchUiState(
     val phase: SearchPhase = SearchPhase.Loading,
     val result: SearchResult? = null,
     val message: String? = null,
-    val shown: Int = 30,
-    val offset: Int = 0
+    val shown: Int = 30, val offset: Int = 0,
+    val assistant: SearchAssistantUiState = SearchAssistantUiState()
 )
+
+internal data class SearchAssistantUiState(
+    val available: Boolean = false,
+    val running: Boolean = false,
+    val sessionId: String? = null,
+    val prompt: String? = null,
+    val answer: String? = null,
+    val sources: List<Long> = emptyList()
+)
+
+internal interface SearchAssistant {
+    fun available(): Boolean
+    fun checkpoint(sessionId: String): AgentCheckpoint?
+    suspend fun create(goal: String, scope: AgentScope): String
+    suspend fun run(sessionId: String): AgentCheckpoint
+    suspend fun reply(sessionId: String, message: String)
+    fun cancel(sessionId: String)
+    fun drop(sessionId: String)
+}
 
 @OptIn(kotlinx.coroutines.FlowPreview::class)
 internal class SearchViewModel(
     private val saved: SavedStateHandle,
     private val service: SearchOperations,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    changes: kotlinx.coroutines.flow.Flow<Long> = kotlinx.coroutines.flow.emptyFlow()
+    changes: kotlinx.coroutines.flow.Flow<Long> = kotlinx.coroutines.flow.emptyFlow(),
+    private val assistant: SearchAssistant? = null
 ) : ViewModel() {
     private fun restoredDate(key: String) = saved.get<String>(key)?.let(LocalDate::parse)
     private val restoredFrom = restoredDate("from")
@@ -46,10 +70,14 @@ internal class SearchViewModel(
     )
     private val mutableState = MutableStateFlow(SearchUiState(initialRequest, saved["draft"] ?: initialRequest.text))
     val state = mutableState.asStateFlow()
+    private val assistantSessionKey = "assistantSessionId"
+    private val assistantScopeKey = "assistantScope"
     private var generation = 0L
     private var task: Job? = null
     private var active = false
+    private var assistantTask: Job? = null
     init {
+        restoreAssistant()
         viewModelScope.launch {
             changes.drop(1).debounce(200).collect { if (active) refresh() }
         }
@@ -73,6 +101,7 @@ internal class SearchViewModel(
         update(state.value.request.copy(dates = dates, tag = tag.trim(), ignoreParsedDate = true))
 
     private fun update(request: SearchRequest) {
+        clearAssistantSession(drop = true)
         saved["listIndex"]=0
         saved["listOffset"]=0
         saved["text"] = request.text
@@ -93,26 +122,35 @@ internal class SearchViewModel(
         active = false
         generation++
         task?.cancel()
+        assistantTask?.cancel()
+        state.value.assistant.sessionId?.let { id -> assistant?.cancel(id) }
         mutableState.value = state.value.copy(result = null, phase = SearchPhase.Loading)
     }
 
-    fun refresh() = execute { request -> service.search(request) }
+    fun refresh() = execute(progress = true) { request -> service.search(request) }
 
     fun visualEnabled(enabled: Boolean) = execute { request ->
         service.setVisualEnabled(enabled)
         service.search(request)
     }
 
-    private fun execute(operation: suspend (SearchRequest) -> SearchResult) {
+    private fun execute(progress: Boolean = false, operation: suspend (SearchRequest) -> SearchResult) {
         task?.cancel()
         val version = ++generation
         val request = state.value.request
         mutableState.value = state.value.copy(result = null, phase = SearchPhase.Loading, message = null)
         task = viewModelScope.launch {
             try {
-                val result = withContext(dispatcher) { operation(request) }
+                val result = withContext(dispatcher) {
+                    if(!progress)operation(request) else service.searchWithProgress(request) { local ->
+                        withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
+                            if(active && generation==version && state.value.request==request)
+                                mutableState.value=state.value.copy(result=local,phase=SearchPhase.Loading)
+                        }
+                    }
+                }
                 if (active && generation == version && state.value.request == request) {
-                    mutableState.value = state.value.copy(phase = SearchPhase.Ready, result = result)
+                    mutableState.value = state.value.copy(phase = SearchPhase.Ready, result = result).withAssistantAvailability()
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -156,5 +194,126 @@ internal class SearchViewModel(
                 }
             }
         }
+    }
+
+    fun assistantStart(newSession: Boolean = false) {
+        if (assistant == null || !assistant.available()) {
+            mutableState.value = state.value.copy(message = "本地 AI 助手不可用，请先在模型设置中开启并导入生成模型")
+                .withAssistantAvailability()
+            return
+        }
+        val current = state.value
+        val result = current.result
+        if (result == null || current.request.landing || result.hits.isEmpty()) {
+            mutableState.value = current.copy(message = "先完成一次检索，再让 AI 助手基于结果总结")
+            return
+        }
+        val scopeIds = result.hits.mapTo(linkedSetOf()) { "${it.item.id}" }
+        val scopeRevision = assistantScope(current.request, scopeIds)
+        val existingId = current.assistant.sessionId
+        val reusable = !newSession && existingId != null && saved.get<String>(assistantScopeKey) == scopeRevision &&
+            assistant.checkpoint(existingId) != null
+        if (!reusable) clearAssistantSession(drop = true)
+        mutableState.value = state.value.copy(assistant = state.value.assistant.copy(
+            available = true, running = true, prompt = "AI 助手正在整理当前检索结果…", answer = null))
+        assistantTask?.cancel()
+        assistantTask = viewModelScope.launch {
+            try {
+                val sessionId = if (reusable) existingId!! else withContext(dispatcher) {
+                    val goal = if (current.request.text.isBlank()) "请总结当前搜索结果并给出下一步建议。"
+                    else "请围绕“${current.request.text}”总结当前搜索结果并给出下一步建议。"
+                    assistant.create(goal, AgentScope(scopeIds, scopeRevision))
+                }
+                saved[assistantSessionKey] = sessionId
+                saved[assistantScopeKey] = scopeRevision
+                val checkpoint = withContext(dispatcher) { assistant.run(sessionId) }
+                publishAssistantState(sessionId, checkpoint)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                mutableState.value = state.value.copy(assistant = state.value.assistant.copy(
+                    available = true, running = false, prompt = "AI 助手执行失败，请重试"))
+            }
+        }
+    }
+
+    fun assistantReply(message: String) {
+        val sessionId = state.value.assistant.sessionId ?: return
+        val text = message.trim()
+        if (text.isBlank()) return
+        if (assistant == null || !assistant.available()) return
+        mutableState.value = state.value.copy(assistant = state.value.assistant.copy(
+            running = true, prompt = "AI 助手正在继续整理…", answer = null))
+        assistantTask?.cancel()
+        assistantTask = viewModelScope.launch {
+            try {
+                withContext(dispatcher) { assistant.reply(sessionId, text) }
+                val checkpoint = withContext(dispatcher) { assistant.run(sessionId) }
+                publishAssistantState(sessionId, checkpoint)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                mutableState.value = state.value.copy(assistant = state.value.assistant.copy(
+                    running = false, prompt = "AI 助手追问失败，请重试"))
+            }
+        }
+    }
+
+    fun assistantCancel() {
+        val sessionId = state.value.assistant.sessionId ?: return
+        assistant?.cancel(sessionId)
+        assistantTask?.cancel()
+        val checkpoint = assistant?.checkpoint(sessionId)
+        if (checkpoint != null) publishAssistantState(sessionId, checkpoint)
+        else mutableState.value = state.value.copy(assistant = state.value.assistant.copy(running = false))
+    }
+
+    private fun publishAssistantState(sessionId: String, checkpoint: AgentCheckpoint) {
+        val sources = checkpoint.answer?.sources.orEmpty().mapNotNull { it.id.toLongOrNull() }.distinct()
+        val prompt = when {
+            checkpoint.status == AgentStatus.WaitingUser && !checkpoint.question.isNullOrBlank() ->
+                "AI 追问：${checkpoint.question}"
+            checkpoint.status == AgentStatus.Limited -> "AI 助手已到本轮上限，可继续追问"
+            checkpoint.status == AgentStatus.Stale -> "检索范围已变化，请重新总结"
+            checkpoint.status == AgentStatus.Failed -> "AI 助手失败，可重试"
+            checkpoint.stop != com.bitocean.dropzone.ai.AgentStop.None && checkpoint.answer == null ->
+                "AI 状态：${checkpoint.stop}"
+            else -> null
+        }
+        mutableState.value = state.value.copy(assistant = SearchAssistantUiState(
+            available = assistant?.available() == true,
+            running = checkpoint.status == AgentStatus.Running,
+            sessionId = sessionId,
+            prompt = prompt,
+            answer = checkpoint.answer?.text,
+            sources = sources
+        ))
+    }
+
+    private fun assistantScope(request: SearchRequest, ids: Set<String>): String =
+        ContentFingerprint.strings(listOf(
+            request.text, request.kind.orEmpty(), request.tag,
+            request.dates?.start.toString(), request.dates?.endInclusive.toString()
+        ) + ids.sorted())
+
+    private fun clearAssistantSession(drop: Boolean) {
+        assistantTask?.cancel()
+        val old = saved.get<String>(assistantSessionKey)
+        if (drop && old != null) assistant?.drop(old)
+        saved[assistantSessionKey] = null
+        saved[assistantScopeKey] = null
+        mutableState.value = state.value.copy(assistant = SearchAssistantUiState(available = assistant?.available() == true))
+    }
+
+    private fun restoreAssistant() {
+        val sessionId = saved.get<String>(assistantSessionKey) ?: return
+        val checkpoint = assistant?.checkpoint(sessionId) ?: return
+        publishAssistantState(sessionId, checkpoint)
+    }
+
+    private fun SearchUiState.withAssistantAvailability(): SearchUiState {
+        val controller = this@SearchViewModel.assistant ?: return copy(assistant = SearchAssistantUiState())
+        val available = controller.available()
+        return copy(assistant = this.assistant.copy(available = available))
     }
 }

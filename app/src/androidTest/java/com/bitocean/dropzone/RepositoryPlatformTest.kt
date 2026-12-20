@@ -28,7 +28,7 @@ class RepositoryPlatformTest {
             assertEquals("旧资料",entry.title)
             assertEquals("保留正文",entry.body)
             assertEquals("2024-02-29",entry.occurredDate)
-            assertEquals(11,store.readableDatabase.version)
+            assertEquals(12,store.readableDatabase.version)
             assertTrue(MemoryExtras(store).themes().isEmpty())
         }
     }

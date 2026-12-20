@@ -11,5 +11,10 @@ class DropZoneApplication : Application() {
         WorkManager.getInstance(this).enqueueUniquePeriodicWork("trash-expiry", ExistingPeriodicWorkPolicy.KEEP,
             PeriodicWorkRequestBuilder<TrashCleanupWorker>(12,TimeUnit.HOURS).build())
     }
-    internal val container by lazy { AppContainer(this) }
+    private val containerDelegate=lazy { AppContainer(this) }
+    internal val container by containerDelegate
+    override fun onTrimMemory(level:Int) {
+        super.onTrimMemory(level)
+        if(level>=TRIM_MEMORY_RUNNING_LOW && containerDelegate.isInitialized())container.ai.releaseMemory()
+    }
 }

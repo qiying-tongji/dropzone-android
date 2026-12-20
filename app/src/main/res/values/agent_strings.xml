@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="agent_title">记忆拾取</string>
+    <string name="agent_exact">精准搜索</string>
+    <string name="agent_new">新对话</string>
+    <string name="agent_privacy">隐私设置</string>
+    <string name="agent_input">描述你想找的记忆，或继续追问…</string>
+    <string name="agent_send">发送</string>
+    <string name="agent_stop">停止</string>
+    <string name="agent_welcome">一起拾起你的记忆</string>
+    <string name="agent_intro">我会先在本机查找、阅读资料，再根据需要继续检索和整理。你也可以单独使用精准搜索。</string>
+    <string name="agent_sample">找出日本旅行相关的聊天截图和攻略，整理成五日行程建议</string>
+    <string name="agent_you">你</string>
+    <string name="agent_local">本机拾取</string>
+    <string name="agent_cloud">云端增强 · 百炼北京</string>
+    <string name="agent_source">查看来源 %1$s ›</string>
+    <string name="agent_source_changed">来源已变化或不可访问，请重新拾取。</string>
+    <string name="agent_cloud_action">选择资料，申请云端增强</string>
+    <string name="agent_no_evidence">本轮暂无可用证据，请先完成本机检索。</string>
+    <string name="cloud_select_notice">只选择你允许上传的非敏感资料。下一步将展示实际发送的问题、完整摘录和图片；此处尚未上传。</string>
+    <string name="cloud_include_pictures">同时发送所选照片的压缩图片（最多 5 张）</string>
+    <string name="cloud_choose">选择本次允许上传的资料</string>
+    <string name="cloud_preview">核对本次上传内容</string>
+    <string name="cloud_select_one">请选择至少一份资料</string>
+    <string name="cloud_select_limit">一次最多选择 10 份资料</string>
+    <string name="cloud_filter">在本机筛选资料，每次展示最多 50 项</string>
+    <string name="cloud_bytes">上传正文约 %1$d 字节；授权仅限本次用途和内容。</string>
+    <string name="cloud_picture_preview">本次将发送的压缩图片预览</string>
+    <string name="cloud_confirm">同意本次上传</string>
+    <string name="cloud_working">正在云端增强；退出页面可停止等待</string>
+    <string name="cloud_failed">云端增强暂未完成，请重新确认后重试。</string>
+</resources>

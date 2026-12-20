@@ -11,6 +11,15 @@ import android.widget.*
 internal fun MainActivity.settings(){tab="设置"
   frame("设置与隐私"); pageRefresh={settings()}
   txt(content,getString(R.string.settings_screen_text_001),13,false,muted)
+  val aiStatus=when {
+      localAi.enabled && !localAi.runtime.present(com.bitocean.dropzone.ai.ModelKind.Embedding) -> "已关闭（缺少向量模型）"
+      localAi.enabled && localAi.descriptions -> "已开启（含图片描述）"
+      localAi.enabled -> "已开启（仅向量检索）"
+      else -> "已关闭"
+  }
+  settingRow(getString(R.string.ai_settings_title),"${getString(R.string.ai_settings_summary)} · $aiStatus") {
+      startActivity(Intent(this,com.bitocean.dropzone.ai.LocalModelsActivity::class.java))
+  }
   settingRow("最近删除","${uiData.trashCount} 项 · 保留 30 天"){trashPage()}
   section(getString(R.string.settings_screen_text_002))
   settingRow(getString(R.string.settings_screen_text_003),getString(R.string.settings_screen_text_004)){pick()}

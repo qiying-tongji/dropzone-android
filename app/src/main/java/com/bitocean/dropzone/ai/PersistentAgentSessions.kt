@@ -39,6 +39,7 @@ internal class PersistentAgentSessions(context: Context) : InMemoryAgentSessions
         return super.publish(token, checkpoint).also { if (it) persist() }
     }
     @Synchronized override fun reply(id: String, message: String) { super.reply(id, message); persist() }
+    @Synchronized override fun setTurn(id:String,goal:String,messages:List<String>) { super.setTurn(id,goal,messages);persist() }
     @Synchronized override fun refreshScope(id:String,scope:AgentScope) { super.refreshScope(id,scope);persist() }
     @Synchronized override fun cancel(id: String) { super.cancel(id); persist() }
     @Synchronized override fun remove(id: String) { super.remove(id); persist() }

@@ -1,4 +1,4 @@
-// 独立对话状态与任务生命周期：固定输入区，追问复用会话，页面离开立即停止任务。
+// 应用级对话任务与页面状态：追问复用会话，切页继续运行，显式停止才取消。
 package com.bitocean.dropzone.ai
 
 import androidx.lifecycle.SavedStateHandle
@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.*
 internal data class ConversationLine(val user: Boolean, val text: String,
     val sources: List<EvidenceRef> = emptyList(),
     val dependencies: List<EvidenceRef> = sources,
-    val candidates: List<EvidenceRef> = emptyList())
+    val candidates: List<EvidenceRef> = emptyList(), val key:String=java.util.UUID.randomUUID().toString())
 internal data class ConversationThread(val id: String?, val lines: List<ConversationLine>)
 internal data class AgentConversationState(val id: String? = null, val draft: String = "",
     val lines: List<ConversationLine> = emptyList(), val running: Boolean = false,
@@ -43,7 +43,7 @@ internal class AgentConversationTask(private val saved: SavedStateHandle,
             mutable.value = state.value.copy(id = thread.id, lines = thread.lines,restoring=false,
                 message=if(thread.lines.lastOrNull()?.user==true) "上次任务被中断，已保留对话和检查点；可以继续提问。" else null)
         }
-        scope.launch { changes.collect { revalidate() } }
+        scope.launch { changes.debounce(400).collect { revalidate() } }
     }
 
     fun draft(value: String) {
@@ -136,21 +136,22 @@ internal class AgentConversationTask(private val saved: SavedStateHandle,
         scope.launch { withContext(io) { old?.let { backend.remove(it) } } }
     }
 
-    // 返回前台及资料变更时校验全部历史引用；不保留已失效证据派生的回答。
+    private var validation:Job?=null
+    var scrollOffset=0
+    // 仅替换确认失效的回答；校验不改变可见消息，不覆盖同时新增的消息。
     fun revalidate() {
-        mutable.value = state.value.copy(checking = true)
-        scope.launch {
-            val refs = state.value.lines.flatMap { it.dependencies }.distinct()
-            if (refs.isNotEmpty() && !withContext(io) { backend.valid(refs) }) {
-                stop()
-                mutable.value = state.value.copy(lines = state.value.lines.filter { it.user },
-                    message = "引用资料已修改、删除或撤权，旧回答已移除，请重新拾取。")
-                withContext(io) { backend.save(ConversationThread(state.value.id, state.value.lines)) }
-            }
-            mutable.value = state.value.copy(checking = false)
+        validation?.cancel()
+        val thread=state.value.id
+        val lines=state.value.lines
+        validation=scope.launch {
+            val invalid=withContext(io) { lines.filter { !it.user && it.dependencies.isNotEmpty() && !backend.valid(it.dependencies) }.map { it.key }.toSet() }
+            ensureActive()
+            if(state.value.id!=thread || invalid.isEmpty())return@launch
+            mutable.value=state.value.copy(lines=state.value.lines.map { line ->
+                if(line.key in invalid)line.copy(text="这条回答引用的资料已变化或不可访问，请重新查找。",sources=emptyList(),dependencies=emptyList(),candidates=emptyList()) else line })
+            withContext(io) { backend.save(ConversationThread(thread,state.value.lines)) }
         }
-    }
-    fun hide() { mutable.value = state.value.copy(checking = true) }
+    }    fun hide() = Unit
 
 }
 
@@ -163,6 +164,9 @@ internal class AgentConversationViewModel(saved: SavedStateHandle, backend: Conv
     shared: AgentConversationTask? = null) : ViewModel() {
     private val ownsTask=shared==null
     private val task=shared ?: AgentConversationTask(saved,backend,io,changes,viewModelScope)
+    var scrollOffset:Int
+        get()=task.scrollOffset
+        set(value) { task.scrollOffset=value }
     val state get()=task.state
     fun draft(text:String)=task.draft(text)
     fun send()=task.send()

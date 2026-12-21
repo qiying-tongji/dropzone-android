@@ -30,9 +30,9 @@ internal class LocalConversationBackend(context: Context, private val feature: A
                         EvidenceRef(it.getString("id"),it.getString("revision"))
                     } }, (0 until candidateRefs.length()).take(3).map { r -> candidateRefs.getJSONObject(r).let {
                         EvidenceRef(it.getString("id"),it.getString("revision"))
-                    } })
+                    } },key=row.optString("key").ifBlank { "$key:$i" })
             }.takeLast(20)
-            ConversationThread(key, if (valid(lines.flatMap { it.dependencies })) lines else lines.filter { it.user })
+            ConversationThread(key,lines.map { line -> if(!line.user && !valid(line.dependencies))line.copy(text="这条回答引用的资料已变化或不可访问，请重新查找。",sources=emptyList(),dependencies=emptyList(),candidates=emptyList()) else line })
         }.getOrElse { ConversationThread(null, emptyList()) }
     }
 
@@ -41,16 +41,18 @@ internal class LocalConversationBackend(context: Context, private val feature: A
         val items = feature.memories.snapshot().items.filter { !it.hidden && feature.memories.readable(it) }
         val scope = AgentScope(items.map { it.id.toString() }.toSet(),
             ContentFingerprint.strings(items.map { SearchDocumentBuilder.revision(it) }))
-        if (old?.checkpoint?.status in setOf(AgentStatus.Completed, AgentStatus.Limited, AgentStatus.WaitingUser)) {
-            sessions.reply(old!!.id, text)
+        val followup=old!=null && ConversationTurnPolicy.followup(text,old.checkpoint.status==AgentStatus.WaitingUser)
+        if (followup && old?.checkpoint?.status in setOf(AgentStatus.Completed, AgentStatus.Limited, AgentStatus.WaitingUser)) {
+            val prior=old!!.checkpoint.answer?.takeIf { valid(it.sources) }?.text ?: old.checkpoint.question.orEmpty()
+            sessions.reply(old.id, text)
             sessions.refreshScope(old.id,scope)
+            sessions.setTurn(old.id,SearchDocumentBuilder.bound("当前追问："+text+"\n继续解决："+old.goal,1500),
+                listOf("上一轮用户："+SearchDocumentBuilder.bound(old.messages.last(),200),
+                    "上一轮助手："+SearchDocumentBuilder.bound(prior,400),text))
             return old.id
         }
         val next = UUID.randomUUID().toString()
-        val goal = if(old == null) text else SearchDocumentBuilder.bound(
-            (listOf(old.goal) + old.messages.filter { it != old.goal }.takeLast(3) + "用户补充：$text")
-                .joinToString("\n"), 7000)
-        old?.let { sessions.remove(it.id) }
+        val goal = text
         sessions.create(next, goal, scope)
         return next
     }
@@ -69,7 +71,7 @@ internal class LocalConversationBackend(context: Context, private val feature: A
         val id = thread.id ?: return
         val rows = JSONArray()
         thread.lines.takeLast(20).forEach { line ->
-            rows.put(JSONObject().put("user", line.user).put("text", line.text)
+            rows.put(JSONObject().put("key",line.key).put("user", line.user).put("text", line.text)
                 .put("verified_sources",true)
                 .put("candidates",JSONArray(line.candidates.map { JSONObject().put("id",it.id).put("revision",it.revision) }))
                 .put("sources", JSONArray(line.sources.map {
@@ -78,8 +80,8 @@ internal class LocalConversationBackend(context: Context, private val feature: A
                     JSONObject().put("id",it.id).put("revision",it.revision)
                 })))
         }
-        // 当前产品只保留一个拾取会话，避免后台无限积累敏感记录。
-        preferences.edit().clear().putString("latest", id).putString(id, rows.toString()).apply()
+        // 每段显示记录最多二十条；切换检索目标保留旧记录，不在后台清除用户对话。
+        preferences.edit().putString("latest", id).putString(id, rows.toString()).apply()
     }
     override suspend fun valid(refs: List<EvidenceRef>): Boolean {
         if(refs.isEmpty())return true

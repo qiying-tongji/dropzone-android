@@ -9,6 +9,25 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class LayeredRetrievalTest {
+    @Test fun emptyBootstrapSearchAsksForCluesWithoutInventingAnAnswer()=runTest {
+        var searches=0
+        val source=object:AgentMemorySource {
+            override suspend fun search(query:AgentQuery,scope:AgentScope):List<AgentEvidence> { searches++;return emptyList() }
+            override suspend fun read(ref:EvidenceRef,scope:AgentScope):AgentEvidence?=error("没有资料可读")
+            override suspend fun isCurrent(ref:EvidenceRef,scope:AgentScope)=true
+        }
+        val model=object:AgentDecisionModel {
+            override suspend fun decide(context:AgentContext)=AgentDecision.Search(AgentQuery("合影 $searches"))
+            override suspend fun compose(context:AgentContext):AgentAnswer=error("无证据不编造回答")
+        }
+        val sessions=InMemoryAgentSessions().apply { create("empty","我上周有和朋友的合影吗",AgentScope(emptySet(),"r")) }
+        val result=MemoryAgent(model,source,sessions,bootstrapSearch=true).run("empty")
+        assertEquals(AgentStatus.WaitingUser,result.status)
+        assertEquals(AgentStop.AskedUser,result.stop)
+        assertTrue(result.question.orEmpty().contains("没有找到"))
+        assertTrue(searches in 1..3)
+        assertNull(result.answer)
+    }
     @Test fun weakCandidatesDropOutAndIdenticalImagesDoNotFillTheQuota() {
         val selected=CandidatePolicy.select(listOf(ScoredCandidate(1,0.95,"same"),ScoredCandidate(2,0.94,"same"),
             ScoredCandidate(3,0.90,"other"),ScoredCandidate(4,0.70,"weak"),ScoredCandidate(5,Double.NaN)))

@@ -76,7 +76,7 @@ internal class MemoryAgent(
                     val hasRead=state.observations.any { it.action=="read" && it.evidence.isNotEmpty() }
                     val decision = when {
                         bootstrapSearch && state.counters.decisions==1 && state.observations.isEmpty() ->
-                            AgentDecision.Search(AgentQuery(SearchDocumentBuilder.bound(session.messages.last(),400)))
+                            AgentDecision.Search(AgentQuery(SearchDocumentBuilder.bound(session.goal,400)))
                         bootstrapSearch && AgentRequestPolicy.canSummarize(session.messages.last(),state.evidence,state.observations) -> AgentDecision.Finish
                         hasRead && session.limits.elapsedMillis-elapsed()<=budgetReserve -> AgentDecision.Finish
                         else -> AiDiagnostics.trace(stage) { model.decide(context()) }
@@ -227,6 +227,10 @@ internal class MemoryAgent(
             state = if (stopped.reason == AgentStop.EvidenceChanged) {
                 state.copy(status = AgentStatus.Stale, stop = stopped.reason,
                     evidence = emptyList(), observations = emptyList(), answer = null)
+            } else if (bootstrapSearch && stopped.reason == AgentStop.NoProgress && state.evidence.isEmpty()) {
+                // 多次检索均无证据时诚实询问线索，不把“没找到”显示成模型运行失败。
+                state.copy(status = AgentStatus.WaitingUser, stop = AgentStop.AskedUser, answer = null,
+                    question = "目前没有找到符合条件的资料，可以补充时间、地点或更具体的线索。")
             } else state.copy(status = AgentStatus.Limited, stop = stopped.reason, answer = null)
         } catch (error: Exception) {
             state = state.copy(status = AgentStatus.Failed, stop = AgentStop.ModelFailure, answer = null,

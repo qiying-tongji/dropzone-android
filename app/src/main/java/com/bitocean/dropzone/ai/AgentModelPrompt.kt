@@ -15,7 +15,7 @@ internal object AgentModelPrompts {
     fun answer(context: AgentContext, correction: Boolean = false) = build(context, true, correction)
 
     private fun build(context: AgentContext, answer: Boolean, correction: Boolean, errorCode: String? = null): AgentModelPrompt {
-        val instruction = if (answer) {
+        val instruction = "只回答current_question；历史仅用于解释指代，不要回答旧问题。" + if (answer) {
             (if (correction) "上次输出格式或引用编号不合法，请重新生成。" else "") +
                 "只依据 evidence 回答，事实与建议分开，缺少条件明确说明。" +
                 "只概览最相关的少量资料，不必用完候选，不声称涵盖全部经历或仅凭食物照片断言用户吃过。" +
@@ -35,6 +35,7 @@ internal object AgentModelPrompts {
         }.take(if(answer && simple)3 else 6).toMutableList()
         var textBytes = if (answer) 600 else 400
         val json = JSONObject().put("goal", SearchDocumentBuilder.bound(context.goal, 500))
+            .put("current_question",SearchDocumentBuilder.bound(context.goal,400))
             .put("messages", JSONArray(context.messages.takeLast(2).map { SearchDocumentBuilder.bound(it, 120) }))
         while (true) {
             val citations = evidence.mapIndexed { index, item -> "E${index + 1}" to item.ref }.toMap()

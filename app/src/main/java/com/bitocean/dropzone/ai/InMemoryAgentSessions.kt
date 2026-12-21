@@ -15,6 +15,10 @@ internal open class InMemoryAgentSessions : AgentSessions {
     }
 
     @Synchronized override fun get(id: String): AgentSession = requireNotNull(sessions[id])
+    @Synchronized open fun setTurn(id:String,goal:String,messages:List<String>) {
+        val old=get(id);check(old.checkpoint.status!=AgentStatus.Running)
+        sessions[id]=old.copy(goal=goal,messages=messages.takeLast(4))
+    }
     @Synchronized open fun refreshScope(id:String,scope:AgentScope) {
         val old=get(id)
         check(old.checkpoint.status!=AgentStatus.Running)

@@ -25,6 +25,37 @@ class AiProductPlatformTest {
     private fun descendants(view: View): List<View> = listOf(view) +
         if(view is ViewGroup) (0 until view.childCount).flatMap { descendants(view.getChildAt(it)) } else emptyList()
 
+    @Test fun noPlaceholderForUnillustratedStories() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val rows=android.widget.LinearLayout(activity)
+                for(kind in listOf("event","journal")) {
+                    activity.memoryRow(Memory(-21,kind,"周末","散步","","2026-12-21",
+                        "","","ready",false,false,"",""),parent=rows)
+                }
+                assertTrue(descendants(rows).none { it is android.widget.ImageView })
+                assertEquals(2,descendants(rows).filterIsInstance<TextView>().count { it.text=="周末" })
+            }
+        }
+    }
+
+    @Test fun journalWithoutPhotoStartsWithTitleAndBody() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val journal=Memory(-123,"journal","周末随笔","今天读完了一本书。","","2026-12-21",
+                    "","","ready",false,false,"","")
+                activity.detail(journal.id)
+                activity.detailRenderer!!.invoke(DetailUiState(journal.id,
+                    ItemDetails(journal,null,emptyList(),emptyList(),emptyList(),null,emptyList())))
+                val views=descendants(activity.content)
+                assertTrue(views.none { it is android.widget.ImageView })
+                val text=views.filterIsInstance<TextView>().map { it.text.toString() }
+                assertEquals(journal.title,text.first())
+                assertTrue(text.indexOf(journal.body) in 1..2)
+            }
+        }
+    }
+
     @Test fun agentComposerAndExactSearchAreSeparate() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->

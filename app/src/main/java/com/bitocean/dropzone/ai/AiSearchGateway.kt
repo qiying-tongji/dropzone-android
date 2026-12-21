@@ -21,8 +21,8 @@ internal class AiSearchGateway(
         {feature.enabled},
         {
             when {
-                !feature.runtime.present(ModelKind.Embedding) -> "本地 AI 搜索正在准备中：请在设置中开启“本地 AI”"
-                !feature.enabled -> "本地 AI 搜索未开启：请先在设置中打开“本地 AI”"
+                !feature.runtime.present(ModelKind.Embedding) -> "请先下载基础搜索"
+                !feature.enabled -> "请在设置中开启智能搜索"
                 else -> "本地 AI 搜索未开启"
             }
         },

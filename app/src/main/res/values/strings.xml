@@ -17,12 +17,12 @@
     <string name="choose_event">选择同一事件</string>
     <string name="enable_visual">开启画面匹配</string>
     <string name="disable_visual">关闭画面匹配</string>
-    <string name="visual_privacy">只为已加入且仍获授权的照片建立本机索引。</string>
+    <string name="visual_privacy">只搜索你允许访问的照片。</string>
     <string name="enable">开启</string>
     <string name="result_count">%1$d 个结果</string>
     <string name="no_results">没有找到对应记忆，试试缩短关键词或调整筛选。</string>
-    <string name="detail_screen_text_001" formatted="false">整理到合集</string>
-    <string name="detail_screen_text_002" formatted="false">修改所属合集</string>
+    <string name="detail_screen_text_001" formatted="false">加入合集</string>
+    <string name="detail_screen_text_002" formatted="false">加入合集</string>
     <string name="detail_screen_text_003" formatted="false">✦  为什么匹配这次搜索</string>
     <string name="detail_screen_text_004" formatted="false">保存的文字</string>
     <string name="detail_screen_text_005" formatted="false">图像识别标签</string>
@@ -30,15 +30,14 @@
     <string name="detail_screen_text_007" formatted="false">高置信度标签</string>
     <string name="detail_screen_text_008" formatted="false">识别出的文字</string>
     <string name="detail_screen_text_009" formatted="false">重新识别文字与画面</string>
-    <string name="detail_screen_text_010" formatted="false">手动指定地点</string>
-    <string name="detail_screen_text_011" formatted="false">打开原始来源</string>
+    <string name="detail_screen_text_011" formatted="false">打开原文</string>
     <string name="detail_screen_text_012" formatted="false">重新选择照片</string>
     <string name="detail_screen_text_013">标题来源：%1$s</string>
-    <string name="detail_screen_text_014" formatted="false">编辑标题、文字与标签</string>
+    <string name="detail_screen_text_014" formatted="false">编辑内容</string>
     <string name="detail_screen_text_015" formatted="false">允许出现在回顾</string>
     <string name="detail_screen_text_016" formatted="false">从回顾中隐藏</string>
     <string name="detail_screen_text_017" formatted="false">移入最近删除</string>
-    <string name="detail_screen_text_018" formatted="false">可以多选；保存后这条内容就不再显示为“未整理”。</string>
+    <string name="detail_screen_text_018" formatted="false">可以多选；保存后这条内容就不再显示为“未分类”。</string>
     <string name="detail_screen_text_019" formatted="false">其他标签，用空格分隔</string>
     <string name="detail_screen_text_020" formatted="false">取消</string>
     <string name="detail_screen_text_021" formatted="false">保存</string>
@@ -63,7 +62,7 @@
     <string name="detail_screen_text_042" formatted="false">关联日记</string>
     <string name="detail_screen_text_043">关联日期：%1$s</string>
     <string name="detail_screen_text_044" formatted="false">日记关联</string>
-    <string name="detail_screen_text_045" formatted="false">＋ 写关联日记</string>
+    <string name="detail_screen_text_045" formatted="false">＋ 写日记</string>
     <string name="editor_screen_text_001" formatted="false">标题</string>
     <string name="editor_screen_text_002" formatted="false">日记正文</string>
     <string name="editor_screen_text_003" formatted="false">保存的文字或备注</string>
@@ -118,55 +117,55 @@
     <string name="import_screen_text_010" formatted="false">如何从其他应用分享？</string>
     <string name="import_screen_text_011" formatted="false">最近导入</string>
     <string name="import_screen_text_012" formatted="false">还没有导入记录。</string>
-    <string name="import_screen_text_013" formatted="false">查看所有已保存内容</string>
+    <string name="import_screen_text_013" formatted="false">打开资料库</string>
     <string name="import_screen_text_014" formatted="false">添加</string>
     <string name="import_screen_text_015" formatted="false">正在识别</string>
     <string name="import_screen_text_016" formatted="false">部分可搜索</string>
     <string name="import_screen_text_017" formatted="false">需要重试</string>
     <string name="import_screen_text_018" formatted="false">原件不可用</string>
     <string name="import_screen_text_019" formatted="false">已就绪</string>
-    <string name="import_screen_text_020" formatted="false">正在识别文字与画面</string>
-    <string name="import_screen_text_021" formatted="false">文字或画面有一项未完成</string>
-    <string name="import_screen_text_022" formatted="false">识别未完成，原件仍保留</string>
+    <string name="import_screen_text_020">正在整理…</string>
+    <string name="import_screen_text_021">已保存，部分内容暂时搜不到</string>
+    <string name="import_screen_text_022">已保存，暂时无法按内容搜索</string>
     <string name="import_screen_text_023" formatted="false">需要重新选择原照片</string>
     <string name="import_screen_text_024" formatted="false">已经可以搜索</string>
     <string name="import_screen_text_025" formatted="false">重试</string>
     <string name="import_screen_text_026" formatted="false">提醒已取消或资料已移除</string>
     <string name="import_screen_text_027" formatted="false">请从系统照片库重新选择分享的照片</string>
-    <string name="import_screen_text_028">正在登记 %1$d 张照片…</string>
-    <string name="import_screen_text_029">已登记 %1$d 张照片</string>
-    <string name="import_screen_text_030">已登记 %1$d 张，%2$d 张需从照片库重选</string>
+    <string name="import_screen_text_028">正在添加 %1$d 张照片…</string>
+    <string name="import_screen_text_029">已添加 %1$d 张照片</string>
+    <string name="import_screen_text_030">已添加 %1$d 张，%2$d 张需从照片库重选</string>
     <string name="import_screen_text_031" formatted="false">没有可用的相机应用</string>
     <string name="import_screen_text_032" formatted="false">从其他应用保存</string>
     <string name="import_screen_text_033" formatted="false">在浏览器、相册或聊天中点“分享”，然后选择 DropZone。链接和文字会立即保存。照片若只有临时读取权限，会提示从系统照片库重选。</string>
     <string name="import_screen_text_034" formatted="false">知道了</string>
     <string name="library_screen_text_001" formatted="false">＋ 添加</string>
     <string name="library_screen_text_002" formatted="false">全部记忆</string>
-    <string name="library_screen_text_003" formatted="false">手选和自动索引的条目都按合集标签判断是否已整理。</string>
-    <string name="library_screen_text_004" formatted="false">这里显示全库索引中的照片。没有合集标签的照片也会出现在「未整理」。</string>
-    <string name="library_screen_text_005" formatted="false">没有待整理内容</string>
+    <string name="library_screen_text_003">打开一条记忆，就能把它加入合集。</string>
+    <string name="library_screen_text_004">从相册自动添加的照片</string>
+    <string name="library_screen_text_005" formatted="false">没有未分类的资料</string>
     <string name="library_screen_text_006" formatted="false">这里还没有内容</string>
-    <string name="library_screen_text_007" formatted="false">待整理内容会在这里汇总。</string>
+    <string name="library_screen_text_007" formatted="false">还没加入个人合集的资料会显示在这里。</string>
     <string name="library_screen_text_008" formatted="false">添加照片、截图、链接或文字，稍后都能搜索。</string>
     <string name="library_screen_text_009" formatted="false">按同一人分组</string>
     <string name="library_screen_text_010">%1$d 项记忆</string>
     <string name="library_screen_text_011" formatted="false">这个合集还是空的</string>
     <string name="library_screen_text_012" formatted="false">识别到对应人物、场景或物体后会自动出现在这里。</string>
-    <string name="library_screen_text_013" formatted="false">打开一条未整理内容，选择“整理到合集”。</string>
+    <string name="library_screen_text_013" formatted="false">打开一条未分类内容，选择“加入合集”。</string>
     <string name="main_activity_text_001" formatted="false">未知页面模型</string>
     <string name="main_activity_text_002" formatted="false">仅部分照片可访问，仍需手动选择要加入的照片</string>
     <string name="main_activity_text_003" formatted="false">未获得全量权限，仍可手动添加照片</string>
-    <string name="main_activity_text_004" formatted="false">未授权读取照片位置，仍可手动指定地点</string>
+    <string name="main_activity_text_004" formatted="false">未授权读取照片位置</string>
     <string name="main_activity_text_005" formatted="false">提醒已保存，可在应用内查看到期事项</string>
     <string name="main_activity_text_006" formatted="false">请输入名称</string>
     <string name="media_actions_text_001" formatted="false">开启本地照片识别</string>
-    <string name="media_actions_text_002" formatted="false">DropZone 会在设备上识别照片中的文字、物体和场景，并保存为可搜索索引。照片不会上传到云端模型。</string>
+    <string name="media_actions_text_002">允许在手机上识别照片里的文字和画面，方便以后搜索。</string>
     <string name="media_actions_text_003" formatted="false">暂不开启</string>
     <string name="media_actions_text_004" formatted="false">开启</string>
-    <string name="media_actions_text_005" formatted="false">索引整个相册？</string>
-    <string name="media_actions_text_006" formatted="false">会登记所有可访问的本机图片，包括敏感截图。只保存原图引用和搜索索引，可以随时关闭。</string>
+    <string name="media_actions_text_005">自动添加相册照片？</string>
+    <string name="media_actions_text_006">所有可访问的照片都会显示在这里，包括私人截图。照片仍保存在系统相册，你可以随时关闭自动添加。</string>
     <string name="media_actions_text_007" formatted="false">确认开启</string>
-    <string name="media_actions_text_008" formatted="false">已关闭全相册索引</string>
+    <string name="media_actions_text_008">已停止自动添加</string>
     <string name="media_actions_text_009" formatted="false">正在检查相册…</string>
     <string name="media_actions_text_010">已检查 %1$d 张照片</string>
     <string name="media_actions_text_011" formatted="false">扫描未完成，可重新刷新</string>
@@ -181,7 +180,7 @@
     <string name="theme_screen_text_011">还有 %1$d 天</string>
     <string name="theme_screen_text_012">已过去 %1$d 天</string>
     <string name="theme_screen_text_013" formatted="false">就是今天</string>
-    <string name="photo_group_screen_text_001" formatted="false">根据照片自带的拍摄坐标在本机分组，也可以在照片详情手动指定地点。</string>
+    <string name="photo_group_screen_text_001" formatted="false">根据照片自带的拍摄坐标在本机分组。</string>
     <string name="photo_group_screen_text_002" formatted="false">在本机检测脸部并建议同人分组。可命名、合并分组或调整误分的照片。</string>
     <string name="photo_group_screen_text_003" formatted="false">关闭并清除自动分组</string>
     <string name="photo_group_screen_text_004" formatted="false">开启拍摄地点归类</string>
@@ -277,20 +276,20 @@
     <string name="settings_screen_text_001" formatted="false">让记忆，以你喜欢的方式留下。</string>
     <string name="settings_screen_text_002" formatted="false">相册</string>
     <string name="settings_screen_text_003" formatted="false">手动添加照片</string>
-    <string name="settings_screen_text_004" formatted="false">只读取你明确选择的照片</string>
-    <string name="settings_screen_text_005" formatted="false">索引整个相册</string>
-    <string name="settings_screen_text_006" formatted="false">已开启 · 全部照片</string>
-    <string name="settings_screen_text_007" formatted="false">仅部分授权 · 全库未开启</string>
+    <string name="settings_screen_text_004">从相册挑选照片</string>
+    <string name="settings_screen_text_005">自动添加相册照片</string>
+    <string name="settings_screen_text_006">已开启</string>
+    <string name="settings_screen_text_007">仅能访问部分照片</string>
     <string name="settings_screen_text_008" formatted="false">未开启</string>
-    <string name="settings_screen_text_009" formatted="false">刷新相册索引</string>
-    <string name="settings_screen_text_010" formatted="false">检查新增或失效的照片</string>
-    <string name="settings_screen_text_011" formatted="false">关闭全相册索引</string>
-    <string name="settings_screen_text_012" formatted="false">移除自动登记的条目</string>
-    <string name="settings_screen_text_013" formatted="false">本地识别</string>
-    <string name="settings_screen_text_014" formatted="false">照片文字与画面识别</string>
+    <string name="settings_screen_text_009">刷新相册</string>
+    <string name="settings_screen_text_010">查找新照片</string>
+    <string name="settings_screen_text_011">停止自动添加</string>
+    <string name="settings_screen_text_012">移除自动添加的记录，保留手机原图</string>
+    <string name="settings_screen_text_013">搜索与回顾</string>
+    <string name="settings_screen_text_014">按照片里的文字和内容搜索</string>
     <string name="settings_screen_text_015" formatted="false">已开启</string>
     <string name="settings_screen_text_016" formatted="false">清除识别结果</string>
-    <string name="settings_screen_text_017" formatted="false">保留照片引用</string>
+    <string name="settings_screen_text_017">不会删除原图</string>
     <string name="settings_screen_text_018" formatted="false">周年回顾</string>
     <string name="settings_screen_text_019" formatted="false">已关闭</string>
     <string name="settings_screen_text_020" formatted="false">数据</string>
@@ -303,7 +302,7 @@
     <string name="ui_kit_text_003" formatted="false">碎片拾取</string>
     <string name="ui_kit_text_004" formatted="false">查看全部</string>
     <string name="ui_kit_text_005" formatted="false">开始添加</string>
-    <string name="ui_kit_text_006" formatted="false">未整理 · 点开整理</string>
+    <string name="ui_kit_text_006">未分类</string>
     <string name="ui_kit_text_007" formatted="false">人</string>
     <string name="ui_kit_text_008" formatted="false">景</string>
     <string name="ui_kit_text_009" formatted="false">建</string>
@@ -315,7 +314,7 @@
     <string name="ui_kit_text_015" formatted="false">学</string>
     <string name="ui_kit_text_016" formatted="false">工</string>
     <string name="ui_kit_text_017" formatted="false">集</string>
-    <string name="ui_kit_text_018" formatted="false">手选＋相册索引</string>
+    <string name="ui_kit_text_018">相册</string>
     <string name="ui_kit_text_019" formatted="false">手动添加</string>
     <string name="ui_kit_text_020" formatted="false">分享链接</string>
     <string name="ui_kit_text_021" formatted="false">记忆日记</string>

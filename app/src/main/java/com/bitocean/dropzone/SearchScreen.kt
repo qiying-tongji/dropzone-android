@@ -138,7 +138,7 @@ private class SearchResultsBinding(private val activity:MainActivity,parent:Line
         result?.ai?.let {
             txt(header,it.message,12,false,muted)
             if (it.message.contains("未导入") || it.message.contains("未开启")) {
-                subtle(header,"打开本地 AI 模型设置") {
+                subtle(header,"打开智能搜索设置") {
                     startActivity(android.content.Intent(this, com.bitocean.dropzone.ai.LocalModelsActivity::class.java))
                 }
             }

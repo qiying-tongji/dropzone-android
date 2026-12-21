@@ -26,8 +26,9 @@ internal fun MainActivity.enableAlbum(){
    }.show()
  }
 internal fun MainActivity.startAlbum(){
-  prefs.edit().putBoolean("album",true).apply()
+  prefs.edit().putBoolean("album",true).putBoolean("album_paused",false).apply()
   scan(true)
+  if(screen=="设置与隐私")settings()
  }
 internal fun MainActivity.disableAlbum(){
   performData({
@@ -37,13 +38,13 @@ internal fun MainActivity.disableAlbum(){
    val organized=db.attachmentIds().values.flatten().toSet()
    Triple(albumOnly.size,albumOnly.count { it.id in removed },albumOnly.count { it.id in organized || it.body.isNotBlank() || it.tags.isNotBlank() || it.titleSource=="用户填写" })
   }) { (count,deleted,edited) ->
-   AlertDialog.Builder(this).setTitle("关闭相册索引？")
-    .setMessage("将清除仅靠相册授权的 $count 条记录及其识别结果，其中 $deleted 条在最近删除中，检测到 $edited 条有整理标记。此操作无法撤销。系统原图和独立授权的照片会保留。")
-    .setNeutralButton("先手选保留"){_,_->pick()}
+   AlertDialog.Builder(this).setTitle("移除自动添加的照片？")
+    .setMessage("将移除自动添加的 $count 条记录，其中 $deleted 条在最近删除中，$edited 条已整理。移除后无法恢复。手机原图和手动添加的照片会保留。")
+    .setNeutralButton("选择要保留的照片"){_,_->pick()}
     .setNegativeButton("取消",null)
-    .setPositiveButton("确认关闭"){_,_->
+    .setPositiveButton("移除并关闭"){_,_->
      performData({ photos.disableAlbum() }) {
-      albumProgress=""; toast(getString(R.string.media_actions_text_008)); settings()
+      toast("已移除自动添加的记录"); storageSettings()
      }
     }.show()
   }
@@ -54,30 +55,17 @@ internal fun MainActivity.queuePending(id:Long){
   if(photo.ocrState=="pending"||photo.labelState=="pending")ocr(id)
  }
 internal fun MainActivity.scan(forceFull:Boolean){
-  if(!photos.albumActive())return
+  if(!photos.autoAdd())return
   if(albumScanning){if(forceFull)rescanRequested=true;return}
   albumScanning=true
-  albumProgress=getString(R.string.media_actions_text_009)
-  if(screen=="设置与隐私")settings()
   worker.execute{
-   val result=runCatching{photos.scan(forceFull,{count->
-    runOnUiThread{
-     if(alive&&photos.albumActive()){
-      albumProgress=getString(R.string.media_actions_text_010, count)
-      if(screen=="设置与隐私")settings()
-     }
-    }
-   },::queuePending)}
+   val result=runCatching{ photos.scan(forceFull,{},::queuePending) }
    runOnUiThread{
     albumScanning=false
-    if(!alive||!photos.albumActive())return@runOnUiThread
+    if(!alive)return@runOnUiThread
     if(rescanRequested){rescanRequested=false;scan(true);return@runOnUiThread}
-    albumProgress=result.fold({getString(R.string.media_actions_text_010, it)},{getString(R.string.media_actions_text_011)})
-    when(screen){
-     "设置与隐私"->settings()
-     "已保存"->saved()
-     "DropZone"->if(result.getOrDefault(0)>0)home()
-    }
+    if(!photos.autoAdd())return@runOnUiThread
+    if(result.isFailure && screen=="设置与隐私")toast("相册暂时无法更新，请稍后再试")
    }
   }
  }
@@ -90,7 +78,7 @@ internal fun MainActivity.reconcile(){
     if(!alive)return@runOnUiThread
     if(changed) DataChanges.committed()
     if(screen=="DropZone"&&homeDate!=LocalDate.now())home()
-    if(photos.albumActive())scan(false)
+    if(photos.autoAdd())scan(false)
    }
   }
  }
@@ -103,13 +91,11 @@ internal fun MainActivity.disableOcr(){
   } }) { toast(getString(R.string.media_actions_text_012));settings() }
  }
 internal fun MainActivity.clearOcr(){
-  localAi.setEnabled(false)
   performData({ synchronized(Store.photoLock){
-   visualSearch.clear()
-   prefs.edit().putLong("epoch",prefs.getLong("epoch",0)+1).apply()
+   prefs.edit().putBoolean("ocr",false).putLong("epoch",prefs.getLong("epoch",0)+1).apply()
    WorkManager.getInstance(this).cancelAllWorkByTag("ocr")
    db.clearAnalysis()
-  } }) { toast(getString(R.string.media_actions_text_013)) }
+  } }) { toast("已清除照片识别结果"); storageSettings() }
  }
 internal fun MainActivity.confirmRemove(m:Memory){
   AlertDialog.Builder(this).setTitle(getString(R.string.media_actions_text_014))
@@ -135,6 +121,7 @@ internal fun MainActivity.confirmClear(){
      photoGroupRepository.setEnabled(PhotoGroupingWorker.FACE,false)
      photoGroupRepository.setEnabled(PhotoGroupingWorker.PLACE,false)
      db.clear()
+     prefs.edit().remove("collections").apply()
      grants.forEach(photos::releaseUnused)
     } }) { home() }
    }.show()

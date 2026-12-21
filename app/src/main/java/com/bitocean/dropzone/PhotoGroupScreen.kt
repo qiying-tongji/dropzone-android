@@ -134,17 +134,3 @@ private fun MainActivity.showPhotoGroup(kind: String,id: Long) {
    }
   }
  }
-
-// 手动指定照片的地点分组。
-internal fun MainActivity.assignPlace(item: Memory, back: () -> Unit) {
-  val kind = PhotoGroupingWorker.PLACE
-  val groups = uiExtras.groups(kind)
-  val choices = listOf(getString(R.string.photo_group_screen_text_034),getString(R.string.photo_group_screen_text_035)) + groups.map { groupName(kind,it) }
-  AlertDialog.Builder(this).setTitle(getString(R.string.detail_screen_text_010)).setItems(choices.toTypedArray()) { _, index ->
-   if (index == 0) askName(getString(R.string.photo_group_screen_text_036)) { name ->
-    performData({ photoGroupRepository.assignNewPlace(item.id,name) }) { back() }
-   } else {
-    performData({ photoGroupRepository.assignPlace(item.id,if(index == 1) null else groups[index-2].id) }) { back() }
-   }
-  }.show()
- }

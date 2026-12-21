@@ -66,7 +66,7 @@ class MainActivity : ComponentActivity() {
  internal val uiExtras get() = uiData.extras
  internal var detailRenderer: ((DetailUiState) -> Unit)? = null
  internal var editorRenderer: ((EditorUiState) -> Unit)? = null
- internal var editorDialog: AlertDialog? = null
+ internal var editorDialog: Dialog? = null
  internal var pageRefresh: (() -> Unit)? = null
  private var dataReady = false
  private var pendingReceive: Intent? = null
@@ -74,7 +74,14 @@ class MainActivity : ComponentActivity() {
  internal var searchRenderer: ((SearchUiState) -> Unit)? = null
  internal var albumScanning=false
  internal var rescanRequested=false
- internal var albumProgress=""
+ internal val imageWorker=Executors.newFixedThreadPool(2)
+ internal val previews=object:android.util.LruCache<String,android.graphics.Bitmap>(
+    (Runtime.getRuntime().maxMemory()/10).coerceAtMost(24L*1024*1024).toInt()){
+    override fun sizeOf(key:String,value:android.graphics.Bitmap)=value.allocationByteCount
+ }
+ internal var previewEpoch=0
+ internal var homePictures=emptyList<Long>()
+ private var restorePages=true
  internal var importProgress=""
  internal var screen=""
  internal var refreshReviewPage:(()->Unit)?=null
@@ -87,6 +94,7 @@ class MainActivity : ComponentActivity() {
  private val recheckMedia=Runnable{if(alive&&::photos.isInitialized)reconcile()}
  private val albumObserver=object:ContentObserver(mediaHandler){
   override fun onChange(selfChange:Boolean){
+   previewEpoch++; previews.evictAll()
    mediaHandler.removeCallbacks(recheckMedia)
    mediaHandler.postDelayed(recheckMedia,400)
   }
@@ -103,7 +111,7 @@ class MainActivity : ComponentActivity() {
  internal val red get()=getColor(R.color.error)
  internal lateinit var root:LinearLayout; internal lateinit var content:LinearLayout
  internal lateinit var pageHost: android.widget.FrameLayout
- internal var tab="合集"; internal var filter="全部"; internal var exportId=0L; internal var alive=true
+ internal var tab="合集"; internal var filter="全部"; internal var unclassifiedOnly=false; internal var exportId=0L; internal var alive=true
  // 只有二级页面接管返回；主页交回系统处理退出手势。
  private val pageBack = object : OnBackPressedCallback(false) {
      override fun handleOnBackPressed() {
@@ -117,7 +125,10 @@ class MainActivity : ComponentActivity() {
          navigator.replaceBack(value)
          pageBack.isEnabled = value != null
      }
- internal val myCollectionNames = listOf("旅行","购物","学习","工作","重要")
+ internal val myCollectionNames:List<String> get() =
+   (prefs.getStringSet("collections",emptySet()).orEmpty().sorted() +
+    listOf("旅行","购物","学习","工作","重要") +
+    uiData.items.filterNot { it.hidden }.flatMap(::collectionTags)).distinct().filterNot { it in smartCollectionNames }
  internal val offlinePlaces by lazy { OfflinePlaceNames(assets) }
  internal val smartCollectionNames=setOf("人物","风景","建筑","动物","美食","文字图片")
 
@@ -126,6 +137,7 @@ class MainActivity : ComponentActivity() {
      intentHandled = savedInstanceState?.getBoolean("intentHandled") ?: false
      tab = savedInstanceState?.getString("activeTab") ?: "合集"
      filter = savedInstanceState?.getString("libraryFilter") ?: "全部"
+     unclassifiedOnly = savedInstanceState?.getBoolean("libraryUnclassified") == true
      exportId = savedInstanceState?.getLong("exportId") ?: 0L
      onBackPressedDispatcher.addCallback(this, pageBack)
      db = appContainer.store
@@ -148,12 +160,14 @@ class MainActivity : ComponentActivity() {
              launch { agentModel.state.map { it.copy(draft = "") }.distinctUntilChanged().collect { agentRenderer?.invoke(it) } }
              launch { editorModel.state.collect { editorRenderer?.invoke(it) } }
              launch {
-                 DataChanges.changes.debounce(200).collectLatest {
+                 DataChanges.changes.collect {
                      try {
                          val snapshot = withContext(Dispatchers.IO) {
                              if (!dataReady) db.localizeLabels()
                              dataReader.load()
                          }
+                         val changed=restorePages || snapshot!=uiData
+                         restorePages=false
                          uiData = snapshot
                          if (!dataReady) {
                              dataReady = true
@@ -169,15 +183,15 @@ class MainActivity : ComponentActivity() {
                              val incoming=pendingReceive
                              pendingReceive=null
                              if (incoming!=null) { intentHandled=true; receive(incoming) }
-                         } else {
+                         } else if(changed) {
                              searchRenderer?.invoke(searchModel.state.value)
-                             detailRenderer?.invoke(detailModel.state.value)
                              val offset = (content.parent as? android.widget.ScrollView)?.scrollY ?: 0
                              pageRefresh?.invoke()
                              (content.parent as? android.widget.ScrollView)?.post {
                                  (content.parent as? android.widget.ScrollView)?.scrollTo(0, offset)
                              }
                          }
+                         delay(300)
                      } catch (cancelled: CancellationException) { throw cancelled }
                      catch (_: Exception) {
                          if (!dataReady) {
@@ -199,6 +213,7 @@ class MainActivity : ComponentActivity() {
      outState.putString("activeTab", tab)
      outState.putBoolean("intentHandled",intentHandled)
      outState.putString("libraryFilter",filter)
+     outState.putBoolean("libraryUnclassified",unclassifiedOnly)
      outState.putLong("exportId",exportId)
      detailModel.state.value.id?.takeIf { screen == "记忆详情" }?.let { outState.putLong("detailId", it) }
      super.onSaveInstanceState(outState)
@@ -218,6 +233,8 @@ class MainActivity : ComponentActivity() {
   searchRenderer?.invoke(searchModel.state.value)
   detailModel.deactivate()
   detailRenderer?.invoke(detailModel.state.value)
+  restorePages=true
+  previewEpoch++; previews.evictAll()
   uiData = UiDataSnapshot()
   if (pageRefresh != null) content.removeAllViews()
   mediaHandler.removeCallbacks(recheckMedia)
@@ -237,10 +254,13 @@ class MainActivity : ComponentActivity() {
   alive=false
   editorDialog?.setOnDismissListener(null); editorDialog?.dismiss(); editorDialog=null
   searchRenderer=null; detailRenderer=null; editorRenderer=null; pageRefresh=null
-  worker.shutdownNow(); super.onDestroy()
+  imageWorker.shutdownNow(); worker.shutdownNow(); super.onDestroy()
  }
 
- internal fun visibleItems(): List<Memory> = uiData.items.filter { photos.accessible(it, includeUnavailable = true) }
+ internal fun visibleItems(): List<Memory> {
+  val grants=photos.manualGrants()
+  return uiData.items.filter { photos.accessible(it,grants,includeUnavailable=true) }
+ }
  // 文件选择器返回后再次检查访问权，避免导出已撤销授权的内容。
  internal val exportDocument = registerForActivityResult(
      ActivityResultContracts.CreateDocument("text/plain")

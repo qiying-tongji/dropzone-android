@@ -212,10 +212,12 @@ internal class PhotoLibrary(private val context:Context,private val store:Store)
  }
 
  // 扫描时记录授权周期，避免旧任务跨越开关切换。
- fun scan(forceFull:Boolean,onProgress:(Int)->Unit,onPhoto:(Long)->Unit):Int{
+ fun autoAdd()=albumActive() && !preferences.getBoolean("album_paused",false)
+
+ fun scan(forceFull:Boolean,onProgress:(Int)->Unit,onPhoto:(Long)->Unit,onAdded:()->Unit={}):Int{
   var count=0
   val cycle=preferences.getLong("album_cycle",0)
-  fun active()=albumActive()&&preferences.getLong("album_cycle",0)==cycle
+  fun active()=autoAdd()&&preferences.getLong("album_cycle",0)==cycle
   val firstIdentityScan=!scanState.getBoolean("local_picker_reconciled",false)||!scanState.getBoolean("review_dates_indexed",false)
   val manualPhotos=if(forceFull||firstIdentityScan){
    val grants=manualGrants()
@@ -223,6 +225,7 @@ internal class PhotoLibrary(private val context:Context,private val store:Store)
     for(item in items){
      if(!active())return count
      val key=mediaIdentity(Uri.parse(item.manualUri))?.toString()?:continue
+     if(item.photoKey==key)continue
      synchronized(Store.photoLock){
       if(!active())return count
       store.resolveManualIdentity(item.id,item.manualUri,key)
@@ -257,7 +260,7 @@ internal class PhotoLibrary(private val context:Context,private val store:Store)
      synchronized(Store.photoLock){
       if(!active())return count
       if(!store.excluded(legacy)){
-       store.savePhoto(key,key,it.getString(1)?:"照片",date,true,oldAlias,taken)?.let(onPhoto)
+       store.savePhoto(key,key,it.getString(1)?:"照片",date,true,oldAlias,taken,onAdded)?.let(onPhoto)
       }
      }
      count++

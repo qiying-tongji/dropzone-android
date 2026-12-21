@@ -29,7 +29,7 @@ internal fun MainActivity.trashPage(filter:String="",select:Boolean=false,chosen
     binLoad({ TrashBin(db).list() }) { entries ->
         content.removeView(loading)
         val options=HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled=false }
-        content.addView(options)
+        if(entries.isNotEmpty()) content.addView(options)
         val chips=col().apply { orientation=LinearLayout.HORIZONTAL }
         options.addView(chips)
         for((type,label) in binTypes) {

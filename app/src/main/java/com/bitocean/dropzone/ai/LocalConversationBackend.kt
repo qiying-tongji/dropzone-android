@@ -52,7 +52,7 @@ internal class LocalConversationBackend(context: Context, private val feature: A
     override suspend fun run(id: String): AgentCheckpoint {
         if(!feature.enabled || !feature.runtime.present(ModelKind.Generation))
             return AgentCheckpoint(status=AgentStatus.Failed,stop=AgentStop.ModelFailure,
-                question="请在设置的「本地 AI 能力」下载两个模型并开启智能整理，也可以直接使用精准搜索。")
+                question="请在「设置 → 智能搜索与对话」下载两项内容并开启智能搜索，或直接使用精准搜索。")
         val result = agent.run(id)
         return if(result.stop == AgentStop.ModelFailure && feature.runtime.state.value.message.contains("存储空间不足"))
             result.copy(question="本机可用空间不足，暂时无法运行模型。请释放空间后再试。")

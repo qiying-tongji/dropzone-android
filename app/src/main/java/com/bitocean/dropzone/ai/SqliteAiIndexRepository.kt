@@ -173,6 +173,11 @@ internal class SqliteAiIndexRepository(private val store: Store, private val clo
             add(IndexedVector(cursor.getLong(0),cursor.getString(1),cursor.getString(2),cursor.getString(3),vector))
         } }
     }
+    fun contentBytes(): Long = db.rawQuery("""
+        SELECT COALESCE((SELECT SUM(length(vector)) FROM ai_embedding),0) +
+               COALESCE((SELECT SUM(length(CAST(description AS BLOB))) FROM ai_analysis),0)
+    """,null).use { it.moveToFirst(); it.getLong(0) }
+
     fun pending(): Boolean = db.rawQuery("SELECT 1 FROM ai_job WHERE (status='pending' AND attempt<3) OR status='running' LIMIT 1",null).use { it.moveToFirst() }
     fun clear() = transaction { database -> AiIndexSchema.clear(database) }
     fun removeDescribeJobs() {

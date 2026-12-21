@@ -18,24 +18,33 @@ internal fun MainActivity.home() {
     gap(content,22)
     val items = visibleItems()
     val pictures = MemoryReview.eligible(items).filter { it.kind == "photo" }
-    txt(content,getString(R.string.home_screen_text_002),14,true,blue).apply {
+    txt(content,"随机回顾   ↻",14,true,blue).apply {
         setPadding(0,dp(8),0,dp(8))
-        setOnClickListener { home() }
+        minHeight=dp(48)
+        gravity=Gravity.CENTER_VERTICAL
+        setOnClickListener { homePictures=emptyList(); home() }
     }
     if (pictures.isEmpty()) {
         empty(getString(R.string.home_screen_text_003),getString(R.string.home_screen_text_004)) { importPage() }
     } else {
         val gallery = row(content).apply {
             gravity = Gravity.CENTER
-            setPadding(dp(12),dp(22),dp(12),dp(24))
+            setPadding(0,dp(22),0,dp(24))
         }
-        pictures.shuffled().take(2).forEachIndexed { index, photo ->
+        val current=pictures.associateBy { it.id }
+        val keep=homePictures.mapNotNull(current::get)
+        val selection=keep+pictures.filterNot { it.id in homePictures }.shuffled().take(2-keep.size)
+        homePictures=selection.map { it.id }
+        selection.forEachIndexed { index, photo ->
             val print = col(gallery).apply {
-                layoutParams = LinearLayout.LayoutParams(dp((resources.configuration.screenWidthDp * .38).toInt().coerceAtMost(180)),-2)
+                layoutParams = LinearLayout.LayoutParams(dp((resources.configuration.screenWidthDp * .38).toInt().coerceAtMost(184)),-2).apply {
+                    setMargins(dp(2),dp(3),dp(2),dp(3))
+                }
                 setPadding(dp(8),dp(8),dp(8),dp(8))
                 background = shape(Color.WHITE,4)
                 rotation = if (index == 0) -7f else 10f
                 translationY = if (index == 0) -dp(6).toFloat() else dp(6).toFloat()
+                elevation = dp(1).toFloat()
                 setOnClickListener { detail(photo.id) }
             }
             thumbnail(print,photo,-1,132,2)
@@ -43,21 +52,59 @@ internal fun MainActivity.home() {
             txt(print,photo.dateLabel,12,false,navy,Gravity.CENTER).maxLines = 1
         }
     }
-    val heading = row(content)
-    txt(heading,getString(R.string.home_screen_text_005),21,true).layoutParams = LinearLayout.LayoutParams(0,-2,1f)
-    icon(heading,R.drawable.ic_add,48) { importPage() }.apply {
-        contentDescription = getString(R.string.home_screen_text_006)
-        setPadding(dp(12),dp(12),dp(12),dp(12))
+    val library=row(content).apply {
+        setPadding(dp(16),dp(14),dp(16),dp(14))
+        background=shape(Color.WHITE,16,line)
+        isFocusable=true
+        setOnClickListener { openLibrary() }
     }
-    val actions = row(content)
-    chip(actions,getString(R.string.home_screen_text_007)) { filter="全部"; saved() }
-    chip(actions,"未整理") { filter="未整理"; saved() }
-    chip(actions,"地点") { groupedPhotos(PhotoGroupingWorker.PLACE) }
-    gap(content,8)
+    icon(library,R.drawable.ic_library_grid,26,blue)
+    val label=col(library).apply {
+        layoutParams=LinearLayout.LayoutParams(0,-2,1f).apply { marginStart=dp(14) }
+    }
+    txt(label,"资料库",17,true)
+    gap(label,3)
+    txt(label,"照片、日记、事件、链接和文字",13,false,muted)
+    txt(library,items.size.toString()+" 项  ›",14,true,blue)
+    gap(content,10)
+    val heading=row(content)
+    txt(heading,"我的合集",18,true).layoutParams=LinearLayout.LayoutParams(0,-2,1f)
+    txt(heading,"＋ 新建合集",14,true,blue,Gravity.CENTER).apply {
+        minimumHeight=dp(48)
+        setOnClickListener { askName("新建合集") { raw ->
+            val name=raw.trim()
+            when {
+                name.isBlank() || name.any { it.isWhitespace() || it in ",，" } -> toast("合集名不能包含空格或逗号")
+                name in smartCollectionNames || name in myCollectionNames -> showCollection(name)
+                else -> {
+                    prefs.edit().putStringSet("collections",prefs.getStringSet("collections",emptySet()).orEmpty()+name).apply()
+                    showCollection(name)
+                }
+            }
+        } }
+    }
+    val personal=myCollectionNames.filter { it in prefs.getStringSet("collections",emptySet()).orEmpty() || collectionItems(it,items).isNotEmpty() }
+    if(personal.isEmpty())txt(content,"按旅行、工作等主题整理照片和日记",13,false,muted)
+    personal.forEach { collectionRow(it,"",items) }
+    section("自动分类")
+    val places=row(content).apply {
+        setPadding(0,dp(7),0,dp(7))
+        isFocusable=true
+        setOnClickListener { groupedPhotos(PhotoGroupingWorker.PLACE) }
+    }
+    icon(places,R.drawable.ic_place_pin,48,blue).apply {
+        background=shape(pale,12)
+        setPadding(dp(10),dp(10),dp(10),dp(10))
+    }
+    val placeLabel=col(places).apply {
+        layoutParams=LinearLayout.LayoutParams(0,-2,1f).apply { marginStart=dp(14) }
+    }
+    txt(placeLabel,"地点",16,true)
+    gap(placeLabel,4)
+    txt(placeLabel,"按拍摄地点浏览照片",13,false,muted)
+    txt(places,"›",16,false,muted)
     val captions = listOf(getString(R.string.home_screen_text_008),getString(R.string.home_screen_text_009),getString(R.string.home_screen_text_010),getString(R.string.home_screen_text_011),getString(R.string.home_screen_text_012),getString(R.string.home_screen_text_013))
     smartCollectionNames.forEachIndexed { index,name -> collectionRow(name, captions[index], items) }
-    section(getString(R.string.home_screen_text_014))
-    myCollectionNames.forEach { collectionRow(it,getString(R.string.home_screen_text_015),items) }
 }
 
 // 为照片预览绑定缩略图。
@@ -90,7 +137,6 @@ private fun MainActivity.collectionRow(name:String, caption:String, items:List<M
         layoutParams = LinearLayout.LayoutParams(0,-2,1f)
     }
     txt(info,name,16,true)
-    gap(info,4)
-    txt(info,caption,12,false,muted)
+    if(caption.isNotBlank()){ gap(info,4);txt(info,caption,13,false,muted) }
     txt(entry,"${matches.size}     ›",14,false,muted)
 }

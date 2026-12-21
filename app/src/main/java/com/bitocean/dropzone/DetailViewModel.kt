@@ -24,7 +24,9 @@ internal class DetailViewModel(
 
     init {
         viewModelScope.launch {
-            changes.drop(1).debounce(200).collect {
+            changes.drop(1).collect {
+                delay(200)
+                job?.join()
                 if (active) state.value.id?.let(::load)
             }
         }
@@ -47,7 +49,9 @@ internal class DetailViewModel(
     private fun execute(id: Long, action: () -> ItemDetails?) {
         job?.cancel()
         val version = ++generation
-        mutable.value = DetailUiState(id, loading = true)
+        // 后台复核同一条记录时保留当前内容。切换记录、失去权限或记录消失时清空。
+        if (state.value.id != id || state.value.details == null)
+            mutable.value = DetailUiState(id, loading = true)
         job = viewModelScope.launch {
             try {
                 val details = withContext(dispatcher) { action() }

@@ -2,6 +2,10 @@
 package com.bitocean.dropzone
 
 import android.view.ViewGroup
+import android.view.View.MeasureSpec
+import android.widget.ImageView
+import android.widget.PopupMenu
+import androidx.recyclerview.widget.GridLayoutManager
 import android.widget.LinearLayout
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -19,7 +23,8 @@ internal class MemoryListController(
     private val scrolled: (Int, Int) -> Unit = { _, _ -> }
 ) {
     val view = RecyclerView(activity)
-    private val manager = LinearLayoutManager(activity)
+    private var manager: LinearLayoutManager = LinearLayoutManager(activity)
+    private var gallery = false
     private var restored = false
     private var restoreAnchor = anchor
     private val adapter = object : ListAdapter<MemoryListRow, Holder>(DIFF) {
@@ -30,9 +35,29 @@ internal class MemoryListController(
         override fun onBindViewHolder(holder: Holder, position: Int) {
             val row = getItem(position)
             holder.root.removeAllViews()
+            if (gallery && row.item.kind=="photo") {
+                val item=row.item
+                val tile=object:ImageView(activity) {
+                    override fun onMeasure(width:Int,height:Int) {
+                        val side=MeasureSpec.getSize(width)
+                        setMeasuredDimension(side,side)
+                    }
+                }.apply {
+                    scaleType=ImageView.ScaleType.CENTER_CROP
+                    contentDescription=photoTitle(item)+" "+item.photoDate()
+                    setBackgroundColor(activity.pale)
+                    setImageResource(R.drawable.ic_photo)
+                    setOnClickListener { open(row,false) }
+                }
+                val gap=activity.dp(1)
+                holder.root.addView(tile,LinearLayout.LayoutParams(-1,-2).apply { setMargins(gap,gap,gap,gap) })
+                if(item.state!="unavailable" && activity.photos.accessible(item))
+                    activity.loadImage(tile,item.uri,activity.dp(165))
+                return
+            }
             activity.memoryRow(row.item,parent=holder.root,back=back,review=row.review)
             holder.root.getChildAt(0)?.setOnClickListener { open(row,false) }
-            row.evidence?.let {
+            row.evidence?.takeUnless { row.item.kind=="photo" }?.let {
                 activity.txt(holder.root,it,12,false,activity.blue).apply {
                     setPadding(activity.dp(10),activity.dp(8),activity.dp(10),activity.dp(8))
                     setOnClickListener { open(row,false) }
@@ -62,13 +87,30 @@ internal class MemoryListController(
             }
         })
     }
+    fun enableGallery() {
+        gallery=true
+        val columns=if(activity.resources.configuration.screenWidthDp>=600) 5 else 3
+        manager=GridLayoutManager(activity,columns).apply {
+            spanSizeLookup=object:GridLayoutManager.SpanSizeLookup() {
+                override fun getSpanSize(position:Int)=
+                    if(adapter.currentList.getOrNull(position)?.item?.kind=="photo") 1 else columns
+            }
+        }
+        view.layoutManager=manager
+    }
     fun submit(rows: List<MemoryListRow>) {
         if(rows.isEmpty() && adapter.currentList.isNotEmpty() && restored) {
             val index=manager.findFirstVisibleItemPosition().coerceAtLeast(0)
             restoreAnchor=index to (manager.findViewByPosition(index)?.top ?: 0)
             restored=false
         }
-        adapter.submitList(rows.map { it.copy(cover=activity.coverOf(it.item,it.review)) }) {
+        adapter.submitList(rows.map {
+            if(gallery && it.item.kind=="photo") {
+                // 网格只按可见字段更新，文字识别和标签变更不重建缩略图。
+                it.copy(item=it.item.copy(ocr="",labels="",labelsEn="",ocrRegions="",
+                    ocrState="",labelState="",state=if(it.item.state=="unavailable") "unavailable" else "ready"))
+            } else it.copy(cover=activity.coverOf(it.item,it.review))
+        }) {
             if(!restored && rows.isNotEmpty()) {
                 manager.scrollToPositionWithOffset(restoreAnchor.first.coerceIn(0,rows.lastIndex),restoreAnchor.second)
                 restored=true
@@ -85,7 +127,59 @@ internal class MemoryListController(
 }
 
 internal fun MainActivity.memoryList(items:List<Memory>,parent:LinearLayout=content,
-    back:()->Unit={render()},review:Boolean=false) {
-    MemoryListController(this,parent,{ row,_ -> detail(row.item.id,back=back) },back)
-        .submit(items.map { MemoryListRow(it,review=review) })
+    back:()->Unit={render()},review:Boolean=false,refreshItems:(()->List<Memory>)?=null) {
+    var current=items
+    val gallery=!review && items.any { it.kind=="photo" }
+    val options=listOf("最新在前","最早在前","最近添加")
+    var order=prefs.getInt("gallery_order",0).coerceIn(0,2)
+    val sort=if(gallery) row(parent).let { bar ->
+        txt(bar,"共 "+items.size+" 项",13,false,muted).layoutParams=LinearLayout.LayoutParams(0,-2,1f)
+        bar.gravity=android.view.Gravity.END
+        txt(bar,options[order]+"  ▾",13,true,navy).apply {
+            minHeight=dp(44)
+            gravity=android.view.Gravity.CENTER
+            setPadding(dp(12),0,dp(10),0)
+        }
+    } else null
+    val list=MemoryListController(this,parent,{ row,_ -> detail(row.item.id,back=back) },back)
+    if(gallery) list.enableGallery()
+    fun populate() {
+        val byDate=compareBy<Memory> { it.occurredDate.ifBlank { it.date.ifBlank { it.addedDate } } }.thenBy { it.id }
+        val sorted=when {
+            !gallery -> current
+            order==2 -> current.sortedByDescending { it.id }
+            order==1 -> current.sortedWith(byDate)
+            else -> current.sortedWith(byDate.reversed())
+        }
+        list.submit(sorted.map { MemoryListRow(it,review=review) })
+    }
+    sort?.setOnClickListener { anchor ->
+        PopupMenu(this,anchor).apply {
+            options.forEachIndexed { index,label -> menu.add(0,index,0,label) }
+            setOnMenuItemClickListener {
+                order=it.itemId
+                prefs.edit().putInt("gallery_order",order).apply()
+                sort.text=options[order]+"  ▾"
+                populate()
+                list.view.scrollToPosition(0)
+                true
+            }
+            show()
+        }
+    }
+    populate()
+    if(gallery && refreshItems!=null) {
+        val rebuild=pageRefresh
+        val reminders=uiExtras.remindersRows
+        pageRefresh={
+            val latest=refreshItems()
+            if(!list.view.isAttachedToWindow || latest.size!=current.size ||
+               latest.none { it.kind=="photo" } || reminders!=uiExtras.remindersRows) {
+                rebuild?.invoke()
+            } else {
+                current=latest
+                populate()
+            }
+        }
+    }
 }

@@ -1,4 +1,4 @@
-// 顺序执行本地 Agent，限制循环与资源；不连接数据库，也不包含隐式云端回退。
+// 顺序执行本地 Agent，限制循环与资源；不连接数据库。
 package com.bitocean.dropzone.ai
 
 import java.util.Locale

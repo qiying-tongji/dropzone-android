@@ -39,6 +39,25 @@ class ItemModelsTest {
     private val dispatcher=StandardTestDispatcher()
     private val repository=FakeItems()
     private val stores=mutableListOf<ViewModelStore>()
+    @Test fun sameDetailDoesNotFlashLoadingButDeletionClearsIt()=runTest(dispatcher) {
+        val model=detail()
+        model.load(1)
+        advanceUntilIdle()
+        val shown=model.state.value.details
+        assertNotNull(shown)
+        model.load(1)
+        assertFalse(model.state.value.loading)
+        assertSame(shown,model.state.value.details)
+        advanceUntilIdle()
+        repository.value=null
+        model.load(1)
+        advanceUntilIdle()
+        assertTrue(model.state.value.missing)
+        assertNull(model.state.value.details)
+        model.load(2)
+        assertTrue(model.state.value.loading)
+        assertNull(model.state.value.details)
+    }
     @Before fun setup() { Dispatchers.setMain(dispatcher) }
     @After fun cleanup() { stores.forEach(ViewModelStore::clear); Dispatchers.resetMain() }
     private fun detail(changes:MutableStateFlow<Long> = MutableStateFlow(0L)) =

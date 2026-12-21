@@ -184,7 +184,8 @@ writableDatabase.delete("visual_embedding",null,null)
   }
  }
  // 将手动导入和相册扫描得到的同源照片归并。
- fun savePhoto(uri:String,key:String,title:String,date:String,fromAlbum:Boolean,verifiedAlias:String="",takenDate:String?=null):Long?=synchronized(photoLock){
+ fun savePhoto(uri:String,key:String,title:String,date:String,fromAlbum:Boolean,verifiedAlias:String="",takenDate:String?=null,onAdded:()->Unit={}):Long?=synchronized(photoLock){
+ var notify=true
  try {
 
   if(fromAlbum&&(excluded(uri)||(key.isNotEmpty()&&excluded(key)))) return@synchronized null
@@ -206,7 +207,7 @@ writableDatabase.delete("visual_embedding",null,null)
    values.put("kind","photo");values.put("title",title);values.put("date",date)
    values.put("body","");values.put("tags","")
    values.put("added_date",LocalDate.now().toString());values.put("occurred_date",takenDate.orEmpty())
-   writableDatabase.insertOrThrow("memory",null,values)
+   writableDatabase.insertOrThrow("memory",null,values).also { onAdded() }
   } else {
    if(existing.occurredDate.isBlank()&&takenDate!=null){values.put("occurred_date",takenDate);values.put("date",takenDate)}
    if(fromAlbum&&existing.titleSource!="用户填写"&&existing.title in listOf("照片","照片 ${existing.date}")){
@@ -217,12 +218,19 @@ writableDatabase.delete("visual_embedding",null,null)
     if(existing.state=="processing") resetAnalysis(values)
    }
    val duplicates=matches.drop(1)
+   if(fromAlbum && duplicates.isEmpty() && existing.uri==values.getAsString("uri") &&
+      existing.albumUri==album && existing.manualUri==manual &&
+      existing.photoKey==values.getAsString("photo_key") && existing.automatic==manual.isBlank() &&
+      !values.containsKey("occurred_date") && (!values.containsKey("title") || existing.title==title)){
+     notify=false
+     return@synchronized existing.id
+   }
    if(duplicates.isEmpty()) update(existing.id,values)
    else mergePhotos(existing,duplicates,values)
    existing.id
   }
 
- } finally { if (!writableDatabase.inTransaction()) DataChanges.committed() }
+ } finally { if (notify && !writableDatabase.inTransaction()) DataChanges.committed() }
 }
  fun resolveManualIdentity(id:Long,manualUri:String,key:String){
  try {
@@ -313,8 +321,7 @@ writableDatabase.delete("visual_embedding",null,null)
  try {
 
   writableDatabase.execSQL("UPDATE memory SET ocr='',labels='',labels_en='',ocr_regions='',ocr_state='pending',label_state='pending',state=CASE WHEN state='unavailable' THEN state ELSE 'ready' END WHERE kind='photo'")
-  clearVisualEmbeddings()
-  com.bitocean.dropzone.ai.AiIndexSchema.clear(writableDatabase)
+  // 只清除基础识别。智能搜索按资料版本独立更新。
 
  } finally { if (!writableDatabase.inTransaction()) DataChanges.committed() }
 }

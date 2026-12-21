@@ -28,7 +28,9 @@ internal fun MainActivity.pickCards(title: String, options: List<PickOption>, se
                        single: Boolean = false, save: (Set<String>) -> Unit) {
   val chosen = selected.toMutableSet()
   val panel = col().apply { setPadding(dp(16), dp(10), dp(16), dp(6)) }
-  val pages = options.groupBy { it.tab }
+  val pages = linkedMapOf<String,List<PickOption>>()
+  if(!single && options.any { it.key in chosen }) pages["已选"]=options.filter { it.key in chosen }
+  pages.putAll(options.groupBy { it.tab })
   val tabs = row()
   if (pages.size > 1) panel.addView(HorizontalScrollView(this).apply {
    isHorizontalScrollBarEnabled = false
@@ -48,7 +50,7 @@ internal fun MainActivity.pickCards(title: String, options: List<PickOption>, se
 
   fun show(page: String) {
    tabs.removeAllViews()
-   for (name in pages.keys) chip(tabs, name, name == page) { show(name) }
+   for (name in pages.keys) chip(tabs, name, name == page) { if(name=="已选")pages[name]=options.filter { it.key in chosen };show(name) }
    val entries = pages[page].orEmpty()
    grid.adapter = object : BaseAdapter() {
     override fun getCount() = entries.size
@@ -104,6 +106,7 @@ internal fun MainActivity.pickCards(title: String, options: List<PickOption>, se
        save(setOf(option.key))
       } else {
        if (!chosen.add(option.key)) chosen.remove(option.key)
+       dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.text="保存（"+chosen.size+"）"
        notifyDataSetChanged()
       }
      }
@@ -115,6 +118,7 @@ internal fun MainActivity.pickCards(title: String, options: List<PickOption>, se
   if (pages.isEmpty()) txt(panel,getString(R.string.picker_dialog_text_004),14,false,muted)
   show(options.firstOrNull { single && it.key in chosen }?.tab ?: pages.keys.firstOrNull().orEmpty())
   dialog.show()
+  if(!single) dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.text="保存（"+chosen.size+"）"
  }
 
 internal fun MainActivity.showFaceCover(parent: LinearLayout, groupId: Long, visible: Map<Long,Memory>, size: Int) {

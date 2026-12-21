@@ -31,13 +31,19 @@ internal fun MainActivity.annualReview(year:Int?=null,basis:MemoryReview.Basis=M
     annualReview(years[index],basis)
    }.show()
   }
-  for(mode in MemoryReview.Basis.entries)chip(controls,mode.label,mode==basis){annualReview(selected,mode)}
+  for(mode in MemoryReview.Basis.entries)chip(controls,if(mode==MemoryReview.Basis.OCCURRED)"按发生日期" else "按保存日期",mode==basis){annualReview(selected,mode)}
   val headline=card(content,18).apply{background=shape(pale,16)}
   txt(headline,getString(R.string.review_screen_text_004, selected, entries.size),22,true).setOnClickListener{
    reviewEntries(selected,basis,getString(R.string.review_screen_text_005)){true}
   }
   val unknown=records.count{MemoryReview.date(it,basis)==null}
-  if(unknown>0)txt(headline,getString(R.string.review_screen_text_006, unknown),12,false,muted)
+  if(unknown>0)txt(headline,"查看缺少日期的 $unknown 条记忆  ›",14,true,blue).apply {
+   minHeight=dp(44)
+   setOnClickListener {
+    frame("缺少日期",true,false){annualReview(selected,basis)}
+    memoryList(records.filter { MemoryReview.date(it,basis)==null },back={annualReview(selected,basis)},review=true)
+   }
+  }
   if(entries.isEmpty()){
    txt(headline,getString(R.string.review_screen_text_007),14,false,muted)
    return

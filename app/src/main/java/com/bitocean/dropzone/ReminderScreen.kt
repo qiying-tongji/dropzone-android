@@ -14,7 +14,12 @@ internal fun MainActivity.reminderButton(target: ReminderTarget, name: String, d
   val reminder = uiExtras.reminder(target)
   gap(content, 8)
   subtle(content, if (reminder == null) getString(R.string.reminder_screen_text_001) else getString(R.string.reminder_screen_text_002, reminderTime(reminder))) {
-   val choose = { pickReminderTime(target, date, refresh) }
+    manageReminder(target,name,date,refresh)
+  }
+}
+internal fun MainActivity.manageReminder(target: ReminderTarget,name:String,date:LocalDate?=null,refresh:()->Unit){
+    val reminder=uiExtras.reminder(target)
+    val choose = { pickReminderTime(target, date, refresh) }
    if (reminder == null) choose()
    else AlertDialog.Builder(this).setTitle("$name · ${reminderTime(reminder)}")
     .setItems(arrayOf(getString(R.string.reminder_screen_text_003), getString(R.string.reminder_screen_text_004), getString(R.string.reminder_screen_text_005))) { _, index ->
@@ -28,7 +33,6 @@ internal fun MainActivity.reminderButton(target: ReminderTarget, name: String, d
       }
      }
     }.show()
-  }
  }
 
 private fun MainActivity.reminderTime(reminder: Reminder): String {
@@ -56,7 +60,7 @@ private fun MainActivity.ocrReminderSuggestion(text: String): java.time.LocalDat
  }
 
 
-private fun MainActivity.pickReminderTime(target: ReminderTarget, date: LocalDate?, refresh: () -> Unit) {
+internal fun MainActivity.pickReminderTime(target: ReminderTarget, date: LocalDate?, refresh: () -> Unit) {
   val now = java.time.ZonedDateTime.now()
   val previous = uiExtras.reminder(target)?.let { java.time.Instant.ofEpochMilli(it.time).atZone(now.zone) }
   val suggestion = if (previous == null && target.kind == "memory") {
@@ -81,6 +85,17 @@ private fun MainActivity.pickReminderTime(target: ReminderTarget, date: LocalDat
 
 internal fun MainActivity.reminderList() {
   frame("记忆提醒", true, false, backAction={flow()}); pageRefresh={reminderList()}
+  primary(content,"＋ 新建提醒"){
+   val candidates=visibleItems().filter { it.kind in setOf("photo","event") && photos.accessible(it) }
+   val groups=smartCollectionNames+myCollectionNames
+   pickCards("选择提醒对象",candidates.map(::pickOption)+groups.map { PickOption("c:"+it,"合集",it) },emptySet(),single=true){chosen ->
+    val key=chosen.single()
+    val name=key.removePrefix("c:")
+    val target=if(key.startsWith("c:"))ReminderTarget("collection",name.hashCode().toLong(),name)
+        else ReminderTarget("memory",key.toLong())
+    manageReminder(target,reminderTitle(target).orEmpty()){reminderList()}
+   }
+  }
   val reminders = uiExtras.reminders().filter { reminderTitle(it.target) != null }
   if (reminders.isEmpty()) txt(content,getString(R.string.reminder_screen_text_015),14,false,muted)
   for (reminder in reminders) {

@@ -30,6 +30,7 @@ private fun MainActivity.showEditor(after:(Long)->Unit) {
     editorDialog?.dismiss()
     val initial=editorModel.state.value.draft
     val kind=initial.kind
+    if(kind=="journal"){journalPage(after);return}
     val form=col().apply { setPadding(dp(20),0,dp(20),0) }
     fun field(label:String,value:String,changed:(String)->Unit):EditText =
         EditText(this).apply {
@@ -42,34 +43,14 @@ private fun MainActivity.showEditor(after:(Long)->Unit) {
                 override fun afterTextChanged(text:android.text.Editable?)=Unit
             })
         }
+    if(kind=="link") field("粘贴网址",initial.uri) {
+        editorModel.update(editorModel.state.value.draft.copy(uri=it))
+    }.apply { setSingleLine();inputType=android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI;requestFocus() }
     val title=field(getString(R.string.editor_screen_text_001),initial.title) { editorModel.update(editorModel.state.value.draft.copy(title=it)) }
-    if(kind=="journal") {
-        val preview=col(form).apply {
-            setPadding(dp(12),dp(12),dp(12),dp(12))
-            background=shape(surface,10,line)
-            layoutParams=LinearLayout.LayoutParams(-1,-2).apply { setMargins(0,dp(5),0,dp(5)) }
-        }
-        val header=row(preview)
-        txt(header,"日记正文",14,true).layoutParams=LinearLayout.LayoutParams(0,-2,1f)
-        txt(header,"展开书写  ›",13,true,blue)
-        gap(preview,8)
-        val excerpt=txt(preview,"",15,false,navy).apply {
-            minLines=2
-            maxLines=3
-            ellipsize=android.text.TextUtils.TruncateAt.END
-            hint="点这里，写下今天的故事…"
-            setHintTextColor(muted)
-        }
-        excerpt.text=initial.body
-        preview.setOnClickListener {
-            if(!editorModel.state.value.saving) journalPage { excerpt.text=it }
-        }
-    } else field(getString(R.string.editor_screen_text_003),initial.body) {
+    field(getString(R.string.editor_screen_text_003),initial.body) {
         editorModel.update(editorModel.state.value.draft.copy(body=it))
     }
-    if(kind=="link") field("https://…",initial.uri) {
-        editorModel.update(editorModel.state.value.draft.copy(uri=it))
-    }
+    val extraStart=form.childCount
     if(kind!="event") field(if(kind=="photo")getString(R.string.editor_screen_text_004) else getString(R.string.editor_screen_text_005),initial.date) {
         editorModel.update(editorModel.state.value.draft.copy(date=it))
     } else {
@@ -101,18 +82,11 @@ private fun MainActivity.showEditor(after:(Long)->Unit) {
     field(getString(R.string.editor_screen_text_011),initial.tags) {
         editorModel.update(editorModel.state.value.draft.copy(tags=it))
     }
-    if(kind=="journal") {
-        lateinit var targetButton:TextView
-        fun label() = uiData.get(editorModel.state.value.draft.target ?: -1)?.title ?: getString(R.string.editor_screen_text_012)
-        targetButton=subtle(form,getString(R.string.editor_screen_text_013, label())) {
-            val choices=listOf(PickOption("date","照片",getString(R.string.editor_screen_text_014)))+
-                accessibleMemories().filter { it.kind in setOf("photo","event") }.map(::pickOption)
-            pickCards(getString(R.string.editor_screen_text_015),choices,
-                setOf(editorModel.state.value.draft.target?.toString() ?: "date"),single=true) {
-                editorModel.update(editorModel.state.value.draft.copy(target=it.single().toLongOrNull()))
-                targetButton.text=getString(R.string.editor_screen_text_013, label())
-            }
-        }
+    if(kind=="link") {
+        title.hint="标题（可选）"
+        val extras=(extraStart until form.childCount).map { form.getChildAt(it) }
+        extras.forEach { it.visibility=View.GONE }
+        subtle(form,"日期与标签"){extras.forEach { it.visibility=View.VISIBLE }}
     }
     val error=txt(form,"",13,false,red).apply { visibility=View.GONE }
     val dialog=AlertDialog.Builder(this).setTitle(getString(R.string.editor_screen_text_018, if(initial.id==null)getString(R.string.editor_screen_text_016) else getString(R.string.editor_screen_text_017), kindName(kind)))
@@ -136,6 +110,10 @@ private fun MainActivity.showEditor(after:(Long)->Unit) {
     }
     dialog.setOnShowListener {
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            if(kind=="link" && title.text.isBlank()) {
+                val url=editorModel.state.value.draft.uri.trim()
+                title.setText(android.net.Uri.parse(url).host ?: url)
+            }
             if(title.text.isBlank())title.error=getString(R.string.editor_screen_text_019) else editorModel.save()
         }
         editorRenderer?.invoke(editorModel.state.value)

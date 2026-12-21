@@ -22,7 +22,22 @@ internal class ModelDownloads(context: Context, val runtime: ModelRuntimeManager
     private var job: Job? = null
     fun pause() { job?.cancel() }
 
+    suspend fun remove(kind: ModelKind) {
+        check(!state.value.busy)
+        state.value = State(kind, "正在移除…", true)
+        try {
+            runtime.uninstall(kind)
+            withContext(Dispatchers.IO) {
+                val part = partial(kind)
+                check(!part.exists() || part.delete())
+            }
+        } finally {
+            state.value = State()
+        }
+    }
+
     fun start(kind: ModelKind) {
+        if (state.value.busy) return
         if (job?.isCompleted == false || runtime.present(kind)) return
         val item = ModelCatalog.get(kind)
         val target = partial(kind)

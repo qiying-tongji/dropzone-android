@@ -53,7 +53,7 @@ internal class ModelRuntimeManager(private val artifacts: ModelArtifacts, privat
                 } finally {
                     if (mutableState.value.phase != "error") mutableState.value = ModelRuntimeState(
                         "idle", if(embedding==null && generation==null)null else kind,
-                        if(embedding==null && generation==null)"模型未驻留，需要时加载" else "本地模型就绪；未发送资料到云端")
+                        if(embedding==null && generation==null)"模型未驻留，需要时加载" else "本地模型就绪")
                 }
             }
         } }
@@ -65,6 +65,11 @@ internal class ModelRuntimeManager(private val artifacts: ModelArtifacts, privat
         release()
         artifacts.adopt(kind, source)
     }
+    suspend fun uninstall(kind: ModelKind) = exclusive(kind, "正在移除下载文件") {
+        release()
+        artifacts.uninstall(kind)
+    }
+
     suspend fun unload() = exclusive(null, "正在释放模型") { release() }
 
     /** 取消生成只请求 SDK 停止；队列在会话关闭后才允许下一任务进入。初始化/embedding 无硬取消承诺。 */

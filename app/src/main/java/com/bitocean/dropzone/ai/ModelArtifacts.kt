@@ -1,4 +1,4 @@
-// 管理固定版本模型的本地导入、完整性校验和私有文件；不下载、不联网、不隐式降级到云端。
+// 管理固定版本模型的本地导入、完整性校验和私有文件；不下载、不联网。
 package com.bitocean.dropzone.ai
 
 import java.io.File
@@ -32,6 +32,12 @@ internal class ModelArtifacts(private val directory: File,
     fun present(kind: ModelKind) = file(kind).let { it.isFile && it.length() == catalog(kind).size }
 
     /** 同一进程内只复用相同长度/修改时间的已校验文件；重启后重新完整校验。 */
+    fun uninstall(kind: ModelKind) {
+        val target = file(kind)
+        check(!target.exists() || target.delete())
+        verified.remove(kind)
+    }
+
     suspend fun verify(kind: ModelKind): File {
         val target = file(kind)
         val artifact = catalog(kind)

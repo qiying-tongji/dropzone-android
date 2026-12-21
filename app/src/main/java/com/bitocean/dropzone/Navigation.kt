@@ -22,7 +22,11 @@ internal fun MainActivity.render() {
 
 internal fun MainActivity.headerAction(top: LinearLayout, title: String) {
     when (title) {
-        "DropZone" -> txt(top, "DropZone", 20, false, muted).typeface = Typeface.create("cursive", Typeface.NORMAL)
+        "DropZone" -> txt(top,"＋ 添加资料",14,true,blue,Gravity.CENTER).apply {
+            minimumHeight=dp(48)
+            setPadding(dp(10),0,dp(10),0)
+            setOnClickListener { importPage() }
+        }
         "流沙" -> txt(top, LocalDate.now().format(DateTimeFormatter.ofPattern("MM / dd")), 16, false, muted)
         "记忆搜索" -> icon(top, R.drawable.ic_add, 44) { importPage() }.apply {
             contentDescription = getString(R.string.home_screen_text_006)

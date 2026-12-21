@@ -71,20 +71,86 @@ internal fun MainActivity.empty(title:String,sub:String,click:()->Unit){val b=ca
 internal fun MainActivity.memoryRow(m:Memory,evidence:String?=null,parent:ViewGroup=content,back:()->Unit={render()},review:Boolean=false){
   if(!photos.accessible(m,includeUnavailable=true))return
   val r=row(parent).apply{setPadding(0,dp(10),0,dp(10));setOnClickListener{detail(m.id,evidence,back)}}
-  val preview=FrameLayout(this).apply{background=shape(pale,10);layoutParams=LinearLayout.LayoutParams(dp(74),dp(74))};r.addView(preview)
+  val story=m.kind=="event" || m.kind=="journal"
   val imageSource=if(m.kind=="photo")m.takeIf{it.state!="unavailable"} else coverOf(m,review)
-  if(imageSource!=null){val image=ImageView(this).apply{scaleType=ImageView.ScaleType.CENTER_CROP;setPadding(dp(5),dp(5),dp(5),dp(5))};preview.addView(image,FrameLayout.LayoutParams(-1,-1));loadImage(image,imageSource.uri,dp(120))}else ImageView(this).apply{setImageResource(kindRes(m.kind));imageTintList=ColorStateList.valueOf(navy);setPadding(dp(22),dp(22),dp(22),dp(22));preview.addView(this,FrameLayout.LayoutParams(-1,-1))}
-  val info=col(r).apply{setPadding(dp(12),dp(1),0,0);layoutParams=LinearLayout.LayoutParams(0,-2,1f)};txt(info,m.title,15,true);gap(info,5);txt(info,"${kindName(m.kind)} · ${sourceName(m)}",11,false,muted);gap(info,4)
-  if(m.kind=="event"&&m.dateLabel.isNotBlank())txt(info,m.dateLabel,11,false,muted)
-  if(m.kind!="event"||m.body.isNotBlank()||evidence!=null)txt(info,evidence?:summary(m),12,false,if(evidence==null)muted else blue)
-  if(isUnsorted(m)){gap(info,5);txt(info,getString(R.string.ui_kit_text_006),10,true,blue).apply{setPadding(dp(7),dp(3),dp(7),dp(3));background=shape(pale,8);layoutParams=LinearLayout.LayoutParams(-2,-2)}}
+  if(imageSource!=null){
+   val image=ImageView(this).apply {
+    visibility=View.GONE
+    scaleType=ImageView.ScaleType.CENTER_CROP
+    cropToPadding=true
+    background=shape(Color.WHITE,3,line)
+    setPadding(dp(5),dp(5),dp(5),dp(10))
+    elevation=dp(2).toFloat()
+   }
+   r.addView(image,LinearLayout.LayoutParams(dp(78),dp(83)).apply {
+    marginStart=dp(2);marginEnd=dp(14)
+   })
+   loadImage(image,imageSource.uri,dp(160),reveal=true)
+  }else if(story && tab!="搜索"){
+   val date=runCatching { java.time.LocalDate.parse(m.occurredDate.ifBlank { m.date }) }.getOrNull()
+   if(date!=null) {
+    val paper=col(r).apply {
+        layoutParams=LinearLayout.LayoutParams(dp(78),dp(83)).apply { marginStart=dp(2);marginEnd=dp(14) }
+        setPadding(dp(5),dp(5),dp(5),dp(10))
+        background=shape(Color.WHITE,3,line)
+        elevation=dp(2).toFloat()
+    }
+    val calendar=col(paper).apply {
+        layoutParams=LinearLayout.LayoutParams(-1,-1)
+        gravity=Gravity.CENTER
+        background=shape(pale,2)
+    }
+    txt(calendar,date.monthValue.toString()+" 月",13,true,blue,Gravity.CENTER)
+    txt(calendar,date.dayOfMonth.toString(),26,true,navy,Gravity.CENTER)
+   }
+  }else if(!story && m.kind!="photo"){
+   val icon=ImageView(this).apply {
+    setImageResource(kindRes(m.kind))
+    imageTintList=ColorStateList.valueOf(navy)
+    background=shape(pale,10)
+    setPadding(dp(18),dp(18),dp(18),dp(18))
+   }
+   r.addView(icon,LinearLayout.LayoutParams(dp(60),dp(60)).apply {marginEnd=dp(12)})
+  }
+  val info=col(r).apply{setPadding(0,dp(1),0,0);layoutParams=LinearLayout.LayoutParams(0,-2,1f)};if(m.kind=="photo") {
+    val title=photoTitle(m)
+    txt(info,if(title=="照片") m.photoDate() else title,15,true).maxLines=1
+    gap(info,5)
+    val caption=when {
+        m.state=="unavailable" -> "原图暂时无法打开"
+        m.body.isNotBlank() -> m.body
+        title!="照片" -> m.photoDate()
+        else -> ""
+    }
+    if(caption.isNotBlank()) txt(info,caption,12,false,muted).maxLines=2
+  }else if(story){
+    txt(info,m.title,16,true).maxLines=2
+    if(tab!="搜索"){
+        val kind=if(m.kind=="event") "事件" else "日记"
+        val caption=if(imageSource==null && m.eventEndDate.isBlank() && m.date.length==10) m.date.take(4)+" 年" else m.dateLabel
+        gap(info,5)
+        txt(info,listOf(kind,caption).filter { it.isNotBlank() }.joinToString("  ·  "),13,false,muted)
+    }else if(m.dateLabel.isNotBlank()){gap(info,5);txt(info,m.dateLabel,12,false,muted)}
+    val snippet=evidence?:m.body
+    if(snippet.isNotBlank()){gap(info,6);txt(info,snippet,13,false,if(evidence==null)muted else blue).maxLines=2}
+  }else{
+    txt(info,m.title,15,true).maxLines=2
+    gap(info,5)
+    txt(info,kindName(m.kind)+" · "+sourceName(m),11,false,muted)
+    gap(info,4)
+  }
+  if(!story && m.kind!="photo")txt(info,evidence?:summary(m),12,false,if(evidence==null)muted else blue)
+  if(!story && m.kind!="photo" && isUnsorted(m)){gap(info,5);txt(info,getString(R.string.ui_kit_text_006),10,true,blue).apply{setPadding(dp(7),dp(3),dp(7),dp(3));background=shape(pale,8);layoutParams=LinearLayout.LayoutParams(-2,-2)}}
   parent.addView(View(this).apply{setBackgroundColor(line)},LinearLayout.LayoutParams(-1,dp(1)))
  }
 // 为预览加载缩略图。
-internal fun MainActivity.loadImage(view: ImageView, uri: String, maxSide: Int = 800) {
+internal fun MainActivity.loadImage(view: ImageView, uri: String, maxSide: Int = 800, reveal:Boolean=false) {
   val request = Any()
   view.tag = request
-  worker.execute {
+  val key="$maxSide:$uri"
+  val epoch=previewEpoch
+  previews.get(key)?.let { view.setImageBitmap(it); if(reveal)view.visibility=View.VISIBLE; return }
+  imageWorker.execute {
    if (view.tag != request) return@execute
    val bitmap = runCatching {
     val source = ImageDecoder.createSource(contentResolver, Uri.parse(uri))
@@ -96,7 +162,11 @@ internal fun MainActivity.loadImage(view: ImageView, uri: String, maxSide: Int =
    }.getOrNull()
    runOnUiThread {
     if (bitmap != null) {
-     if (alive && view.isAttachedToWindow && view.tag == request) view.setImageBitmap(bitmap) else bitmap.recycle()
+     if (alive && view.isAttachedToWindow && view.tag == request) {
+      if(epoch==previewEpoch) previews.put(key,bitmap)
+      view.setImageBitmap(bitmap)
+      if(reveal)view.visibility=View.VISIBLE
+     } else bitmap.recycle()
     }
    }
   }
@@ -108,7 +178,7 @@ internal fun MainActivity.collectionIcon(n:String)=mapOf("人物" to getString(R
 internal fun MainActivity.sourceName(m:Memory)=when(m.kind){
   "photo"->when{
    m.manualUri.isNotEmpty()&&m.albumUri.isNotEmpty()->getString(R.string.ui_kit_text_018)
-   m.albumUri.isNotEmpty()->"相册索引"
+   m.albumUri.isNotEmpty()->"照片"
    else->getString(R.string.ui_kit_text_019)
   }
   "link"->getString(R.string.ui_kit_text_020)
@@ -116,10 +186,33 @@ internal fun MainActivity.sourceName(m:Memory)=when(m.kind){
   "event"->getString(R.string.ui_kit_text_022)
   else->getString(R.string.ui_kit_text_023)
  }
-internal fun MainActivity.analysisStatus(state:String,subject:String)=when(state){
-  "pending"->getString(R.string.ui_kit_text_024)
-  "failed"->getString(R.string.ui_kit_text_025)
-  else->getString(R.string.ui_kit_text_026, subject)
- }
-internal fun MainActivity.summary(m:Memory)=when{m.state=="processing"->getString(R.string.ui_kit_text_027);m.state=="partial"->getString(R.string.ui_kit_text_028);m.state=="failed"->getString(R.string.ui_kit_text_029);m.state=="unavailable"->getString(R.string.ui_kit_text_030);m.body.isNotBlank()->m.body.take(60);m.ocr.isNotBlank()->m.ocr.take(60);m.labels.isNotBlank()->m.labels.take(60);m.uri.isNotBlank()&&m.kind=="link"->m.uri.take(60);else->m.date}
+internal fun Memory.photoDate() = occurredDate.ifBlank { addedDate.ifBlank { date } }.ifBlank { "照片" }
+internal fun photoTitle(m:Memory):String {
+    if(m.kind!="photo") return m.title
+    val fileName = m.title.substringAfterLast('.',"").lowercase() in
+        setOf("jpg","jpeg","heic","heif","png","gif","webp","bmp","avif","dng")
+    return if(fileName || m.title.isBlank()) "照片" else m.title
+}
+internal fun MainActivity.summary(m:Memory)=when {
+    m.state=="unavailable" -> getString(R.string.ui_kit_text_030)
+    m.body.isNotBlank() -> m.body.take(60)
+    m.kind=="link" && m.uri.isNotBlank() -> m.uri.take(60)
+    else -> m.date
+}
 internal fun MainActivity.toast(s:String)=Toast.makeText(this,s,Toast.LENGTH_LONG).show()
+
+internal fun MainActivity.topAction(label:String,action:(View)->Unit):TextView {
+    val bar=root.getChildAt(0) as LinearLayout
+    return txt(bar,label,if(label=="⋯")22 else 14,true,blue,Gravity.CENTER).apply {
+        minWidth=dp(48);minHeight=dp(48)
+        if(label=="⋯")contentDescription="更多操作"
+        setOnClickListener { action(it) }
+    }
+}
+internal fun MainActivity.actionMenu(anchor:View,items:List<Pair<String,()->Unit>>){
+    PopupMenu(this,anchor).apply {
+        items.forEachIndexed { i,entry -> menu.add(0,i,0,entry.first) }
+        setOnMenuItemClickListener { items[it.itemId].second();true }
+        show()
+    }
+}

@@ -23,13 +23,21 @@ internal class SqliteItemRepository(
             }
             return detail(id)
         }
-        val items = store.all().filter { allowed(it, placeholder = true) }
+        // 只有事件的附件选择器需要整库可选资料。普通详情仅检查相关照片。
+        val grants = photos.manualGrants()
+        val items = store.all().filter { photos.accessible(it, grants, includeUnavailable = true) }
         val byId = items.associateBy { it.id }
-        val links = EventLinks(items.filter { allowed(it) }, store.attachmentIds())
+        val available = items.filter {
+            if (it.kind != "photo") true
+            else if (it.state=="unavailable") false
+            else if (item.kind=="event" || it.id==item.journalTarget) photos.readable(Uri.parse(it.uri))
+            else true
+        }
+        val links = EventLinks(available, store.attachmentIds())
         return ItemDetails(item, item.eventCover?.let(byId::get)?.takeIf { allowed(it) },
             links.contents(id), links.eventsFor(setOf(id))[id].orEmpty(),
             items.filter { it.kind == "journal" && it.journalTarget == id }, item.journalTarget?.let(byId::get),
-            items.filter { allowed(it) }, store.members(id).mapTo(hashSetOf()) { it.id },
+            if(item.kind=="event") available else emptyList(), store.members(id).mapTo(hashSetOf()) { it.id },
             if(item.kind=="photo" && !item.hidden && item.state!="unavailable")photoDescription(item) else "")
     }
 

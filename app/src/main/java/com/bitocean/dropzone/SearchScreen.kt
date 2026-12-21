@@ -45,7 +45,15 @@ private fun MainActivity.searchSuggestions() {
 
 internal fun MainActivity.traditionalSearch(restoreOffset: Int = 0, restoreCount: Int = 0) {
     tab = "搜索"
-    val scroll = frame(if(searchModel.semantic) "智能搜索" else "精准搜索", back=true, backAction={search()})
+    val scroll = frame(getString(R.string.agent_exact), back=true, backAction={search()})
+    txt(content,getString(R.string.document_search_intro),13,false,muted)
+    val modes=row(content)
+    chip(modes,getString(R.string.document_keywords),!searchModel.semantic) {
+        searchModel.useSearch(appContainer.traditionalSearchService,false);traditionalSearch()
+    }
+    if(localAi.enabled) chip(modes,getString(R.string.document_semantic),searchModel.semantic) {
+        searchModel.useSearch(appContainer.searchService,true);traditionalSearch()
+    }
     val state = searchModel.state.value
     val request = state.request
     val landing = request.landing

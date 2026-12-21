@@ -42,6 +42,10 @@ private fun MainActivity.renderDetail(details:ItemDetails,evidence:String?,back:
   if(evidence!=null&&m.state!="unavailable"){val match=card(content,14).apply{background=shape(pale,12)};txt(match,getString(R.string.detail_screen_text_003),14,true);gap(match,8);txt(match,evidence,12,false,blue)}
   if(m.body.isNotBlank()){section(if(m.kind=="journal")"日记" else getString(R.string.detail_screen_text_004));val block=card(content,14).apply{background=shape(Color.WHITE,10,line)};txt(block,m.body,13,false,getColor(R.color.text_secondary))}
   if(m.kind=="photo"){
+   section(getString(R.string.ai_photo_description))
+   val aiBlock=card(content,14).apply{background=shape(pale,10)}
+   txt(aiBlock,details.aiDescription.ifBlank { getString(R.string.ai_photo_description_pending) },13,false,muted)
+   if(details.aiDescription.isNotBlank())txt(aiBlock,getString(R.string.ai_description_notice),11,false,muted)
    section(getString(R.string.detail_screen_text_005))
    val labelBlock=card(content,14).apply{background=shape(pale,10)}
    txt(labelBlock,if(m.state=="unavailable")getString(R.string.detail_screen_text_006) else m.labels.ifBlank{analysisStatus(m.labelState,getString(R.string.detail_screen_text_007))},13,false,getColor(R.color.text_secondary))

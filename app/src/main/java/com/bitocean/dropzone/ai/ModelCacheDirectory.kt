@@ -11,7 +11,7 @@ internal object ModelCacheDirectory {
         }
         // 原生 XNNPack 写满磁盘会直接 abort，不能依赖 Kotlin catch 捕获。
         check(directory.usableSpace >= minimumFreeBytes) {
-            "本地 AI 所需存储空间不足，请释放空间后重试；仍可使用精准搜索"
+            "本地 AI 所需存储空间不足，请释放空间后重试；仍可使用资料搜索"
         }
         // canWrite 在部分 Android 文件系统上不足以证明可写，使用临时文件验证。
         val probe = try { File.createTempFile("model-cache-", ".tmp", directory) }

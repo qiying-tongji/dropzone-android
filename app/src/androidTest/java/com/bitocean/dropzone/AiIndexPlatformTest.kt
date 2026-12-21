@@ -13,6 +13,23 @@ import java.io.File
 
 @RunWith(AndroidJUnit4::class)
 class AiIndexPlatformTest {
+    @Test fun onDemandDescriptionIsVersionBoundAndReusedByBackgroundJob() {
+        val id=store.save("photo","合成图片",uri="content://synthetic/photo",date="2026-01-01")
+        val item=store.get(id)!!
+        index.prepare(listOf(item),true)
+        val image=index.claim("image")!!
+        assertTrue(index.publish(image,item,listOf("pixels" to unit()),"pixels"))
+        val generation=index.generation(id)!!
+        assertFalse(index.cacheDescription(item,generation,"changed-pixels","错误描述"))
+        assertTrue(index.cacheDescription(item,generation,"pixels","合成面条图片"))
+        assertEquals("合成面条图片",index.description(id))
+        val describe=index.claim("describe")!!
+        assertTrue(index.reuseDescription(describe,item,"pixels"))
+        assertSame(index.vectors(),index.vectors())
+        store.update(id,ContentValues().apply { put("hidden",1) })
+        assertEquals("",index.description(id))
+        assertFalse(index.cacheDescription(item,generation,"pixels","不能复活"))
+    }
     private lateinit var context:TestDataContext
     private lateinit var store:Store
     private lateinit var index:SqliteAiIndexRepository

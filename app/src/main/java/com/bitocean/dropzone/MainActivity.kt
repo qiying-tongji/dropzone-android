@@ -51,8 +51,8 @@ class MainActivity : ComponentActivity() {
                     changes = DataChanges.changes)
                  com.bitocean.dropzone.ai.AgentConversationViewModel::class.java ->
                     com.bitocean.dropzone.ai.AgentConversationViewModel(handle, appContainer.conversations,
-                        changes = merge(DataChanges.changes, appContainer.ai.changes))
-                 DetailViewModel::class.java -> DetailViewModel(handle, appContainer.items, changes = DataChanges.changes)
+                        changes = merge(DataChanges.changes, appContainer.ai.changes),shared=appContainer.conversationTask)
+                 DetailViewModel::class.java -> DetailViewModel(handle, appContainer.items, changes = merge(DataChanges.changes,appContainer.ai.changes))
                  EditorViewModel::class.java -> EditorViewModel(handle, appContainer.items)
                  else -> error(getString(R.string.main_activity_text_001))
              }
@@ -124,7 +124,7 @@ class MainActivity : ComponentActivity() {
  override fun onCreate(savedInstanceState: Bundle?) {
      super.onCreate(savedInstanceState)
      intentHandled = savedInstanceState?.getBoolean("intentHandled") ?: false
-     tab = savedInstanceState?.getString("activeTab") ?: "合集"
+     tab = savedInstanceState?.getString("activeTab") ?: if(intent.getBooleanExtra("open_assistant",false)) "搜索" else "合集"
      filter = savedInstanceState?.getString("libraryFilter") ?: "全部"
      exportId = savedInstanceState?.getLong("exportId") ?: 0L
      onBackPressedDispatcher.addCallback(this, pageBack)
@@ -192,6 +192,7 @@ class MainActivity : ComponentActivity() {
  }
  override fun onNewIntent(i:Intent) {
   super.onNewIntent(i); setIntent(i)
+  if(i.getBooleanExtra("open_assistant",false)) { tab="搜索";search();return }
   pendingReceive=i
   DataChanges.committed()
  }
@@ -212,7 +213,6 @@ class MainActivity : ComponentActivity() {
   runCatching{contentResolver.registerContentObserver(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,true,albumObserver)}
  }
  override fun onStop(){
-  agentModel.stop()
   agentModel.hide()
   searchModel.deactivate()
   searchRenderer?.invoke(searchModel.state.value)

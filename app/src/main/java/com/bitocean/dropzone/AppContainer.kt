@@ -9,7 +9,7 @@ internal class AppContainer(context: android.content.Context) {
     val reminders = ReminderRepository(context.applicationContext, store, photos)
     val groups = PhotoGroupRepository(context.applicationContext, store, photos)
     val readModels = UiDataRepository(store, photos)
-    val items: ItemRepository = SqliteItemRepository(store.appContext, store, photos)
+    val items: ItemRepository = SqliteItemRepository(store.appContext, store, photos) { item -> photoEvidence.existing(item) }
     val ai = com.bitocean.dropzone.ai.AiFeature(context.applicationContext, store, photos)
     // 精准搜索只做本地字段匹配，不启动模型，也不混入对话状态。
     val traditionalSearchService: SearchOperations = SearchService(SqliteMemoryRepository(store, photos),
@@ -38,10 +38,16 @@ internal class AppContainer(context: android.content.Context) {
     )
     // 会话界面后续接入；实际模型和真实资料工具先通过相同的核心安全边界装配。
     val agentSessions by lazy { com.bitocean.dropzone.ai.PersistentAgentSessions(context.applicationContext) }
+    private val photoEvidence by lazy { com.bitocean.dropzone.ai.LocalPhotoEvidenceReader(ai) }
     val agent by lazy { com.bitocean.dropzone.ai.MemoryAgent(
         com.bitocean.dropzone.ai.LiteRtAgentModel(ai.runtime),
         com.bitocean.dropzone.ai.SearchAgentMemorySource(searchService,SqliteMemoryRepository(store,photos),
-            com.bitocean.dropzone.ai.LocalPhotoEvidenceReader(ai)::review),agentSessions) }
+            photoEvidence::review,photoEvidence::cached),agentSessions,bootstrapSearch=true) }
     val assistant by lazy { com.bitocean.dropzone.ai.LocalSearchAssistant(ai,agentSessions,agent) }
     val conversations by lazy { com.bitocean.dropzone.ai.LocalConversationBackend(context.applicationContext, ai, agentSessions, agent) }
+    val conversationTask by lazy { com.bitocean.dropzone.ai.AgentConversationTask(
+        androidx.lifecycle.SavedStateHandle(),conversations,
+        changes=kotlinx.coroutines.flow.merge(DataChanges.changes,ai.changes),
+        scope=kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob()+kotlinx.coroutines.Dispatchers.Main.immediate),
+        runningChanged={ running -> com.bitocean.dropzone.ai.AgentTaskService.update(context.applicationContext,running) }) }
 }

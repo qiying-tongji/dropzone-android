@@ -7,7 +7,8 @@ import android.net.Uri
 import androidx.work.WorkManager
 
 internal class SqliteItemRepository(
-    private val context: Context, private val store: Store, private val photos: PhotoLibrary
+    private val context: Context, private val store: Store, private val photos: PhotoLibrary,
+    private val photoDescription: (Memory)->String = { "" }
 ) : ItemRepository {
     private fun allowed(item: Memory, placeholder: Boolean = false) =
         photos.accessible(item, includeUnavailable = placeholder) &&
@@ -28,7 +29,8 @@ internal class SqliteItemRepository(
         return ItemDetails(item, item.eventCover?.let(byId::get)?.takeIf { allowed(it) },
             links.contents(id), links.eventsFor(setOf(id))[id].orEmpty(),
             items.filter { it.kind == "journal" && it.journalTarget == id }, item.journalTarget?.let(byId::get),
-            items.filter { allowed(it) }, store.members(id).mapTo(hashSetOf()) { it.id })
+            items.filter { allowed(it) }, store.members(id).mapTo(hashSetOf()) { it.id },
+            if(item.kind=="photo" && !item.hidden && item.state!="unavailable")photoDescription(item) else "")
     }
 
     override fun save(draft: ItemDraft): Long = synchronized(Store.photoLock) {

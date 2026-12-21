@@ -7,6 +7,8 @@ internal class SqliteMemoryRepository(
     private val store: Store,
     private val photos: PhotoLibrary
 ) : MemoryRepository {
+    // 单条证据复核走主键查询，避免每个引用重复加载整个资料库；get 默认排除最近删除。
+    override fun find(id: Long): Memory? = store.get(id)?.takeIf { photos.accessible(it) }
     override fun snapshot(): MemorySnapshot {
         val database = store.readableDatabase
         database.beginTransaction()

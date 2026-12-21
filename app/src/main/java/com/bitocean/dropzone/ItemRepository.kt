@@ -4,7 +4,7 @@ package com.bitocean.dropzone
 internal data class ItemDetails(
     val item: Memory, val cover: Memory?, val linked: List<Memory>,
     val events: List<Memory>, val journals: List<Memory>, val target: Memory?,
-    val available: List<Memory>, val memberIds: Set<Long> = emptySet()
+    val available: List<Memory>, val memberIds: Set<Long> = emptySet(), val aiDescription: String = ""
 )
 
 internal data class ItemDraft(

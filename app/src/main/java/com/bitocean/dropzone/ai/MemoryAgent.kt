@@ -12,17 +12,19 @@ internal class MemoryAgent(
     private val model: AgentDecisionModel,
     private val source: AgentMemorySource,
     private val sessions: AgentSessions,
+    private val bootstrapSearch: Boolean = false,
     private val nowMillis: () -> Long = { System.nanoTime() / 1_000_000 }
 ) {
     private class Stopped(val reason: AgentStop) : Exception()
     private class Superseded : Exception()
 
     // 一次调用对应一次显式启动/重试；等待用户时返回，不轮询模型。
-    suspend fun run(sessionId: String): AgentCheckpoint {
+    suspend fun run(sessionId: String, progress: suspend (AgentProgress) -> Unit = {}): AgentCheckpoint {
         val (token, session) = sessions.begin(sessionId)
         var state = session.checkpoint
         val started = nowMillis()
         val previousElapsed = state.elapsedMillis
+        var stage = "agent.begin"
         fun elapsed() = previousElapsed + (nowMillis() - started).coerceAtLeast(0)
         suspend fun active() {
             currentCoroutineContext().ensureActive()
@@ -68,7 +70,17 @@ internal class MemoryAgent(
                     }
                     state = state.copy(counters = state.counters.copy(decisions = state.counters.decisions + 1))
                     save() // 调用前先记账，失败或取消不能抹掉这次尝试。
-                    val decision = model.decide(context())
+                    stage = "agent.decide"
+                    progress(AgentProgress(AgentStep.Deciding))
+                    val budgetReserve=minOf(75_000L,session.limits.elapsedMillis*2/3)
+                    val hasRead=state.observations.any { it.action=="read" && it.evidence.isNotEmpty() }
+                    val decision = when {
+                        bootstrapSearch && state.counters.decisions==1 && state.observations.isEmpty() ->
+                            AgentDecision.Search(AgentQuery(SearchDocumentBuilder.bound(session.goal,400)))
+                        bootstrapSearch && AgentRequestPolicy.canSummarize(session.messages.last(),state.evidence,state.observations) -> AgentDecision.Finish
+                        hasRead && session.limits.elapsedMillis-elapsed()<=budgetReserve -> AgentDecision.Finish
+                        else -> AiDiagnostics.trace(stage) { model.decide(context()) }
+                    }
                     active()
                     fresh()
                     when (decision) {
@@ -85,9 +97,16 @@ internal class MemoryAgent(
                             if (state.counters.compose >= 1) throw Stopped(AgentStop.ComposeLimit)
                             state = state.copy(counters = state.counters.copy(compose = 1))
                             save()
-                            val answer = model.compose(context())
+                            stage = "agent.compose"
+                            progress(AgentProgress(AgentStep.Composing,state.evidence.size))
+                            val answer = AiDiagnostics.trace(stage) { model.compose(context()) }
                             active()
                             fresh()
+                            if(answer.insufficient) {
+                                if(answer.sources.isNotEmpty())throw Stopped(AgentStop.InvalidAction)
+                                state=state.copy(status=AgentStatus.WaitingUser,stop=AgentStop.AskedUser,question=answer.text,answer=null)
+                                save();return@withTimeout
+                            }
                             val known = state.evidence.map { it.ref }.toSet()
                             if (answer.text.isBlank() || answer.text.length > 8_000 ||
                                 answer.sources.size > session.limits.maxEvidence ||
@@ -133,17 +152,30 @@ internal class MemoryAgent(
                                 state = state.copy(
                                     counters = state.counters.copy(tools = state.counters.tools + 1, searches = searchCount))
                                 save()
-                                val found = when (decision) {
+                                stage = if(decision is AgentDecision.Search) "agent.search" else "agent.read"
+                                progress(AgentProgress(if(decision is AgentDecision.Search) AgentStep.Searching else AgentStep.Reading,
+                                    if(decision is AgentDecision.Read) decision.refs.size else 0))
+                                var changedRead = false
+                                var completedReads = 0
+                                val found = AiDiagnostics.trace(stage) { when (decision) {
                                     is AgentDecision.Search -> source.search(decision.query, session.scope)
                                         .asSequence().filter { it.ref.id in session.scope.ids }
                                         .take(session.limits.maxHits).toList()
                                     is AgentDecision.Read -> decision.refs.distinct().mapNotNull {
                                         source.readForTask(it, session.scope,
                                             (session.goal + "\n" + session.messages.last()).take(1000))?.also { read ->
-                                            if (read.ref != it) throw Stopped(AgentStop.EvidenceChanged)
+                                            if (read.ref != it) changedRead = true
+                                            else {
+                                                completedReads++
+                                                progress(AgentProgress(AgentStep.Read,completedReads))
+                                            }
                                         }
                                     }
                                     else -> emptyList()
+                                } }
+                                // 业务停止信号在诊断包装外处理，不能误归类为模型异常。
+                                if (changedRead) {
+                                    throw Stopped(AgentStop.EvidenceChanged)
                                 }
                                 active()
                                 fresh()
@@ -155,9 +187,13 @@ internal class MemoryAgent(
                                     }
                                 }
                                 val oldRefs = state.evidence.map { it.ref }.toSet()
+                                val previouslyRead = state.observations.filter { it.action == "read" }
+                                    .flatMap { it.evidence }.map { it.ref }.toSet()
                                 val merged = (state.evidence + valid).associateBy { it.ref.id }.values
                                     .take(session.limits.maxEvidence)
-                                val progress = merged.any { it.ref !in oldRefs }
+                                // 首次成功阅读已有命中也是进展；无结果或重复动作仍受无进展限额保护。
+                                val madeProgress = merged.any { it.ref !in oldRefs } ||
+                                    (decision is AgentDecision.Read && valid.any { it.ref !in previouslyRead && it.ref in merged.map { e -> e.ref } })
                                 state = state.copy(
                                     fingerprints = state.fingerprints + key,
                                     evidence = merged,
@@ -166,8 +202,9 @@ internal class MemoryAgent(
                                         valid.filter { it.ref in merged.map { e -> e.ref } }))
                                         .takeLast(session.limits.tools),
                                     counters = state.counters.copy(noProgress =
-                                        if (progress) 0 else state.counters.noProgress + 1))
+                                        if (madeProgress) 0 else state.counters.noProgress + 1))
                                 save()
+                                progress(AgentProgress(if(decision is AgentDecision.Search) AgentStep.Found else AgentStep.Read,valid.size))
                             }
                             if (state.counters.noProgress >= session.limits.noProgress) {
                                 throw Stopped(AgentStop.NoProgress)
@@ -177,7 +214,8 @@ internal class MemoryAgent(
                 }
             }
         } catch (_: TimeoutCancellationException) {
-            state = state.copy(status = AgentStatus.Limited, stop = AgentStop.Timeout)
+            state = state.copy(status = AgentStatus.Limited, stop = AgentStop.Timeout,
+                failure = AiFailure(stage,"超时","TimeoutCancellationException"))
         } catch (cancelled: CancellationException) {
             state = state.copy(status = AgentStatus.Cancelled, stop = AgentStop.Cancelled,
                 elapsedMillis = elapsed(), answer = null)
@@ -189,9 +227,14 @@ internal class MemoryAgent(
             state = if (stopped.reason == AgentStop.EvidenceChanged) {
                 state.copy(status = AgentStatus.Stale, stop = stopped.reason,
                     evidence = emptyList(), observations = emptyList(), answer = null)
+            } else if (bootstrapSearch && stopped.reason == AgentStop.NoProgress && state.evidence.isEmpty()) {
+                // 多次检索均无证据时诚实询问线索，不把“没找到”显示成模型运行失败。
+                state.copy(status = AgentStatus.WaitingUser, stop = AgentStop.AskedUser, answer = null,
+                    question = "目前没有找到符合条件的资料，可以补充时间、地点或更具体的线索。")
             } else state.copy(status = AgentStatus.Limited, stop = stopped.reason, answer = null)
-        } catch (_: Exception) {
-            state = state.copy(status = AgentStatus.Failed, stop = AgentStop.ModelFailure, answer = null)
+        } catch (error: Exception) {
+            state = state.copy(status = AgentStatus.Failed, stop = AgentStop.ModelFailure, answer = null,
+                failure = AiDiagnostics.failure(stage,error))
         }
         state = state.copy(elapsedMillis = elapsed())
         if (sessions.isActive(token)) sessions.publish(token, state)

@@ -15,6 +15,6 @@ class DropZoneApplication : Application() {
     internal val container by containerDelegate
     override fun onTrimMemory(level:Int) {
         super.onTrimMemory(level)
-        if(level>=TRIM_MEMORY_RUNNING_LOW && containerDelegate.isInitialized())container.ai.releaseMemory()
+        if(level>=TRIM_MEMORY_RUNNING_LOW && containerDelegate.isInitialized() && !container.ai.foregroundBusy)container.ai.releaseMemory()
     }
 }

@@ -20,9 +20,13 @@ internal data class AiQueueHealth(
 internal data class AiSourceTrace(val kind: String, val ref: String, val meta: String)
 
 internal class SqliteAiIndexRepository(private val store: Store, private val clock: () -> Long = System::currentTimeMillis) {
+    @Volatile private var cachedVectors: List<IndexedVector>? = null
+    @Volatile private var cachedSignature: String = ""
+    fun invalidateCaches() { cachedVectors=null;cachedSignature="" }
     private val db get() = store.writableDatabase
     private fun eligible(item: Memory?) = item != null && !item.hidden && item.state != "unavailable"
     private inline fun <T> transaction(block: (SQLiteDatabase) -> T): T {
+        invalidateCaches()
         val database = db
         database.beginTransaction()
         try { return block(database).also { database.setTransactionSuccessful() } }
@@ -64,14 +68,16 @@ internal class SqliteAiIndexRepository(private val store: Store, private val clo
         }
     }
 
-    fun claim(): AiJob? = transaction { database ->
+    fun claim(preferredStage: String = "image"): AiJob? = transaction { database ->
         database.execSQL("UPDATE ai_job SET status='failed',last_error_code='LeaseExpired' WHERE status='running' AND attempt>=3 AND lease_until<?",arrayOf(clock()))
         database.rawQuery("""SELECT j.job_id,j.memory_id,j.stage,j.source_revision,j.generation,j.profile_id
             FROM ai_job j JOIN memory m ON m.id=j.memory_id
             WHERE m.deleted_at IS NULL AND m.hidden=0 AND m.state!='unavailable' AND j.attempt<3
             AND j.next_run_at<=? AND (j.status='pending' OR (j.status='running' AND j.lease_until<?))
-            ORDER BY CASE j.stage WHEN 'image' THEN 0 WHEN 'text' THEN 1 ELSE 2 END,j.job_id LIMIT 1""",
-            arrayOf("${clock()}","${clock()}")).use { cursor ->
+            AND (m.kind!='photo' OR j.stage='image' OR EXISTS(SELECT 1 FROM ai_source s WHERE s.memory_id=j.memory_id AND s.image_fingerprint!=''))
+            ORDER BY CASE WHEN j.stage=? THEN 0 ELSE 1 END,j.memory_id DESC,
+            CASE j.stage WHEN 'image' THEN 0 WHEN 'describe' THEN 1 ELSE 2 END,j.job_id LIMIT 1""",
+            arrayOf("${clock()}","${clock()}",preferredStage)).use { cursor ->
             if (!cursor.moveToFirst()) null else {
                 val job = AiJob(cursor.getLong(0),cursor.getLong(1),cursor.getString(2),cursor.getString(3),cursor.getLong(4),cursor.getString(5),UUID.randomUUID().toString())
                 database.execSQL("UPDATE ai_job SET status='running',attempt=attempt+1,lease_until=?,lease_token=? WHERE job_id=?", arrayOf<Any?>(clock()+180_000,job.lease,job.id))
@@ -161,7 +167,19 @@ internal class SqliteAiIndexRepository(private val store: Store, private val clo
         .use { if(it.moveToFirst())it.getString(0) else "" }
     fun imageFingerprint(id:Long):String=db.rawQuery("SELECT image_fingerprint FROM ai_source WHERE memory_id=?",arrayOf("$id"))
         .use{if(it.moveToFirst())it.getString(0) else ""}
-    fun vectors(): List<IndexedVector> = db.rawQuery("""SELECT e.memory_id,e.modality,e.source_revision,s.image_fingerprint,e.vector,e.dimension
+    /** 描述批量读取，代次/可见性过滤始终在 SQL 内执行，避免每张照片一次查询。 */
+    fun descriptions(): Map<Long,String> = db.rawQuery("""SELECT a.memory_id,a.description FROM ai_analysis a
+        JOIN ai_source s ON s.memory_id=a.memory_id JOIN memory m ON m.id=a.memory_id
+        WHERE a.profile_id=? AND a.generation=s.generation AND m.deleted_at IS NULL AND m.hidden=0 AND m.state!='unavailable'""",
+        arrayOf(ModelCatalog.analysisProfile)).use { c -> buildMap { while(c.moveToNext())put(c.getLong(0),c.getString(1)) } }
+
+    /** 复用进程内已解码向量；源内容、授权、指纹仍由检索和最终阅读分别核验。 */
+    @Synchronized fun vectors(): List<IndexedVector> {
+        val signature=db.rawQuery("SELECT COUNT(*),COALESCE(SUM(created_at),0),COALESCE(SUM(generation),0) FROM ai_embedding WHERE profile_id=?",
+            arrayOf(ModelCatalog.embeddingProfile)).use { c -> c.moveToFirst();"${c.getLong(0)}:${c.getLong(1)}:${c.getLong(2)}" } +
+            db.rawQuery("PRAGMA data_version",null).use { c -> c.moveToFirst();":${c.getLong(0)}" }
+        cachedVectors?.takeIf { cachedSignature==signature }?.let { return it }
+        val vectors=db.rawQuery("""SELECT e.memory_id,e.modality,e.source_revision,s.image_fingerprint,e.vector,e.dimension
         FROM ai_embedding e JOIN ai_source s ON s.memory_id=e.memory_id JOIN memory m ON m.id=e.memory_id
         WHERE e.profile_id=? AND e.generation=s.generation AND e.source_revision=s.text_revision
         AND m.deleted_at IS NULL AND m.hidden=0 AND m.state!='unavailable'""",arrayOf(ModelCatalog.embeddingProfile)).use { cursor ->
@@ -172,6 +190,27 @@ internal class SqliteAiIndexRepository(private val store: Store, private val clo
             val vector=runCatching { VectorMath.valid(FloatArray(768){buffer.float}) }.getOrNull() ?: continue
             add(IndexedVector(cursor.getLong(0),cursor.getString(1),cursor.getString(2),cursor.getString(3),vector))
         } }
+        }
+        cachedSignature=signature;cachedVectors=vectors
+        return vectors
+    }
+
+    /** 查询得到的通用描述也可增量落库；绑定生成前代次、当前像素和固定模型版本。 */
+    fun generation(id:Long):Long?=db.rawQuery("SELECT generation FROM ai_source WHERE memory_id=?",arrayOf("$id"))
+        .use { if(it.moveToFirst())it.getLong(0) else null }
+    fun cacheDescription(item:Memory,expectedGeneration:Long,fingerprint:String,description:String):Boolean=transaction { database ->
+        if(!eligible(item) || store.get(item.id)!=item || generation(item.id)!=expectedGeneration ||
+            imageFingerprint(item.id)!=fingerprint || description.isBlank())return@transaction false
+        database.insertWithOnConflict("ai_analysis",null,ContentValues().apply {
+            put("memory_id",item.id);put("generation",expectedGeneration);put("profile_id",ModelCatalog.analysisProfile)
+            put("description",description);put("created_at",clock())
+        },SQLiteDatabase.CONFLICT_REPLACE)
+        database.execSQL("UPDATE ai_job SET status='pending',attempt=0,next_run_at=0,lease_token='' WHERE memory_id=? AND stage='text'",arrayOf(item.id))
+        true
+    }
+    fun reuseDescription(job:AiJob,item:Memory,fingerprint:String):Boolean=transaction { database ->
+        if(!current(database,job,item) || imageFingerprint(item.id)!=fingerprint || description(item.id).isBlank())return@transaction false
+        done(database,job);true
     }
     fun pending(): Boolean = db.rawQuery("SELECT 1 FROM ai_job WHERE (status='pending' AND attempt<3) OR status='running' LIMIT 1",null).use { it.moveToFirst() }
     fun clear() = transaction { database -> AiIndexSchema.clear(database) }

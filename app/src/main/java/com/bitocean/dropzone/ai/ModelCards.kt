@@ -34,8 +34,8 @@ internal fun LocalModelsActivity.modelCards(root: LinearLayout, downloads: Model
             }
         }
         root.addView(box,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(10) })
-        box.addView(label(if(basic) "基础智能搜索" else "图片理解与智能对话",18).apply {
-            setTypeface(typeface,1)
+        box.addView(label(if(basic) "本机语义检索" else "图片理解与记忆助手",18).apply {
+            setTypeface(typeface,android.graphics.Typeface.BOLD)
         })
         box.addView(label(if(basic) "388 MB  ·  按内容查找照片和文字" else "2.48 GB  ·  图片描述与连续追问，需基础模型",14))
         val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }

@@ -30,6 +30,7 @@ class AiIndexWorker(context:Context,parameters:WorkerParameters):CoroutineWorker
             )
         }
         if(!activeSession())return@withContext Result.success()
+        if(feature.foregroundBusy)return@withContext Result.retry()
         try {
             val snapshot=feature.memories.snapshot()
             feature.index.prepare(snapshot.items,feature.descriptions,inputData.getBoolean("force",false) && runAttemptCount==0)
@@ -37,7 +38,9 @@ class AiIndexWorker(context:Context,parameters:WorkerParameters):CoroutineWorker
             repeat(24) {
                 ensureActive()
                 if(!activeSession())return@withContext Result.success()
-                val job=feature.index.claim() ?: return@repeat
+                if(feature.foregroundBusy)return@withContext Result.retry()
+                val preferred=when(processed%6) { 0,1 -> "image";2,3 -> "describe";else -> "text" }
+                val job=feature.index.claim(preferred) ?: return@repeat
                 processed++
                 try {
                   coroutineScope {
@@ -87,6 +90,7 @@ class AiIndexWorker(context:Context,parameters:WorkerParameters):CoroutineWorker
                             if(!feature.descriptions)error("DescriptionDisabled")
                             val bytes=feature.images.read(item)
                             expectedImage=feature.images.fingerprint(bytes)
+                            if(feature.index.reuseDescription(job,item,checkNotNull(expectedImage)))return@coroutineScope
                             val observation=feature.vision.describe(bytes,::validateSource)
                             ensureActive()
                             check(feature.images.fingerprint(feature.images.read(item))==feature.images.fingerprint(bytes)) { "ImageChanged" }
@@ -100,7 +104,10 @@ class AiIndexWorker(context:Context,parameters:WorkerParameters):CoroutineWorker
                     withContext(NonCancellable){feature.index.fail(job,"Cancelled")}
                     throw cancelled
                 }
-                catch(failure:Exception) { feature.index.fail(job,failure.javaClass.simpleName) }
+                catch(failure:Exception) {
+                    val diagnostic=AiDiagnostics.failure("index.${job.stage}",failure)
+                    feature.index.fail(job,"${diagnostic.stage}:${diagnostic.type}:${diagnostic.code}")
+                }
                 feature.changed()
                 yield()
             }

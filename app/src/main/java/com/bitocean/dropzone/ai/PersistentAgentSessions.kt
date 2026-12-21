@@ -39,6 +39,8 @@ internal class PersistentAgentSessions(context: Context) : InMemoryAgentSessions
         return super.publish(token, checkpoint).also { if (it) persist() }
     }
     @Synchronized override fun reply(id: String, message: String) { super.reply(id, message); persist() }
+    @Synchronized override fun setTurn(id:String,goal:String,messages:List<String>) { super.setTurn(id,goal,messages);persist() }
+    @Synchronized override fun refreshScope(id:String,scope:AgentScope) { super.refreshScope(id,scope);persist() }
     @Synchronized override fun cancel(id: String) { super.cancel(id); persist() }
     @Synchronized override fun remove(id: String) { super.remove(id); persist() }
 
@@ -62,6 +64,7 @@ internal class PersistentAgentSessions(context: Context) : InMemoryAgentSessions
             checkpoint.put("stop", cp.stop.name)
             checkpoint.put("elapsed", cp.elapsedMillis)
             checkpoint.put("question", cp.question ?: "")
+            cp.failure?.let { checkpoint.put("failure",JSONObject().put("stage",it.stage).put("category",it.category).put("type",it.type).put("code",it.code)) }
             checkpoint.put("evidence", encodeEvidence(cp.evidence))
             checkpoint.put("observations", JSONArray(cp.observations.map {
                 JSONObject().put("action",it.action).put("evidence",encodeEvidence(it.evidence))
@@ -130,7 +133,10 @@ internal class PersistentAgentSessions(context: Context) : InMemoryAgentSessions
                     },
                     fingerprints = (0 until fingerprints.length()).map { fingerprints.getString(it) }.toSet(),
                     question = cpObj.optString("question").ifBlank { null },
-                    answer = answer
+                    answer = answer,
+                    failure = cpObj.optJSONObject("failure")?.let {
+                        AiFailure(it.getString("stage"),it.getString("category"),it.getString("type"),it.optString("code"))
+                    }
                 )
                 sessions[id] = AgentSession(
                     id = id,

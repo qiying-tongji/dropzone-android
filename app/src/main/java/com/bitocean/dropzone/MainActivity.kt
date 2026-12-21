@@ -40,6 +40,7 @@ class MainActivity : ComponentActivity() {
  internal val photoGroupRepository get() = appContainer.groups
  internal val searchModel by lazy { screenModel(SearchViewModel::class.java) }
  internal val agentModel by lazy { screenModel(com.bitocean.dropzone.ai.AgentConversationViewModel::class.java) }
+ internal var chatWasReady=false
  internal var agentRenderer: ((com.bitocean.dropzone.ai.AgentConversationState) -> Unit)? = null
  internal val detailModel by lazy { screenModel(DetailViewModel::class.java) }
  internal val editorModel by lazy { screenModel(EditorViewModel::class.java) }
@@ -206,7 +207,7 @@ class MainActivity : ComponentActivity() {
  }
  override fun onNewIntent(i:Intent) {
   super.onNewIntent(i); setIntent(i)
-  if(i.getBooleanExtra("open_assistant",false)) { tab="搜索";search();return }
+  if(i.getBooleanExtra("open_assistant",false)) { tab="搜索";agentChat();return }
   pendingReceive=i
   DataChanges.committed()
  }
@@ -222,7 +223,7 @@ class MainActivity : ComponentActivity() {
  // 页面可见时监听媒体库变化，与停止时注销配对。
  override fun onStart(){
   super.onStart()
-  if (searchRenderer != null) searchModel.activate()
+  if (searchRenderer != null && !searchModel.state.value.request.landing) searchModel.activate()
   if (agentRenderer != null) agentModel.revalidate()
   if (detailRenderer != null) detailModel.state.value.id?.let(detailModel::load)
   runCatching{contentResolver.registerContentObserver(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,true,albumObserver)}
@@ -243,6 +244,7 @@ class MainActivity : ComponentActivity() {
  }
  override fun onResume(){
   super.onResume()
+  if(agentRenderer!=null && chatWasReady!=chatReady()) agentChat()
   if(::db.isInitialized){
    if(PhotoGroupingWorker.optedIn(this,PhotoGroupingWorker.PLACE)&&!PhotoGroupingWorker.hasLocation(this))
     performData({ photoGroupRepository.setEnabled(PhotoGroupingWorker.PLACE,false) })

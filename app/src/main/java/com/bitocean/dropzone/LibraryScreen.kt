@@ -65,14 +65,14 @@ internal fun MainActivity.saved(){
     memoryList(items,refreshItems=::currentItems)
 }
 
-internal fun MainActivity.showCollection(name:String){
+internal fun MainActivity.showCollection(name:String, returnTo:()->Unit={home()}){
     val items=collectionItems(name)
-    frame(name,true,false){home()}
-    pageRefresh={showCollection(name)}
+    frame(name,true,false,returnTo)
+    pageRefresh={showCollection(name,returnTo)}
     val target=ReminderTarget("collection",name.hashCode().toLong(),name)
     topAction("⋯"){ anchor ->
         val reminder = if(uiExtras.reminder(target)==null)"设提醒" else "管理提醒"
-        actionMenu(anchor,listOf(reminder to {manageReminder(target,name){showCollection(name)}}))
+        actionMenu(anchor,listOf(reminder to {manageReminder(target,name){showCollection(name,returnTo)}}))
     }
     if(name=="人物")subtle(content,getString(R.string.library_screen_text_009)){groupedPhotos(PhotoGroupingWorker.FACE)}
     if(name !in smartCollectionNames) {
@@ -84,12 +84,12 @@ internal fun MainActivity.showCollection(name:String){
                     keys.mapNotNull { it.toLongOrNull() }.forEach { id ->
                         db.get(id)?.let { appContainer.items.tags(id,(tagsOf(it)+name).distinct().joinToString(" ")) }
                     }
-                }){ showCollection(name) }
+                }){ showCollection(name,returnTo) }
             }
         }
     }
     if(items.isEmpty())txt(content,if(name in smartCollectionNames)"还没有符合条件的照片" else "点右上角「添加」，把资料放进这个合集。",14,false,muted)
-    else memoryList(items,back={showCollection(name)},refreshItems={collectionItems(name)})
+    else memoryList(items,back={showCollection(name,returnTo)},refreshItems={collectionItems(name)})
 }
 
 // 将未分类的判定集中在一处，供列表筛选复用。

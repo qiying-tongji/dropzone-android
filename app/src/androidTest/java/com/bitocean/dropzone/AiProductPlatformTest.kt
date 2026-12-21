@@ -60,6 +60,10 @@ class AiProductPlatformTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 activity.search()
+                assertEquals("搜索",activity.screen)
+                assertTrue(descendants(activity.content).filterIsInstance<EditText>().single().hint.contains("搜索照片"))
+                assertNull(activity.agentRenderer)
+                activity.agentChat()
                 assertEquals(activity.getString(R.string.agent_title), activity.screen)
                 val composer = descendants(activity.root).filterIsInstance<EditText>().single()
                 assertFalse(composer.parent is ScrollView)
@@ -70,7 +74,8 @@ class AiProductPlatformTest {
                 activity.traditionalSearch()
                 assertEquals(activity.getString(R.string.agent_exact),activity.screen)
                 assertNull(activity.agentRenderer)
-                assertNotNull(activity.searchRenderer)
+                assertEquals("搜索",activity.screen)
+                assertTrue(descendants(activity.content).filterIsInstance<EditText>().single().hint.contains("搜索照片"))
             }
         }
     }

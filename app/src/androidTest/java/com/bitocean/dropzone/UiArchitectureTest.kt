@@ -70,7 +70,7 @@ class UiArchitectureTest {
                 scenario.onActivity { searchView?.performClick() }
             }
             InstrumentationRegistry.getInstrumentation().waitForIdleSync()
-            scenario.onActivity { assertEquals("记忆拾取",it.screen) }
+            scenario.onActivity { assertEquals("搜索",it.screen) }
         }
     }
     @Test fun legacyPagesRenderWithoutOpeningDatabaseOnMainThread() {

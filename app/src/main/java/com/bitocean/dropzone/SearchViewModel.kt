@@ -97,6 +97,11 @@ internal class SearchViewModel(
             ignoreParsedDate = current.request.ignoreParsedDate && text == current.request.text))
     }
 
+    fun resetSearch() {
+        draft("")
+        update(SearchRequest("",null,"",null,false))
+    }
+
     fun filters(dates: ClosedRange<LocalDate>?, tag: String) =
         update(state.value.request.copy(dates = dates, tag = tag.trim(), ignoreParsedDate = true))
 

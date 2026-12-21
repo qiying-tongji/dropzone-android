@@ -30,7 +30,7 @@ class AiConversationDeviceTest {
     val questions=listOf("我吃过的美食","我上周有和朋友的合影吗","我有拍过小动物的照片吗","这些照片里有没有猫？")
     for((index,question) in questions.withIndex()) {
      val before=app.container.conversationTask.state.value.lines
-     inst.runOnMainSync { screen.search();screen.agentModel.draft(question);screen.agentModel.send() }
+     inst.runOnMainSync { screen.agentChat();screen.agentModel.draft(question);screen.agentModel.send() }
      withTimeout(180_000) { while(app.container.conversationTask.state.value.running)delay(300) }
      val state=app.container.conversationTask.state.value
      val id=checkNotNull(state.id);val session=app.container.agentSessions.get(id)

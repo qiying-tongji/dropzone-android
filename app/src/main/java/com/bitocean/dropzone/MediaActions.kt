@@ -121,7 +121,7 @@ internal fun MainActivity.confirmClear(){
      photoGroupRepository.setEnabled(PhotoGroupingWorker.FACE,false)
      photoGroupRepository.setEnabled(PhotoGroupingWorker.PLACE,false)
      db.clear()
-     prefs.edit().remove("collections").apply()
+     prefs.edit().remove("collections").remove("recentQueries").apply()
      grants.forEach(photos::releaseUnused)
     } }) { home() }
    }.show()

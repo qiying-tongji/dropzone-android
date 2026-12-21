@@ -43,7 +43,7 @@ class AiFoodDeviceTest {
                         val beforeCalls=AiDiagnostics.snapshot().map { it.call }.toSet()
                         instrumentation.runOnMainSync {
                             screen.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                            screen.search();screen.agentModel.draft("我吃过的美食");screen.agentModel.send()
+                            screen.agentChat();screen.agentModel.draft("我吃过的美食");screen.agentModel.send()
                         }
                         report("AI_FOOD_SETUP round=${round+1} query_submitted")
                         val seen=mutableSetOf<AgentProgress>()
@@ -93,11 +93,11 @@ class AiFoodDeviceTest {
                     val descriptions=feature.index.descriptions()
                     val photo=feature.memories.snapshot().items.firstOrNull { it.kind=="photo" && it.id in descriptions }
                     if(photo!=null) {
-                        instrumentation.runOnMainSync { screen.detail(photo.id,back={screen.search()}) }
+                        instrumentation.runOnMainSync { screen.detail(photo.id,back={screen.agentChat()}) }
                         withTimeout(20_000) { while(screen.detailModel.state.value.loading)delay(100) }
                         assertTrue(screen.detailModel.state.value.details?.aiDescription?.isNotBlank()==true)
                         report("AI_FOOD_DETAIL descriptionVisible=true")
-                        instrumentation.runOnMainSync { screen.search() }
+                        instrumentation.runOnMainSync { screen.agentChat() }
                     }
                 } finally { instrumentation.runOnMainSync { screen.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) } }
             } finally { if(!enabled)feature.setEnabled(false) }

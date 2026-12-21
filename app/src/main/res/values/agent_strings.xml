@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="agent_title">记忆助手</string>
+    <string name="agent_title">问问 AI</string>
     <string name="agent_background_title">记忆助手正在处理资料</string>
     <string name="agent_background_text">可以切换页面或应用；点此返回查看进度。</string>
     <string name="agent_candidates">相关候选，尚未作为答案引用</string>
@@ -8,17 +8,17 @@
     <string name="ai_photo_description">AI 图片描述</string>
     <string name="ai_photo_description_pending">暂无有效描述，开启图片理解后将按批次增量整理。</string>
     <string name="ai_description_notice">本机 AI 生成，可能有误；请以原图为准。</string>
-    <string name="agent_exact">资料搜索</string>
+    <string name="agent_exact">搜索</string>
     <string name="agent_new">新对话</string>
     <string name="agent_privacy">隐私设置</string>
     <string name="agent_input">描述你想找的记忆，或继续追问…</string>
     <string name="agent_send">发送</string>
     <string name="agent_stop">停止</string>
     <string name="agent_welcome">一起拾起你的记忆</string>
-    <string name="agent_intro">告诉我想回顾什么，我会在本机查找、阅读资料并整理回答。需要按关键词、日期或类型查找列表时，可以使用资料搜索。</string>
+    <string name="agent_intro">描述你想找的照片或往事，我会从本机资料中查找线索。</string>
     <string name="agent_sample">找出日本旅行相关的聊天截图和攻略，整理成五日行程建议</string>
     <string name="agent_you">你</string>
-    <string name="agent_local">记忆助手</string>
+    <string name="agent_local">问问 AI</string>
     <string name="agent_ack">我先帮你查找本机保存的相关资料。</string>
     <string name="agent_deciding">正在整理问题与下一步操作…</string>
     <string name="agent_searching">正在检索本机资料…</string>

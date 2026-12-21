@@ -9,16 +9,11 @@ import androidx.lifecycle.lifecycleScope
 import com.bitocean.dropzone.ai.*
 import kotlinx.coroutines.*
 
-internal fun MainActivity.search() {
+internal fun MainActivity.agentChat() {
     tab = "搜索"
-    val scroll = frame(getString(R.string.agent_title))
-    val shortcuts = row(content)
-    chip(shortcuts, getString(R.string.agent_exact)) {
-        searchModel.useSearch(appContainer.traditionalSearchService, false)
-        traditionalSearch()
-    }
-    chip(shortcuts, getString(R.string.agent_new)) { agentModel.newThread() }
-    chip(shortcuts, getString(R.string.agent_privacy)) { startActivity(Intent(this, LocalModelsActivity::class.java)) }
+    val scroll = frame(getString(R.string.agent_title),true,false){traditionalSearch()}
+    chatWasReady=chatReady()
+    if(chatWasReady) topAction("新对话"){agentModel.newThread()}
     val messages = col(content).apply { tag="agent_messages" }
     // 将输入区插到滚动区和底栏之间；消息变化不重建页面或移动输入框。
     val composer = row().apply { setPadding(0, dp(10), 0, dp(8)); gravity = Gravity.BOTTOM }
@@ -47,6 +42,13 @@ internal fun MainActivity.search() {
         override fun afterTextChanged(s: android.text.Editable?) = Unit
         override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { agentModel.draft(s.toString()) }
     })
+    if(!chatReady()){
+        composer.visibility=android.view.View.GONE
+        gap(content,14)
+        primary(content,"前往智能搜索与对话设置"){
+            startActivity(Intent(this,LocalModelsActivity::class.java))
+        }
+    }
     val restoreY=agentModel.scrollOffset
     scroll.setOnScrollChangeListener { _,_,y,_,_ -> agentModel.scrollOffset=y }
     var gesture=0L
@@ -74,10 +76,8 @@ internal fun MainActivity.search() {
             gap(messages, 36)
             txt(messages, getString(R.string.agent_welcome), 23, true)
             gap(messages, 12)
-            txt(messages, getString(R.string.agent_intro), 14, false, muted)
-            subtle(messages, getString(R.string.agent_sample)) {
-                input.setText(getString(R.string.agent_sample)); input.setSelection(input.length())
-            }
+            txt(messages, if(chatWasReady)getString(R.string.agent_intro) else "开启照片描述与对话后，就可以根据照片和日记提问。普通搜索随时可用。", 14, false, muted)
+
         }
         state.lines.forEachIndexed { index,message ->
             if(rows[message.key]?.first==message)return@forEachIndexed
@@ -133,7 +133,7 @@ private fun MainActivity.openAgentSource(ref: EvidenceRef) {
                 !it.hidden && localAi.memories.readable(it) && localAi.memories.revision(it) == ref.revision }
         }
         if(item == null) { toast(getString(R.string.agent_source_changed)); agentModel.revalidate() }
-        else detail(item.id, back = { search() })
+        else detail(item.id, back = { agentChat() })
     }
 }
 

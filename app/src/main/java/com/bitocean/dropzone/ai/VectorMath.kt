@@ -14,6 +14,20 @@ internal object VectorMath {
         require(left.size == right.size)
         return left.indices.sumOf { left[it].toDouble() * right[it] }
     }
+    /** 一次遍历候选向量，批量得到它与各查询向量的最高相似度。 */
+    fun bestSimilarities(candidates: List<FloatArray>, queries: List<FloatArray>): DoubleArray {
+        require(candidates.isNotEmpty() && queries.isNotEmpty())
+        val dimension = queries.first().size
+        require(candidates.all { it.size == dimension } && queries.all { it.size == dimension })
+        val best = DoubleArray(queries.size) { Double.NEGATIVE_INFINITY }
+        for (candidate in candidates) {
+            for (index in queries.indices) {
+                val score = cosine(candidate, queries[index])
+                if (score > best[index]) best[index] = score
+            }
+        }
+        return best
+    }
     /** 每一路先按资料编号去重，避免长文的多个分块挤占融合排名。 */
     fun fuse(routes: List<List<Long>>, limit: Int = AiSearchConfig.RrfLimit,
              reciprocalRankBase: Int = AiSearchConfig.RrfK): List<Long> {

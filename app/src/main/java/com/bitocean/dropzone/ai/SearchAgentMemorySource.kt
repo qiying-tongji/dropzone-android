@@ -10,8 +10,11 @@ internal class SearchAgentMemorySource(private val search:SearchOperations,priva
     override suspend fun search(query:AgentQuery,scope:AgentScope):List<AgentEvidence> {
         val day=query.date?.let(LocalDate::parse)
         val result=search.search(SearchRequest(query.text,dates=day?.let{it..it},ignoreParsedDate=day!=null))
-        val selected=CandidatePolicy.select(result.hits.map { ScoredCandidate(it.item.id,result.ai?.scores?.get(it.item.id) ?: 1.0,
-            result.ai?.duplicateKeys?.get(it.item.id).orEmpty()) })
+        val selected=CandidatePolicy.select(result.hits.map {
+            val score=result.ai?.scores?.get(it.item.id) ?: 1.0
+            ScoredCandidate(it.item.id,score,result.ai?.duplicateKeys?.get(it.item.id).orEmpty(),
+                result.ai?.ranks?.get(it.item.id) ?: score)
+        })
         return result.hits.filter { it.item.id in selected }.map { it.item }.filter {
             eligible(it,scope) && (query.source == null || query.source in sourceKeys(it))
         }.map { item ->

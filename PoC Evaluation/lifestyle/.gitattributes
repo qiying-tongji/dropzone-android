@@ -1,0 +1,4 @@
+# 保留清单和题目的原始字节，跨平台复现同一评测指纹。
+manifest.csv -text
+*.json -text
+synthetic/*.jpg binary

@@ -1,0 +1,559 @@
+[
+  {
+    "id": "Q01",
+    "group": "single",
+    "text": "披萨",
+    "split": "dev"
+  },
+  {
+    "id": "Q02",
+    "group": "single",
+    "text": "蛋糕",
+    "split": "test"
+  },
+  {
+    "id": "Q03",
+    "group": "single",
+    "text": "三明治",
+    "split": "test"
+  },
+  {
+    "id": "Q04",
+    "group": "single",
+    "text": "香蕉",
+    "split": "test"
+  },
+  {
+    "id": "Q05",
+    "group": "single",
+    "text": "甜甜圈",
+    "split": "test"
+  },
+  {
+    "id": "Q06",
+    "group": "single",
+    "text": "猫",
+    "split": "dev"
+  },
+  {
+    "id": "Q07",
+    "group": "single",
+    "text": "狗",
+    "split": "test"
+  },
+  {
+    "id": "Q08",
+    "group": "single",
+    "text": "马",
+    "split": "test"
+  },
+  {
+    "id": "Q09",
+    "group": "single",
+    "text": "鸟",
+    "split": "test"
+  },
+  {
+    "id": "Q10",
+    "group": "single",
+    "text": "牛",
+    "split": "test"
+  },
+  {
+    "id": "Q11",
+    "group": "single",
+    "text": "自行车",
+    "split": "dev"
+  },
+  {
+    "id": "Q12",
+    "group": "single",
+    "text": "汽车",
+    "split": "test"
+  },
+  {
+    "id": "Q13",
+    "group": "single",
+    "text": "公交车",
+    "split": "test"
+  },
+  {
+    "id": "Q14",
+    "group": "single",
+    "text": "火车",
+    "split": "test"
+  },
+  {
+    "id": "Q15",
+    "group": "single",
+    "text": "船",
+    "split": "test"
+  },
+  {
+    "id": "Q16",
+    "group": "single",
+    "text": "笔记本电脑",
+    "split": "dev"
+  },
+  {
+    "id": "Q17",
+    "group": "single",
+    "text": "雨伞",
+    "split": "test"
+  },
+  {
+    "id": "Q18",
+    "group": "single",
+    "text": "书",
+    "split": "test"
+  },
+  {
+    "id": "Q19",
+    "group": "single",
+    "text": "滑板",
+    "split": "test"
+  },
+  {
+    "id": "Q20",
+    "group": "single",
+    "text": "行李箱",
+    "split": "test"
+  },
+  {
+    "id": "Q21",
+    "group": "pair",
+    "text": "找出同时有人和自行车的照片",
+    "split": "dev"
+  },
+  {
+    "id": "Q22",
+    "group": "pair",
+    "text": "找出同时有人和狗的照片",
+    "split": "test"
+  },
+  {
+    "id": "Q23",
+    "group": "pair",
+    "text": "找出同时有人和马的照片",
+    "split": "test"
+  },
+  {
+    "id": "Q24",
+    "group": "pair",
+    "text": "找出同时有人和滑板的照片",
+    "split": "test"
+  },
+  {
+    "id": "Q25",
+    "group": "pair",
+    "text": "找出同时有人和冲浪板的照片",
+    "split": "test"
+  },
+  {
+    "id": "Q26",
+    "group": "pair",
+    "text": "找出同时有人和雨伞的照片",
+    "split": "dev"
+  },
+  {
+    "id": "Q27",
+    "group": "pair",
+    "text": "找出同时有人和公交车的照片",
+    "split": "test"
+  },
+  {
+    "id": "Q28",
+    "group": "pair",
+    "text": "找出同时有人和火车的照片",
+    "split": "test"
+  },
+  {
+    "id": "Q29",
+    "group": "pair",
+    "text": "找出同时有人和船的照片",
+    "split": "test"
+  },
+  {
+    "id": "Q30",
+    "group": "pair",
+    "text": "笔记本电脑和书同时出现",
+    "split": "test"
+  },
+  {
+    "id": "Q31",
+    "group": "exclude",
+    "text": "有狗但没有人",
+    "split": "dev"
+  },
+  {
+    "id": "Q32",
+    "group": "exclude",
+    "text": "有汽车但没有公交车",
+    "split": "test"
+  },
+  {
+    "id": "Q33",
+    "group": "exclude",
+    "text": "有自行车但没有汽车",
+    "split": "test"
+  },
+  {
+    "id": "Q34",
+    "group": "exclude",
+    "text": "有披萨但没有人",
+    "split": "test"
+  },
+  {
+    "id": "Q35",
+    "group": "exclude",
+    "text": "有猫但没有笔记本电脑",
+    "split": "test"
+  },
+  {
+    "id": "Q36",
+    "group": "absent",
+    "text": "月球上的咖啡馆",
+    "split": "dev"
+  },
+  {
+    "id": "Q37",
+    "group": "absent",
+    "text": "穿宇航服骑自行车的小狗",
+    "split": "test"
+  },
+  {
+    "id": "Q38",
+    "group": "absent",
+    "text": "水下弹钢琴的人",
+    "split": "test"
+  },
+  {
+    "id": "Q39",
+    "group": "absent",
+    "text": "雪山上的红色冰箱",
+    "split": "test"
+  },
+  {
+    "id": "Q40",
+    "group": "absent",
+    "text": "紫色大象在打网球",
+    "split": "test"
+  },
+  {
+    "id": "Q41",
+    "group": "keyword",
+    "text": "青禾小组",
+    "split": "dev"
+  },
+  {
+    "id": "Q42",
+    "group": "keyword",
+    "text": "星桥社团",
+    "split": "test"
+  },
+  {
+    "id": "Q43",
+    "group": "keyword",
+    "text": "桂花奶茶",
+    "split": "test"
+  },
+  {
+    "id": "Q44",
+    "group": "keyword",
+    "text": "青柠果茶",
+    "split": "test"
+  },
+  {
+    "id": "Q45",
+    "group": "keyword",
+    "text": "松月一日游",
+    "split": "test"
+  },
+  {
+    "id": "Q46",
+    "group": "keyword",
+    "text": "GridNote",
+    "split": "dev"
+  },
+  {
+    "id": "Q47",
+    "group": "keyword",
+    "text": "ColorDeck",
+    "split": "test"
+  },
+  {
+    "id": "Q48",
+    "group": "keyword",
+    "text": "星桥骑行攻略",
+    "split": "test"
+  },
+  {
+    "id": "Q49",
+    "group": "keyword",
+    "text": "青禾电动车维修",
+    "split": "test"
+  },
+  {
+    "id": "Q50",
+    "group": "keyword",
+    "text": "云谷电动车维修",
+    "split": "test"
+  },
+  {
+    "id": "Q51",
+    "group": "keyword",
+    "text": "青禾银行",
+    "split": "dev"
+  },
+  {
+    "id": "Q52",
+    "group": "keyword",
+    "text": "松月学院",
+    "split": "test"
+  },
+  {
+    "id": "Q53",
+    "group": "keyword",
+    "text": "澄江电影节",
+    "split": "test"
+  },
+  {
+    "id": "Q54",
+    "group": "keyword",
+    "text": "星桥食堂",
+    "split": "test"
+  },
+  {
+    "id": "Q55",
+    "group": "keyword",
+    "text": "云谷摄影展",
+    "split": "test"
+  },
+  {
+    "id": "Q56",
+    "group": "event",
+    "text": "青禾春日市集的活动海报在哪里？",
+    "split": "dev"
+  },
+  {
+    "id": "Q57",
+    "group": "followup",
+    "text": "这张海报上的活动时间和地点是什么？",
+    "split": "dev",
+    "parent": "Q56"
+  },
+  {
+    "id": "Q58",
+    "group": "event",
+    "text": "星桥音乐节的活动海报在哪里？",
+    "split": "test"
+  },
+  {
+    "id": "Q59",
+    "group": "followup",
+    "text": "这张海报上的活动时间和地点是什么？",
+    "split": "test",
+    "parent": "Q58"
+  },
+  {
+    "id": "Q60",
+    "group": "event",
+    "text": "松月读书会的活动海报在哪里？",
+    "split": "test"
+  },
+  {
+    "id": "Q61",
+    "group": "followup",
+    "text": "这张海报上的活动时间和地点是什么？",
+    "split": "test",
+    "parent": "Q60"
+  },
+  {
+    "id": "Q62",
+    "group": "event",
+    "text": "澄江电影节的活动海报在哪里？",
+    "split": "test"
+  },
+  {
+    "id": "Q63",
+    "group": "followup",
+    "text": "这张海报上的活动时间和地点是什么？",
+    "split": "test",
+    "parent": "Q62"
+  },
+  {
+    "id": "Q64",
+    "group": "event",
+    "text": "云谷摄影展的活动海报在哪里？",
+    "split": "test"
+  },
+  {
+    "id": "Q65",
+    "group": "followup",
+    "text": "这张海报上的活动时间和地点是什么？",
+    "split": "test",
+    "parent": "Q64"
+  },
+  {
+    "id": "C022",
+    "text": "有自行车但没有人",
+    "group": "contrast",
+    "split": "test"
+  },
+  {
+    "id": "C031",
+    "text": "汽车和公交车同时出现",
+    "group": "contrast",
+    "split": "test"
+  },
+  {
+    "id": "C041",
+    "text": "猫和笔记本电脑同时出现",
+    "group": "contrast",
+    "split": "test"
+  },
+  {
+    "id": "C052",
+    "text": "有笔记本电脑但没有书",
+    "group": "contrast",
+    "split": "test"
+  },
+  {
+    "id": "C061",
+    "text": "披萨和人同时出现",
+    "group": "contrast",
+    "split": "test"
+  },
+  {
+    "id": "C072",
+    "text": "有火车但没有人",
+    "group": "contrast",
+    "split": "test"
+  },
+  {
+    "id": "C082",
+    "text": "有雨伞但没有人",
+    "group": "contrast",
+    "split": "test"
+  },
+  {
+    "id": "C092",
+    "text": "有滑板但没有人",
+    "group": "contrast",
+    "split": "test"
+  },
+  {
+    "id": "C100",
+    "text": "冲浪板",
+    "group": "contrast",
+    "split": "test"
+  },
+  {
+    "id": "C102",
+    "text": "有冲浪板但没有人",
+    "group": "contrast",
+    "split": "test"
+  },
+  {
+    "id": "C111",
+    "text": "自行车和汽车同时出现",
+    "group": "contrast",
+    "split": "test"
+  },
+  {
+    "id": "C121",
+    "text": "在水中游动的鸟",
+    "group": "contrast",
+    "split": "test"
+  },
+  {
+    "id": "C122",
+    "text": "有鸟但鸟没有在水中游动",
+    "group": "contrast",
+    "split": "test"
+  },
+  {
+    "id": "C132",
+    "text": "有马但没有人",
+    "group": "contrast",
+    "split": "test"
+  },
+  {
+    "id": "C142",
+    "text": "有公交车但没有人",
+    "group": "contrast",
+    "split": "test"
+  },
+  {
+    "id": "C152",
+    "text": "有船但没有人",
+    "group": "contrast",
+    "split": "test"
+  },
+  {
+    "id": "F01",
+    "text": "桂花奶茶的取餐号是多少？",
+    "group": "fact",
+    "split": "test"
+  },
+  {
+    "id": "F02",
+    "text": "青禾电动车维修的电话是什么？",
+    "group": "fact",
+    "split": "test"
+  },
+  {
+    "id": "F03",
+    "text": "云谷电动车维修的电话是什么？",
+    "group": "fact",
+    "split": "test"
+  },
+  {
+    "id": "F04",
+    "text": "青禾银行几点停止营业？",
+    "group": "fact",
+    "split": "test"
+  },
+  {
+    "id": "F05",
+    "text": "松月学院体测在哪里考试？",
+    "group": "fact",
+    "split": "test"
+  },
+  {
+    "id": "F06",
+    "text": "星桥食堂的桌号是多少？",
+    "group": "fact",
+    "split": "test"
+  },
+  {
+    "id": "N01",
+    "text": "有猫和狗一起玩耍的照片吗？",
+    "group": "absent",
+    "split": "test"
+  },
+  {
+    "id": "N02",
+    "text": "有没有骑自行车遛狗的照片？",
+    "group": "absent",
+    "split": "test"
+  },
+  {
+    "id": "N03",
+    "text": "青禾银行周日营业到几点？",
+    "group": "absent",
+    "split": "test"
+  },
+  {
+    "id": "N04",
+    "text": "找出星桥食堂18号桌的点餐码",
+    "group": "absent",
+    "split": "test"
+  },
+  {
+    "id": "N05",
+    "text": "松月读书会有提供停车场位置吗？",
+    "group": "absent",
+    "split": "test"
+  }
+]

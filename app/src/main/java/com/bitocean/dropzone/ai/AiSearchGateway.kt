@@ -18,7 +18,10 @@ internal class AiSearchGateway(
     private val readable:(Memory)->Boolean,
     private val imageFingerprint:(Memory)->String,
     private val schedule:(Boolean)->Unit,
-    private val prioritize:(List<Long>)->Unit = {}
+    private val prioritize:(List<Long>)->Unit = {},
+    // 允许隔离评测逐项关闭召回通道。正式入口默认同时使用图文与条件重排。
+    private val onlyModality:String? = null,
+    private val enableRerank:Boolean = true
 ) {
     constructor(feature:AiFeature):this(
         {feature.enabled},
@@ -62,7 +65,8 @@ internal class AiSearchGateway(
         val queryEncodeNanos=System.nanoTime()-queryStart
         val scoreStart=System.nanoTime()
         val vectors=index.vectors().filter { vector ->
-            allowed[vector.id]?.item?.let { SearchDocumentBuilder.revision(it)==vector.revision } == true
+            (onlyModality == null || vector.modality == onlyModality) &&
+                allowed[vector.id]?.item?.let { SearchDocumentBuilder.revision(it)==vector.revision } == true
         }
         val imageRanks=SemanticRanking.rank(vectors,fullQueryVector,"image")
         val textRanks=SemanticRanking.rank(vectors,fullQueryVector,"text")
@@ -82,11 +86,12 @@ internal class AiSearchGateway(
         val confidence=fused.associateWith { id -> if(id in originals || id in descriptionHits) 1.0 else maxOf(imageRanks[id] ?: 0.0,textRanks[id] ?: 0.0) }
         val scoreNanos=System.nanoTime()-scoreStart
         val conditionStart=System.nanoTime()
-        val conditionVectors=if(parsedConditions.rerank && fused.isNotEmpty()) parsedConditions.conditions.associateWith { queryVector(it) } else emptyMap()
-        val exclusionVectors=if(parsedConditions.rerank && fused.isNotEmpty()) parsedConditions.exclusions.associateWith { queryVector(it) } else emptyMap()
+        val rerank = enableRerank && parsedConditions.rerank && fused.isNotEmpty()
+        val conditionVectors=if(rerank) parsedConditions.conditions.associateWith { queryVector(it) } else emptyMap()
+        val exclusionVectors=if(rerank) parsedConditions.exclusions.associateWith { queryVector(it) } else emptyMap()
         val conditionEncodeNanos=System.nanoTime()-conditionStart
         val rerankStart=System.nanoTime()
-        val ranked=if(parsedConditions.rerank && fused.isNotEmpty()) {
+        val ranked=if(rerank) {
             QueryReranker.score(parsedConditions,confidence,vectorById,conditionVectors,exclusionVectors)
         } else confidence
         // 关键词/已有描述命中保持原有优先顺序，避免重排把它们压到 AI 候选之后。

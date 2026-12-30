@@ -1,5 +1,7 @@
 # PoC Evaluation
 
+按环境与实验编号查阅 [实验总览](../experiments/README.md)。本目录保留历史材料和固定输入，供现有统计脚本直接引用。
+
 - [POC_EVALUATION.md](POC_EVALUATION.md) 为实验主报告，包含设计、结果与验收对照。
 - `data/` 保存固定样本清单、原始排名与耗时、人工复核评分及汇总 JSON。
 - `data/counterexample-baseline8.jsonl`、`counterexample-optimized8-run1.jsonl` 和 `counterexample-optimized8-run2.jsonl` 保存当前 EmbeddingGemma 8 条反例对照的模拟器原始查询和阶段计时；结论见主报告 §8。

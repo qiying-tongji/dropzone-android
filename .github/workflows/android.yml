@@ -14,6 +14,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  experiments:
+    name: 离线实验与历史结果回归
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/poc/lifestyle/requirements.txt
+      - name: 核对公开题库、评分分母及历史对照
+        run: python scripts/poc/check_experiments.py
+
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 35

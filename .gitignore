@@ -78,3 +78,6 @@ node_modules/
 # PoC 本地完整证据包和编辑器缓存
 /PoC Evaluation/local-archive/
 /.vs/
+# 生活化评测的用户原始截图与私有标注
+/PoC Evaluation/lifestyle/real/
+/PoC Evaluation/lifestyle/private/

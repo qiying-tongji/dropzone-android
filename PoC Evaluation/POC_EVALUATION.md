@@ -230,14 +230,15 @@ Corel 样本中 928/1,000 张产生基础标签，72 张在 0.6 阈值下无标�
 设备、构建和安装步骤见 [Android 运行说明](../ANDROID_POC_RUNBOOK.md)。在项目根目录按以下步骤准备固定样本。图片目录需先按仓库来源下载并解压。
 
 ~~~powershell
-python scripts/poc/sample_corel.py D:\DropZone\test-images\corel-download\extracted\corel-10k-dataset-main\dataset --seed 20261219 --output "PoC Evaluation/data/manifest.csv"
-python scripts/poc/package_corel.py "PoC Evaluation/data/manifest.csv" --root D:\DropZone\test-images\corel-download\extracted\corel-10k-dataset-main\dataset --output test-images/corel-poc/corel-input.zip
+$corel = 'test-images/corel-download/extracted/corel-10k-dataset-main/dataset'
+python scripts/poc/sample_corel.py $corel --seed 20261219 --output "PoC Evaluation/data/manifest.csv"
+python scripts/poc/package_corel.py "PoC Evaluation/data/manifest.csv" --root $corel --output test-images/corel-poc/corel-input.zip
 ~~~
 
 将 ZIP 和固定查询复制到调试应用私有目录。以下设备号和工具路径对应本次模拟器。
 
 ~~~powershell
-$adb = 'D:\Android\Sdk\platform-tools\adb.exe'
+$adb = (Get-Command adb).Source
 & $adb -s emulator-5554 push test-images/corel-poc/corel-input.zip /data/local/tmp/dropzone-corel-input.zip
 & $adb -s emulator-5554 shell run-as com.bitocean.dropzone cp /data/local/tmp/dropzone-corel-input.zip files/corel-input.zip
 & $adb -s emulator-5554 push scripts/poc/corel_manual_queries.json /data/local/tmp/corel-manual-queries.json
@@ -252,7 +253,7 @@ $adb = 'D:\Android\Sdk\platform-tools\adb.exe'
 python scripts/poc/summarize_corel.py "PoC Evaluation/data/android-results.jsonl" --output "PoC Evaluation/data/summary.json"
 python scripts/poc/summarize_manual_corel.py
 python scripts/poc/summarize_clip_comparison.py
-python scripts/poc/render_clip_comparison.py
+python scripts/poc/render_ppt_charts.py
 python scripts/poc/write_independent_report.py "PoC Evaluation/data/human-review.csv"
 python scripts/poc/summarize_mixed.py
 python scripts/poc/summarize_page_latency.py

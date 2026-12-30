@@ -1,5 +1,7 @@
 # DropZone
 
+[实验总览与真机复现步骤](experiments/README.md) · [评测数据说明](PoC%20Evaluation/lifestyle/README.md)
+
 DropZone 是一个本地优先的 Android 个人记忆库。把照片、链接、文字和日记关联到事件，再按日期、标签、文字或画面查找。
 
 ## 功能与限制

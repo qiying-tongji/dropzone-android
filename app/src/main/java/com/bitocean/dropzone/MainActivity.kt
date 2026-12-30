@@ -223,7 +223,7 @@ class MainActivity : ComponentActivity() {
  // 页面可见时监听媒体库变化，与停止时注销配对。
  override fun onStart(){
   super.onStart()
-  if (searchRenderer != null && !searchModel.state.value.request.landing) searchModel.activate()
+  if (searchRenderer != null && !searchModel.state.value.request.landing) activateSearch()
   if (agentRenderer != null) agentModel.revalidate()
   if (detailRenderer != null) detailModel.state.value.id?.let(detailModel::load)
   runCatching{contentResolver.registerContentObserver(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,true,albumObserver)}

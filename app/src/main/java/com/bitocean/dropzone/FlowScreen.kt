@@ -23,7 +23,7 @@ internal fun MainActivity.flow() {
     action("提醒"){reminderList()}
 
     gap(content,14)
-    if(prefs.getBoolean("review",true)) anniversaryCard(items)
+    anniversaryCard(items)
     settingRow("年度回顾","按年份浏览照片和往事"){annualReview()}
     settingRow("我的主题","把多次旅行、演出等事件放在一起"){memorySands()}
     val entries=items.storyEntries()

@@ -52,13 +52,13 @@ internal fun MainActivity.receive(intent:Intent){
    val subject=intent.getStringExtra(Intent.EXTRA_SUBJECT)
    performData({ importRepository.saveSharedText(text,subject) })
   }
-  if(intent.type?.startsWith("image/")==true){
+  if(intent.type?.startsWith("image/",ignoreCase=true)==true){
    @Suppress("DEPRECATION")
    val extra=if(intent.action==Intent.ACTION_SEND_MULTIPLE)intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM).orEmpty()
     else listOfNotNull(intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM))
    val clip=intent.clipData?.let{data->(0 until data.itemCount).mapNotNull{data.getItemAt(it).uri}}.orEmpty()
    val images=(clip+extra).distinct()
-   if(images.isEmpty())toast(getString(R.string.import_screen_text_027)) else importPhotos(images,true)
+   if(images.isEmpty())toast(getString(R.string.import_screen_text_027)) else { importPhotos(images,true); importPage(); return }
   }
   home()
  }

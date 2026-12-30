@@ -28,7 +28,8 @@ internal class PhotoLibrary(private val context:Context,private val store:Store)
  fun partialPermission():Boolean=Build.VERSION.SDK_INT>=34&&granted(permission.READ_MEDIA_VISUAL_USER_SELECTED)
  private fun granted(name:String)=context.checkSelfPermission(name)==PackageManager.PERMISSION_GRANTED
  fun albumActive()=preferences.getBoolean("album",false)&&fullPermission()
- fun manualGrants():Set<String> = resolver.persistedUriPermissions.filter{it.isReadPermission}.mapTo(mutableSetOf()){it.uri.toString()}
+ private val sharedImages = SharedImages(context)
+ fun manualGrants():Set<String> = resolver.persistedUriPermissions.filter{it.isReadPermission}.mapTo(mutableSetOf()){it.uri.toString()}.also(sharedImages::addTo)
 
  fun accessible(item:Memory,grants:Set<String> = manualGrants(),includeUnavailable:Boolean=false):Boolean{
   if(item.kind!="photo")return true
@@ -53,7 +54,17 @@ internal class PhotoLibrary(private val context:Context,private val store:Store)
   }.getOrDefault(false)
   val media=mediaIdentity(uri)
   if(!persisted){
-   if(!fromShare||!albumActive()||media==null||!readable(media))return null
+   if(!fromShare)return null
+   if(!albumActive()||media==null||!readable(media)){
+    val local=sharedImages.copy(uri).toString()
+    try {
+     val today=LocalDate.now().toString()
+     val taken=takenDate(uri)
+     return store.savePhoto(local,media?.toString().orEmpty(),displayName(uri)?:"照片 $today",taken?:today,false,takenDate=taken)
+    } finally {
+     releaseUnused(local)
+    }
+   }
    return synchronized(Store.photoLock){
     if(!albumActive())null else {
      val taken=takenDate(media)
@@ -123,6 +134,7 @@ internal class PhotoLibrary(private val context:Context,private val store:Store)
  // 仅释放已无引用的持久授权。
  fun releaseUnused(uri:String){
   if(uri.isNotBlank()&&!store.usesManualUri(uri)){
+   if(sharedImages.release(Uri.parse(uri)))return
    runCatching{resolver.releasePersistableUriPermission(Uri.parse(uri),readFlag)}
   }
  }

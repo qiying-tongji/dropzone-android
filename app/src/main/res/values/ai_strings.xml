@@ -28,6 +28,6 @@
     <string name="ai_present">已就绪</string>
     <string name="ai_missing">准备中</string>
     <string name="ai_operation_failed">操作未完成：%1$s</string>
-    <string name="ai_search_running">文字结果已就绪，正在本地语义检索…</string>
+    <string name="ai_search_running">正在查找更多相关内容…</string>
     <string name="ai_back">返回</string>
 </resources>

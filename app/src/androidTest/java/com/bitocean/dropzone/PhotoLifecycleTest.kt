@@ -17,6 +17,45 @@ class PhotoLifecycleTest {
         try { Store(context).use { block(context,it) } } finally { context.clean() }
     }
 
+    @Test fun temporaryShareSurvivesSourceRemoval() = isolated { context, store ->
+        val resolver = context.contentResolver
+        val source = requireNotNull(resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+            ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, "dropzone-test-"+java.util.UUID.randomUUID()+".png")
+                put(MediaStore.MediaColumns.MIME_TYPE, "image/png")
+                put(MediaStore.MediaColumns.IS_PENDING, 1)
+            }))
+        val photos = PhotoLibrary(context, store)
+        var removed = false
+        var local = ""
+        try {
+            val sample = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888)
+            for (x in 0..15) sample.setPixel(x, 0, kotlin.random.Random.nextInt() or 0xff000000.toInt())
+            requireNotNull(resolver.openOutputStream(source)).use {
+                check(sample.compress(Bitmap.CompressFormat.PNG, 100, it))
+            }
+            val id = requireNotNull(photos.addManual(source, true))
+            val item = requireNotNull(store.get(id))
+            local = item.manualUri
+            check(local.startsWith("content://"+context.packageName+".sharedimages/"))
+            check(photos.addManual(source, true) == id)
+            check(resolver.delete(source, null, null) == 1)
+            removed = true
+            photos.releaseUnused(local)
+            val fresh = PhotoLibrary(context, store)
+            check(fresh.accessible(item))
+            requireNotNull(resolver.openInputStream(Uri.parse(local))).use {
+                check(sample.sameAs(android.graphics.BitmapFactory.decodeStream(it)))
+            }
+            store.remove(id)
+            fresh.releaseUnused(local)
+            check(!fresh.readable(Uri.parse(local)))
+        } finally {
+            if(!removed) resolver.delete(source, null, null)
+            if(local.isNotBlank()) SharedImages(context).release(Uri.parse(local))
+        }
+    }
+
     @Test fun noGrantNoScan() = isolated { context,store ->
         val denied=object:ContextWrapper(context) {
             override fun checkSelfPermission(permission:String)=PackageManager.PERMISSION_DENIED

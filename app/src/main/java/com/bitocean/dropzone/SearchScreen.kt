@@ -17,8 +17,14 @@ private val kinds = mapOf("全部" to null, "照片" to "photo", "链接" to "li
 
 internal fun MainActivity.chatReady() = localAi.chatReady
 
+internal fun MainActivity.activateSearch() {
+    val enhanced = searchModel.state.value.request.text.isNotBlank() && localAi.enabled &&
+        localAi.runtime.present(com.bitocean.dropzone.ai.ModelKind.Embedding)
+    searchModel.useSearch(if (enhanced) appContainer.searchService else appContainer.traditionalSearchService, enhanced)
+    searchModel.activate()
+}
+
 internal fun MainActivity.search() {
-    searchModel.useSearch(appContainer.traditionalSearchService,false)
     traditionalSearch()
 }
 
@@ -145,21 +151,12 @@ internal fun MainActivity.traditionalSearch(restoreOffset: Int = 0, restoreCount
   if(dates!=null || request.tag.isNotBlank()) {
       subtle(content,"清除日期和标签筛选"){searchModel.filters(null,"");traditionalSearch()}
   }
-  if(request.text.isNotBlank() && localAi.enabled && localAi.runtime.present(com.bitocean.dropzone.ai.ModelKind.Embedding)){
-      content.addView(CheckBox(this).apply {
-          text="按意思查找相关内容";setTextColor(navy);isChecked=searchModel.semantic
-          setOnCheckedChangeListener { _,enabled ->
-              searchModel.useSearch(if(enabled)appContainer.searchService else appContainer.traditionalSearchService,enabled)
-              traditionalSearch()
-          }
-      })
-  }
     val results = col(content)
     // 宿主统一管理生命周期订阅，页面只绑定当前视图。
     val binding=SearchResultsBinding(this,results)
     searchRenderer = { current -> binding.render(current) }
     searchRenderer?.invoke(searchModel.state.value)
-    if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) searchModel.activate()
+    if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) activateSearch()
 }
 
 // 结果容器与适配器随页面创建一次；状态变化通过 DiffUtil 更新行。
@@ -198,14 +195,6 @@ private class SearchResultsBinding(private val activity:MainActivity,parent:Line
             }
         }
         state.message?.let { txt(header,it,13,false,muted) }
-        result?.ai?.let {
-            txt(header,it.message,12,false,muted)
-            if (it.message.contains("未导入") || it.message.contains("未开启")) {
-                subtle(header,"打开智能搜索设置") {
-                    startActivity(android.content.Intent(this, com.bitocean.dropzone.ai.LocalModelsActivity::class.java))
-                }
-            }
-        }
         list.view.visibility=if(state.result!=null && !state.request.landing)android.view.View.VISIBLE else android.view.View.GONE
         when(state.phase) {
             SearchPhase.Loading -> {

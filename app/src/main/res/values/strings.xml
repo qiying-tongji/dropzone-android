@@ -137,7 +137,7 @@
     <string name="import_screen_text_030">已添加 %1$d 张，%2$d 张需从照片库重选</string>
     <string name="import_screen_text_031" formatted="false">没有可用的相机应用</string>
     <string name="import_screen_text_032" formatted="false">从其他应用保存</string>
-    <string name="import_screen_text_033" formatted="false">在浏览器、相册或聊天中点“分享”，然后选择 DropZone。链接和文字会立即保存。照片若只有临时读取权限，会提示从系统照片库重选。</string>
+    <string name="import_screen_text_033" formatted="false">在浏览器、相册或聊天中点“分享”，然后选择 DropZone。链接和文字会立即保存。若照片只有临时读取权限，会在应用内保存副本，不会修改手机原图。</string>
     <string name="import_screen_text_034" formatted="false">知道了</string>
     <string name="library_screen_text_001" formatted="false">＋ 添加</string>
     <string name="library_screen_text_002" formatted="false">全部记忆</string>

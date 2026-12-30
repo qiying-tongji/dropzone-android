@@ -98,8 +98,8 @@ internal class SearchService(
                 hits=localHits
                 warning=if ((error as? com.bitocean.dropzone.ai.AiStageException)?.failure?.code ==
                     com.bitocean.dropzone.ai.DeviceAiPolicy.TEMPORARY)
-                    "当前可用内存不足，已保留文字搜索结果。释放内存后可重试语义搜索。"
-                else "本地 AI 暂不可用，保留文字结果；可在模型设置中检查"
+                    "内存暂时不足，已显示关键词结果"
+                else "智能搜索暂时不可用，已显示关键词结果"
             }
         }
         currentCoroutineContext().ensureActive()

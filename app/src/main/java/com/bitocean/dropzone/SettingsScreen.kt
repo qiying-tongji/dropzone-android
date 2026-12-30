@@ -127,10 +127,6 @@ internal fun MainActivity.settings(){
     }
     option(search,"智能搜索与对话",if(localAi.enabled)"已开启智能搜索" else "用一句话描述你想找的照片"){modelSettings()}
 
-    option(group("记忆回顾"),"那年今日","在记忆流沙中回顾往年的今天",prefs.getBoolean("review",true)){
-        prefs.edit().putBoolean("review",!prefs.getBoolean("review",true)).apply()
-        settings()
-    }
     val data=group("数据与隐私")
     option(data,"最近删除","${uiData.trashCount} 项 · 保留 30 天"){trashPage()}
     option(data,"存储与数据管理"){storageSettings()}

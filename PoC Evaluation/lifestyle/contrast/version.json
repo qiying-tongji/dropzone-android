@@ -1,0 +1,28 @@
+{
+  "reviewed": [
+    "Q07",
+    "Q22",
+    "Q31",
+    "Q19",
+    "Q24",
+    "Q25",
+    "Q34",
+    "Q35",
+    "Q36",
+    "Q37",
+    "Q38",
+    "Q39",
+    "Q40",
+    "N01",
+    "N02",
+    "N03",
+    "N04",
+    "N05"
+  ],
+  "files": {
+    "ground_truth.json": "c456ca7d786c47b60f7d9236b448135e19d784857afdfd28cdce0d2abd253596",
+    "manifest.csv": "20497633b3c4e36aa46175f420c43dfcf0e70d92f93a9327fcee06228b3a79f2",
+    "pairs.json": "91452ef20a8b78da78e2c5de772220ec1b9ef5753ca5f04bd344ec2a95afb5e6",
+    "queries.json": "0912766a33418cea76856977c5a7b48220b300f64218e2d6be88a16bd8f28956"
+  }
+}

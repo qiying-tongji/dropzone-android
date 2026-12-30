@@ -1,0 +1,18 @@
+// 离线实验仅加载主机单测的 Kotlin 运行库和工程编译产物，不改变 APK。
+gradle.projectsEvaluated {
+    def app = gradle.rootProject.project(':app')
+    app.tasks.register('edgeExperiments', Exec) {
+        dependsOn ':app:compileDebugUnitTestKotlin'
+        def outDir = gradle.rootProject.file('dev/experiments/edge')
+        workingDir outDir
+        doFirst {
+            outDir.mkdirs()
+            def lib = app.tasks.getByName('testDebugUnitTest').classpath.filter { it.name.startsWith('kotlin-stdlib') }
+            def classes = app.layout.buildDirectory.dir('intermediates/built_in_kotlinc').get().asFile
+            def cp = app.files(new File(classes,'debug/compileDebugKotlin/classes'),
+                new File(classes,'debugUnitTest/compileDebugUnitTestKotlin/classes'),lib)
+            def program = app.hasProperty('routesOnly') ? 'RouteBench.java' : 'EdgeBench.java'
+            commandLine 'java', '-Xmx1g', '-Dfile.encoding=UTF-8', '-cp', cp.asPath, gradle.rootProject.file('scripts/poc/edge/' + program).absolutePath
+        }
+    }
+}

@@ -1,0 +1,282 @@
+[
+  {
+    "split": "dev",
+    "group": "single",
+    "metric": "error",
+    "n": 4,
+    "value": 0.0
+  },
+  {
+    "split": "dev",
+    "group": "single",
+    "metric": "hit5",
+    "n": 4,
+    "value": 0.75
+  },
+  {
+    "split": "dev",
+    "group": "single",
+    "metric": "p5",
+    "n": 4,
+    "value": 0.35
+  },
+  {
+    "split": "dev",
+    "group": "single",
+    "metric": "recall5",
+    "n": 4,
+    "value": 0.2278
+  },
+  {
+    "split": "dev",
+    "group": "single",
+    "metric": "mrr5",
+    "n": 4,
+    "value": 0.4583
+  },
+  {
+    "split": "test",
+    "group": "single",
+    "metric": "error",
+    "n": 16,
+    "value": 0.0
+  },
+  {
+    "split": "test",
+    "group": "single",
+    "metric": "hit5",
+    "n": 16,
+    "value": 0.5
+  },
+  {
+    "split": "test",
+    "group": "single",
+    "metric": "p5",
+    "n": 16,
+    "value": 0.3375
+  },
+  {
+    "split": "test",
+    "group": "single",
+    "metric": "recall5",
+    "n": 16,
+    "value": 0.245
+  },
+  {
+    "split": "test",
+    "group": "single",
+    "metric": "mrr5",
+    "n": 16,
+    "value": 0.3594
+  },
+  {
+    "split": "dev",
+    "group": "pair",
+    "metric": "error",
+    "n": 2,
+    "value": 0.0
+  },
+  {
+    "split": "dev",
+    "group": "pair",
+    "metric": "hit5",
+    "n": 2,
+    "value": 0.0
+  },
+  {
+    "split": "dev",
+    "group": "pair",
+    "metric": "p5",
+    "n": 2,
+    "value": 0.0
+  },
+  {
+    "split": "dev",
+    "group": "pair",
+    "metric": "recall5",
+    "n": 2,
+    "value": 0.0
+  },
+  {
+    "split": "dev",
+    "group": "pair",
+    "metric": "mrr5",
+    "n": 2,
+    "value": 0.0
+  },
+  {
+    "split": "test",
+    "group": "pair",
+    "metric": "error",
+    "n": 8,
+    "value": 0.0
+  },
+  {
+    "split": "test",
+    "group": "pair",
+    "metric": "hit5",
+    "n": 8,
+    "value": 0.0
+  },
+  {
+    "split": "test",
+    "group": "pair",
+    "metric": "p5",
+    "n": 8,
+    "value": 0.0
+  },
+  {
+    "split": "test",
+    "group": "pair",
+    "metric": "recall5",
+    "n": 8,
+    "value": 0.0
+  },
+  {
+    "split": "test",
+    "group": "pair",
+    "metric": "mrr5",
+    "n": 8,
+    "value": 0.0
+  },
+  {
+    "split": "dev",
+    "group": "keyword",
+    "metric": "error",
+    "n": 3,
+    "value": 0.0
+  },
+  {
+    "split": "dev",
+    "group": "keyword",
+    "metric": "hit5",
+    "n": 3,
+    "value": 1.0
+  },
+  {
+    "split": "dev",
+    "group": "keyword",
+    "metric": "p5",
+    "n": 3,
+    "value": 0.2
+  },
+  {
+    "split": "dev",
+    "group": "keyword",
+    "metric": "recall5",
+    "n": 3,
+    "value": 1.0
+  },
+  {
+    "split": "dev",
+    "group": "keyword",
+    "metric": "mrr5",
+    "n": 3,
+    "value": 1.0
+  },
+  {
+    "split": "test",
+    "group": "keyword",
+    "metric": "error",
+    "n": 12,
+    "value": 0.0
+  },
+  {
+    "split": "test",
+    "group": "keyword",
+    "metric": "hit5",
+    "n": 12,
+    "value": 1.0
+  },
+  {
+    "split": "test",
+    "group": "keyword",
+    "metric": "p5",
+    "n": 12,
+    "value": 0.2333
+  },
+  {
+    "split": "test",
+    "group": "keyword",
+    "metric": "recall5",
+    "n": 12,
+    "value": 1.0
+  },
+  {
+    "split": "test",
+    "group": "keyword",
+    "metric": "mrr5",
+    "n": 12,
+    "value": 1.0
+  },
+  {
+    "split": "dev",
+    "group": "event",
+    "metric": "error",
+    "n": 1,
+    "value": 0.0
+  },
+  {
+    "split": "dev",
+    "group": "event",
+    "metric": "hit5",
+    "n": 1,
+    "value": 0.0
+  },
+  {
+    "split": "dev",
+    "group": "event",
+    "metric": "p5",
+    "n": 1,
+    "value": 0.0
+  },
+  {
+    "split": "dev",
+    "group": "event",
+    "metric": "recall5",
+    "n": 1,
+    "value": 0.0
+  },
+  {
+    "split": "dev",
+    "group": "event",
+    "metric": "mrr5",
+    "n": 1,
+    "value": 0.0
+  },
+  {
+    "split": "test",
+    "group": "event",
+    "metric": "error",
+    "n": 4,
+    "value": 0.0
+  },
+  {
+    "split": "test",
+    "group": "event",
+    "metric": "hit5",
+    "n": 4,
+    "value": 0.0
+  },
+  {
+    "split": "test",
+    "group": "event",
+    "metric": "p5",
+    "n": 4,
+    "value": 0.0
+  },
+  {
+    "split": "test",
+    "group": "event",
+    "metric": "recall5",
+    "n": 4,
+    "value": 0.0
+  },
+  {
+    "split": "test",
+    "group": "event",
+    "metric": "mrr5",
+    "n": 4,
+    "value": 0.0
+  }
+]

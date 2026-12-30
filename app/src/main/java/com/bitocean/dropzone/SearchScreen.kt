@@ -15,9 +15,7 @@ import kotlinx.coroutines.withContext
 private val kinds = mapOf("全部" to null, "照片" to "photo", "链接" to "link",
     "文字" to "text", "日记" to "journal", "事件" to "event")
 
-internal fun MainActivity.chatReady() = localAi.enabled &&
-    localAi.runtime.present(com.bitocean.dropzone.ai.ModelKind.Generation) &&
-    localAi.runtime.present(com.bitocean.dropzone.ai.ModelKind.Embedding)
+internal fun MainActivity.chatReady() = localAi.chatReady
 
 internal fun MainActivity.search() {
     searchModel.useSearch(appContainer.traditionalSearchService,false)
@@ -81,7 +79,11 @@ private fun MainActivity.searchSuggestions() {
     val info=col(ai).apply {layoutParams=LinearLayout.LayoutParams(0,-2,1f)}
     txt(info,"✦  问问 AI",17,true,blue)
     gap(info,5)
-    txt(info,if(chatReady()) "用一句话描述你想找的记忆" else "对话需要先在设置中下载并开启相关功能",13,false,muted)
+    txt(info,when {
+        chatReady() -> "用一句话描述你想找的记忆"
+        localAi.tier != com.bitocean.dropzone.ai.AiTier.Assistant -> localAi.tierNotice
+        else -> "对话需要先在设置中下载并开启相关功能"
+    },13,false,muted)
     txt(ai,"›",22,true,blue)
 }
 

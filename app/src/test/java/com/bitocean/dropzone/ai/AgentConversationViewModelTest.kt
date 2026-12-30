@@ -34,7 +34,8 @@ class AgentConversationViewModelTest {
             return AgentCheckpoint(status = AgentStatus.Completed,
                 answer = AgentAnswer("本机回答", listOf(sourceRef)))
         }
-        override suspend fun save(thread: ConversationThread) = Unit
+        var savedThread: ConversationThread? = null
+        override suspend fun save(thread: ConversationThread) { savedThread = thread }
         override suspend fun valid(refs: List<EvidenceRef>):Boolean { gate?.await();return valid && refs.none { it.id in invalidIds } }
         override fun cancel(id: String) { cancelled++ }
         override suspend fun remove(id: String) = Unit
@@ -42,6 +43,20 @@ class AgentConversationViewModelTest {
     private lateinit var model: AgentConversationViewModel
     @Before fun setup() { Dispatchers.setMain(dispatcher); model = AgentConversationViewModel(SavedStateHandle(),backend,dispatcher) }
     @After fun cleanup() { model.stop(); Dispatchers.resetMain() }
+
+    @Test fun revokedBeforePublicationHidesContentAndSourcesInSavedThread() = runTest(dispatcher) {
+        advanceUntilIdle()
+        backend.gate = CompletableDeferred()
+        model.draft("查看照片"); model.send(); runCurrent()
+        assertEquals(1,backend.runs)
+        backend.valid = false
+        backend.gate!!.complete(Unit)
+        advanceUntilIdle()
+        val line = model.state.value.lines.last()
+        assertTrue(line.text.contains("不可访问"))
+        assertTrue(line.sources.isEmpty() && line.candidates.isEmpty())
+        assertEquals(line,backend.savedThread!!.lines.last())
+    }
 
     @Test fun followupKeepsChatAndUsesSameThread() = runTest(dispatcher) {
         advanceUntilIdle()

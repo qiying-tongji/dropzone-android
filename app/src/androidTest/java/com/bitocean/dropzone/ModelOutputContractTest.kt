@@ -63,6 +63,10 @@ class ModelOutputContractTest {
     @Test fun visualFieldsStayRequiredAndTyped() {
         val observation = ModelJson.visual("```json\n{\"description\":\"合成图片\",\"uncertainties\":[]}\n```")
         assertEquals("合成图片", observation.description)
+        val structured = ModelJson.visual("""{"description":"湖边","entities":["鸟"],"facts":["鸟站在石头上"],"uncertainties":["地点"]}""")
+        assertEquals(listOf("鸟"), structured.entities)
+        assertEquals(listOf("鸟站在石头上"), structured.facts)
+        assertEquals(listOf("地点"), structured.uncertainties)
         for (raw in listOf("{\"description\":\"合成图片\"}", "{\"description\":\"\",\"uncertainties\":[]}",
             "{\"description\":\"合成图片\",\"uncertainties\":[true]}")) {
             try { ModelJson.visual(raw); fail("视觉契约不能被默认字段掩盖") }

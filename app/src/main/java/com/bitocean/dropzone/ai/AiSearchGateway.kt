@@ -17,7 +17,8 @@ internal class AiSearchGateway(
     private val queryEmbedding:suspend (String)->FloatArray,
     private val readable:(Memory)->Boolean,
     private val imageFingerprint:(Memory)->String,
-    private val schedule:(Boolean)->Unit
+    private val schedule:(Boolean)->Unit,
+    private val prioritize:(List<Long>)->Unit = {}
 ) {
     constructor(feature:AiFeature):this(
         {feature.enabled},
@@ -30,7 +31,8 @@ internal class AiSearchGateway(
         },
         feature.index,
         feature.embedding::query,feature.memories::readable,
-        {feature.images.fingerprint(feature.images.read(it))},feature::schedule) {
+        {feature.images.fingerprint(feature.images.read(it))},feature::schedule,
+        { ids -> if (feature.enabled && feature.descriptions) feature.indexHints.offer(ids) }) {
         feature.onCacheReset { synchronized(queryCache) { queryCache.clear() } }
     }
     private val queryCache=java.util.LinkedHashMap<String,FloatArray>()
@@ -44,13 +46,17 @@ internal class AiSearchGateway(
     suspend fun merge(hits:List<Search.Match>,snapshot:MemorySnapshot,query:Search.Query,request:SearchRequest):AiMerged {
         val totalStart=System.nanoTime()
         if(!enabled())return AiMerged(hits,AiSearchStatus(statusMessage()))
-        schedule(false)
         val coverage=index.coverage()
+        // 资料变更已由 DataChanges 调度。健康的索引不因每次查询重复入队。
+        val incomplete = coverage.sources < snapshot.items.count { !it.hidden && it.state != "unavailable" }
+        if (incomplete) schedule(false)
         if(query.terms.isEmpty())return AiMerged(hits,AiSearchStatus("仅按条件筛选",coverage))
         val allowed=Search.find(snapshot.items.filter{!it.hidden},snapshot.attachments,query.copy(terms=emptyList()),
             request.kind,request.tag,AndroidSearchTokenizer()).associateBy{it.item.id}
         val queryText=query.terms.joinToString(" ")
-        val parsedConditions=QueryConditionParser.parse(queryText)
+        val parsed = QueryConditionParser.parse(queryText)
+        // 长排除列表不应触发无界端侧编码。这里只限制软重排，回答复核仍读取完整问题。
+        val parsedConditions = parsed.copy(exclusions = parsed.exclusions.take(4))
         val queryStart=System.nanoTime()
         val fullQueryVector=queryVector(queryText)
         val queryEncodeNanos=System.nanoTime()-queryStart
@@ -58,8 +64,8 @@ internal class AiSearchGateway(
         val vectors=index.vectors().filter { vector ->
             allowed[vector.id]?.item?.let { SearchDocumentBuilder.revision(it)==vector.revision } == true
         }
-        val imageRanks=rank(vectors.filter{it.modality=="image"},fullQueryVector)
-        val textRanks=rank(vectors.filter{it.modality=="text"},fullQueryVector)
+        val imageRanks=SemanticRanking.rank(vectors,fullQueryVector,"image")
+        val textRanks=SemanticRanking.rank(vectors,fullQueryVector,"text")
         val storedDescriptions=index.descriptions()
         val descriptions=allowed.values.mapNotNull { match ->
             val description=storedDescriptions[match.item.id].orEmpty()
@@ -69,7 +75,10 @@ internal class AiSearchGateway(
         val originals=hits.associateBy{it.item.id}
         val descriptionHits=descriptions.associateBy{it.item.id}
         val fused=VectorMath.fuse(listOf(hits.map{it.item.id},descriptions.map{it.item.id},imageRanks.keys.toList(),textRanks.keys.toList()))
-        val vectorById=vectors.groupBy{it.id}
+        // 只有融合后的候选需要分组和子条件打分，避免给全库创建临时列表。
+        val pool = fused.toHashSet()
+        pool.addAll(originals.keys)
+        val vectorById=vectors.filter { it.id in pool }.groupBy{it.id}
         val confidence=fused.associateWith { id -> if(id in originals || id in descriptionHits) 1.0 else maxOf(imageRanks[id] ?: 0.0,textRanks[id] ?: 0.0) }
         val scoreNanos=System.nanoTime()-scoreStart
         val conditionStart=System.nanoTime()
@@ -88,6 +97,7 @@ internal class AiSearchGateway(
         val selected=CandidatePolicy.select(fused.map { id -> ScoredCandidate(id,confidence.getValue(id),
             vectorById[id]?.firstOrNull()?.imageFingerprint.orEmpty(),ranks.getValue(id)) })
         val result=mutableListOf<Search.Match>()
+        val repair = mutableListOf<Long>()
         for(id in (hits.map { it.item.id } + selected).distinct()) {
             currentCoroutineContext().ensureActive()
             // 原本的关键词命中不因 AI 模型失败而消失；AI 候选还需当前像素和授权复核。
@@ -98,12 +108,19 @@ internal class AiSearchGateway(
             if(item.kind=="photo") {
                 val known=vectorById[id]?.firstOrNull()?.imageFingerprint.orEmpty()
                 if(known.isBlank() || runCatching { imageFingerprint(item) }.getOrNull()!=known) {
-                    schedule(true);continue
+                    index.requestImageCheck(item, known)
+                    repair += id
+                    continue
                 }
             }
             result+=descriptionHits[id] ?: Search.Match(item,"本地语义匹配 · ${if(id in imageRanks.keys)"图像" else "文字"}",0)
         }
         if(!enabled())return AiMerged(hits,AiSearchStatus(statusMessage()))
+        if (repair.isNotEmpty()) schedule(false)
+        val needsDescription = result.asSequence().map { it.item }
+            .filter { it.kind == "photo" && storedDescriptions[it.id].isNullOrBlank() }
+            .map { it.id }.take(3).toList()
+        if (needsDescription.isNotEmpty() || repair.isNotEmpty()) prioritize(repair + needsDescription)
         val timings=mapOf(
             "total_ms" to (System.nanoTime()-totalStart)/1_000_000,
             "query_encode_ms" to queryEncodeNanos/1_000_000,
@@ -114,9 +131,4 @@ internal class AiSearchGateway(
         return AiMerged(result,AiSearchStatus("本地 AI：文字 ${coverage.text}/${coverage.sources}，图片 ${coverage.images}，描述 ${coverage.descriptions}，失败阶段 ${coverage.failed}",coverage,confidence,
             vectorById.mapValues { it.value.firstOrNull()?.imageFingerprint.orEmpty() },ranks,timings))
     }
-    private fun rank(vectors:List<IndexedVector>,query:FloatArray):Map<Long,Double> = vectors.map {
-        it.id to VectorMath.cosine(query,it.vector)
-    }.filter { it.second>=AiSearchConfig.SemanticThreshold }.groupBy { it.first }
-        .map { (id,chunks)->id to chunks.maxOf { it.second } }
-        .sortedByDescending { it.second }.take(AiSearchConfig.SemanticTopK).toMap()
 }

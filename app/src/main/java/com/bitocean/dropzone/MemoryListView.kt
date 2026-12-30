@@ -37,12 +37,14 @@ internal class MemoryListController(
             holder.root.removeAllViews()
             if (gallery && row.item.kind=="photo") {
                 val item=row.item
-                val tile=object:ImageView(activity) {
+                // 由容器保证方形网格，图片控件保留系统的测量和裁剪逻辑。
+                val square=object:android.widget.FrameLayout(activity) {
                     override fun onMeasure(width:Int,height:Int) {
-                        val side=MeasureSpec.getSize(width)
-                        setMeasuredDimension(side,side)
+                        val side=MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(width),MeasureSpec.EXACTLY)
+                        super.onMeasure(side,side)
                     }
-                }.apply {
+                }
+                val tile=ImageView(activity).apply {
                     scaleType=ImageView.ScaleType.CENTER_CROP
                     contentDescription=photoTitle(item)+" "+item.photoDate()
                     setBackgroundColor(activity.pale)
@@ -50,7 +52,8 @@ internal class MemoryListController(
                     setOnClickListener { open(row,false) }
                 }
                 val gap=activity.dp(1)
-                holder.root.addView(tile,LinearLayout.LayoutParams(-1,-2).apply { setMargins(gap,gap,gap,gap) })
+                square.addView(tile,-1,-1)
+                holder.root.addView(square,LinearLayout.LayoutParams(-1,-2).apply { setMargins(gap,gap,gap,gap) })
                 if(item.state!="unavailable" && activity.photos.accessible(item))
                     activity.loadImage(tile,item.uri,activity.dp(165))
                 return

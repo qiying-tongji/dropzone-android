@@ -9,7 +9,7 @@ internal class LocalSearchAssistant(
     private val sessions: AgentSessions,
     private val agent: MemoryAgent
 ) : SearchAssistant {
-    override fun available(): Boolean = feature.enabled && feature.runtime.present(ModelKind.Generation)
+    override fun available(): Boolean = feature.chatReady
 
     override fun checkpoint(sessionId: String): AgentCheckpoint? =
         runCatching { sessions.get(sessionId).checkpoint }.getOrNull()
@@ -21,7 +21,7 @@ internal class LocalSearchAssistant(
         return id
     }
 
-    override suspend fun run(sessionId: String): AgentCheckpoint = agent.run(sessionId)
+    override suspend fun run(sessionId: String): AgentCheckpoint = feature.foreground { agent.run(sessionId) }
 
     override suspend fun reply(sessionId: String, message: String) {
         sessions.reply(sessionId, message)

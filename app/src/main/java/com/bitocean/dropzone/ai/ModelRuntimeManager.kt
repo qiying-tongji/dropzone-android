@@ -20,6 +20,8 @@ internal data class GenerationOutput(val text: String, val calls: List<ToolCall>
 
 internal class ModelRuntimeManager(private val artifacts: ModelArtifacts, private val cache: File,
     private val defaultGenerationTimeoutMillis:Long=90_000,
+    private val memory: (() -> DeviceMemory)? = null,
+    private val tier: AiTier = AiTier.Assistant,
     private val syntheticOutputObserver:((GenerationOutput)->Unit)? = null) {
     private val dispatcher = Executors.newSingleThreadExecutor { task ->
         Thread(task, "dropzone-local-model").apply { isDaemon = true }
@@ -33,7 +35,33 @@ internal class ModelRuntimeManager(private val artifacts: ModelArtifacts, privat
     private data class Active(val conversation:Conversation,val cancelled:AtomicBoolean=AtomicBoolean(false))
     private val activeConversation=AtomicReference<Active?>()
     private val cancellationScope=CoroutineScope(SupervisorJob()+Dispatchers.IO)
+    private val idleRelease = IdleModelRelease(cancellationScope, gate)
     fun present(kind: ModelKind) = artifacts.present(kind)
+
+    // 仅在串行队列内判断是否已驻留；切换模型时先关闭旧引擎再读取可用内存。
+    private fun admit(kind: ModelKind) {
+        if (!tier.supports(kind)) throw ModelBudgetException(DeviceAiPolicy.UNSUPPORTED)
+        val resident = if (kind == ModelKind.Embedding) embedding != null else generation != null
+        if (!resident) release()
+        val current = memory?.invoke() ?: return
+        if (!DeviceAiPolicy.allows(current, kind, resident))
+            throw ModelBudgetException(DeviceAiPolicy.TEMPORARY)
+    }
+
+    // 新操作持锁后取消旧计时器。超时释放同样持锁，绝不关闭正在使用的会话。
+    private fun armIdleRelease() {
+        val kind = when {
+            generation != null -> ModelKind.Generation
+            embedding != null -> ModelKind.Embedding
+            else -> return
+        }
+        idleRelease.arm(kind) {
+            withContext(dispatcher) {
+                release()
+                mutableState.value = ModelRuntimeState(message = "空闲模型已释放，需要时自动加载")
+            }
+        }
+    }
 
     private suspend fun <T> exclusive(kind: ModelKind?, label: String, operation: suspend () -> T): T =
         AiDiagnostics.trace("runtime.$label") {
@@ -41,17 +69,23 @@ internal class ModelRuntimeManager(private val artifacts: ModelArtifacts, privat
             gate.withLock {
                 AiDiagnostics.record("queue","runtime.queue",queued,"成功")
             withContext(dispatcher) {
+                idleRelease.cancel()
                 mutableState.value = ModelRuntimeState("busy", kind, label)
                 try {
                     currentCoroutineContext().ensureActive()
                     operation().also { currentCoroutineContext().ensureActive() }
                 } catch (cancelled: CancellationException) { throw cancelled }
-                catch (failure: Exception) {
+                catch (limited: ModelBudgetException) {
+                    release()
+                    mutableState.value = ModelRuntimeState("paused", kind, DeviceAiPolicy.retryMessage)
+                    throw limited
+                } catch (failure: Exception) {
                     release()
                     mutableState.value = ModelRuntimeState("error", kind, failure.message ?: "本地模型调用失败")
                     throw failure
                 } finally {
-                    if (mutableState.value.phase != "error") mutableState.value = ModelRuntimeState(
+                    armIdleRelease()
+                    if (mutableState.value.phase !in setOf("error","paused")) mutableState.value = ModelRuntimeState(
                         "idle", if(embedding==null && generation==null)null else kind,
                         if(embedding==null && generation==null)"模型未驻留，需要时加载" else "本地模型就绪")
                 }
@@ -96,8 +130,8 @@ internal class ModelRuntimeManager(private val artifacts: ModelArtifacts, privat
             require(text == null || text.toByteArray().size <= 448) { "文本片段过长" }
             require(image == null || image.size <= 2 * 1024 * 1024) { "图片过大" }
             val path = AiDiagnostics.trace("embedding.verify") { artifacts.verify(ModelKind.Embedding) }
+            admit(ModelKind.Embedding)
             if (embedding == null) {
-                release()
                 Engine.setNativeMinLogSeverity(LogSeverity.ERROR)
                 val engine = EmbeddingEngine(EmbeddingEngineConfig(path.path, backend = Backend.CPU(2),
                     visionBackend = Backend.CPU(2), maxInputLength = 512,
@@ -121,8 +155,8 @@ internal class ModelRuntimeManager(private val artifacts: ModelArtifacts, privat
             require(outputTokens in 1..1024)
             require(image == null || image.size <= 2 * 1024 * 1024)
             val path = AiDiagnostics.trace("generation.verify") { artifacts.verify(ModelKind.Generation) }
+            admit(ModelKind.Generation)
             if (generation == null) {
-                release()
                 Engine.setNativeMinLogSeverity(LogSeverity.ERROR)
                 val engine = Engine(EngineConfig(path.path, backend = Backend.CPU(2), visionBackend = Backend.CPU(2),
                     maxNumTokens = 4096, maxNumImages = 1,

@@ -45,6 +45,7 @@ internal fun MainActivity.agentChat() {
     if(!chatReady()){
         composer.visibility=android.view.View.GONE
         gap(content,14)
+        if (localAi.tier != AiTier.Assistant) txt(content,localAi.tierNotice,14,false,muted)
         primary(content,"前往智能搜索与对话设置"){
             startActivity(Intent(this,LocalModelsActivity::class.java))
         }

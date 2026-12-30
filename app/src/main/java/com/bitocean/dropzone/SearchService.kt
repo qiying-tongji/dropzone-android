@@ -11,7 +11,9 @@ internal data class SearchRequest(
     val kind: String? = null,
     val tag: String = "",
     val dates: ClosedRange<LocalDate>? = null,
-    val ignoreParsedDate: Boolean = false
+    val ignoreParsedDate: Boolean = false,
+    // Agent 先限定本轮来源，再做关键词匹配及向量 Top-K；普通页面不传。
+    val accepts: ((Memory) -> Boolean)? = null
 ) {
     fun query(today: LocalDate): Search.Query {
         val parsed = Search.parse(text, today)
@@ -60,7 +62,13 @@ internal class SearchService(
     // 持续写入时最多重试两次，避免无限递归或返回不一致的关联。
     private suspend fun searchStable(request: SearchRequest, attempt: Int, local: (suspend (SearchResult) -> Unit)?): SearchResult {
         currentCoroutineContext().ensureActive()
-        val snapshot = repository.snapshot()
+        val original = repository.snapshot()
+        val snapshot = request.accepts?.let { accepts ->
+            val items = original.items.filter(accepts)
+            val ids = items.mapTo(hashSetOf()) { it.id }
+            MemorySnapshot(items, original.attachments.filterKeys { it in ids }
+                .mapValues { (_, children) -> children.filter { it in ids } })
+        } ?: original
         val query = request.query(today())
         val textHits = if (request.landing) emptyList() else
             Search.find(snapshot.items, snapshot.attachments, query, request.kind, request.tag, tokenizer)
@@ -75,7 +83,7 @@ internal class SearchService(
         }
         // 先交付已复核的文字结果，模型加载期间页面仍可读；AI 失败不清空本地结果。
         val readableLocal = snapshot.items.filter { !it.hidden && repository.readable(it) }.associateBy { it.id }
-        if (local != null && repository.snapshot() != snapshot) {
+        if (local != null && repository.snapshot() != original) {
             check(attempt < 2) { "检索期间资料持续变化，请重试" }
             return searchStable(request,attempt+1,local)
         }
@@ -86,24 +94,30 @@ internal class SearchService(
         if(!request.landing && ai!=null) {
             try { ai.merge(localHits,snapshot,query,request).let { hits=it.hits; aiState=it.status } }
             catch(cancelled: CancellationException) { throw cancelled }
-            catch(_:Exception) { hits=localHits; warning="本地 AI 暂不可用，保留文字结果；可在模型设置中检查" }
+            catch(error:Exception) {
+                hits=localHits
+                warning=if ((error as? com.bitocean.dropzone.ai.AiStageException)?.failure?.code ==
+                    com.bitocean.dropzone.ai.DeviceAiPolicy.TEMPORARY)
+                    "当前可用内存不足，已保留文字搜索结果。释放内存后可重试语义搜索。"
+                else "本地 AI 暂不可用，保留文字结果；可在模型设置中检查"
+            }
         }
         currentCoroutineContext().ensureActive()
         // 以最新快照校验内容和关系；变化时重算，不能只过滤已删除的编号。
         val latest = repository.snapshot()
-        if (latest != snapshot) {
+        if (latest != original) {
             check(attempt < 2) { "检索期间资料持续变化，请重试" }
             return searchStable(request, attempt + 1, local)
         }
         val context = currentCoroutineContext()
-        val readable = latest.items.filter {
+        val readable = snapshot.items.filter {
             context.ensureActive()
             !it.hidden && repository.readable(it)
         }.associateBy { it.id }
         val visible = hits.filter { readable[it.item.id] == it.item && readable[it.source.id] == it.source }
             .distinctBy { it.item.id }
         val ids = visible.filter { it.item.kind != "event" }.mapTo(hashSetOf()) { it.item.id }
-        val events = EventLinks(readable.values.toList(), latest.attachments).eventsFor(ids)
+        val events = EventLinks(readable.values.toList(), snapshot.attachments).eventsFor(ids)
         return SearchResult(visible, events, visual.state(), warning, aiState)
     }
 

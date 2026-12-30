@@ -42,13 +42,14 @@ internal class LocalConversationBackend(context: Context, private val feature: A
         val scope = AgentScope(items.map { it.id.toString() }.toSet(),
             ContentFingerprint.strings(items.map { SearchDocumentBuilder.revision(it) }))
         val followup=old!=null && ConversationTurnPolicy.followup(text,old.checkpoint.status==AgentStatus.WaitingUser)
-        if (followup && old?.checkpoint?.status in setOf(AgentStatus.Completed, AgentStatus.Limited, AgentStatus.WaitingUser)) {
-            val prior=old!!.checkpoint.answer?.takeIf { valid(it.sources) }?.text ?: old.checkpoint.question.orEmpty()
-            sessions.reply(old.id, text)
-            sessions.refreshScope(old.id,scope)
-            sessions.setTurn(old.id,SearchDocumentBuilder.bound("当前追问："+text+"\n继续解决："+old.goal,1500),
-                listOf("上一轮用户："+SearchDocumentBuilder.bound(old.messages.last(),200),
-                    "上一轮助手："+SearchDocumentBuilder.bound(prior,400),text))
+        if (followup && old != null && old.checkpoint.status in setOf(AgentStatus.Completed, AgentStatus.Limited, AgentStatus.WaitingUser)) {
+            val previous = old.checkpoint
+            val refs = previous.answer?.sources ?: previous.evidence.take(3).map { it.ref }
+            val current = refs.filter { ref -> items.any { it.id.toString() == ref.id &&
+                feature.memories.revision(it) == ref.revision } }
+            val prior = if (current.size == refs.size) previous.answer?.text ?: previous.question.orEmpty() else ""
+            val nextScope = ConversationTurnPolicy.scopeFor(text, scope, refs, current)
+            sessions.follow(old,text,nextScope,prior)
             return old.id
         }
         val next = UUID.randomUUID().toString()
@@ -58,10 +59,14 @@ internal class LocalConversationBackend(context: Context, private val feature: A
     }
     override suspend fun run(id: String) = runWithProgress(id) {}
     override suspend fun runWithProgress(id: String, progress: suspend (AgentProgress) -> Unit): AgentCheckpoint {
-        if(!feature.enabled || !feature.runtime.present(ModelKind.Generation))
+        if (feature.tier != AiTier.Assistant)
+            return AgentCheckpoint(status=AgentStatus.Failed,stop=AgentStop.ModelFailure,question=feature.tierNotice)
+        if(!feature.chatReady)
             return AgentCheckpoint(status=AgentStatus.Failed,stop=AgentStop.ModelFailure,
                 question="请在「设置 → 智能搜索与对话」下载两项内容并开启智能搜索，或直接使用精准搜索。")
         val result = feature.foreground { agent.run(id,progress) }
+        if (result.failure?.code == DeviceAiPolicy.TEMPORARY)
+            return result.copy(question=DeviceAiPolicy.retryMessage)
         return if(result.stop == AgentStop.ModelFailure && feature.runtime.state.value.message.contains("存储空间不足"))
             result.copy(question="本机可用空间不足，暂时无法运行模型。请释放空间后再试。")
         else result

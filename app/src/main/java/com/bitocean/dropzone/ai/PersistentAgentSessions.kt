@@ -39,8 +39,10 @@ internal class PersistentAgentSessions(context: Context) : InMemoryAgentSessions
         return super.publish(token, checkpoint).also { if (it) persist() }
     }
     @Synchronized override fun reply(id: String, message: String) { super.reply(id, message); persist() }
-    @Synchronized override fun setTurn(id:String,goal:String,messages:List<String>) { super.setTurn(id,goal,messages);persist() }
-    @Synchronized override fun refreshScope(id:String,scope:AgentScope) { super.refreshScope(id,scope);persist() }
+    @Synchronized override fun follow(old: AgentSession, text: String, scope: AgentScope, prior: String) {
+        super.follow(old,text,scope,prior)
+        persist()
+    }
     @Synchronized override fun cancel(id: String) { super.cancel(id); persist() }
     @Synchronized override fun remove(id: String) { super.remove(id); persist() }
 
@@ -54,6 +56,10 @@ internal class PersistentAgentSessions(context: Context) : InMemoryAgentSessions
             val obj = JSONObject()
             obj.put("id", session.id)
             obj.put("goal", session.goal)
+            session.turn?.let { turn ->
+                obj.put("turn", JSONObject().put("topic",turn.topic).put("period",turn.period)
+                    .put("clues",JSONArray(turn.clues)))
+            }
             obj.put("generation", session.generation)
             obj.put("scope_revision", session.scope.revision)
             obj.put("scope_ids", JSONArray(session.scope.ids.toList()))
@@ -141,6 +147,11 @@ internal class PersistentAgentSessions(context: Context) : InMemoryAgentSessions
                 sessions[id] = AgentSession(
                     id = id,
                     goal = goal,
+                    turn = obj.optJSONObject("turn")?.let { row ->
+                        val clues = row.optJSONArray("clues")
+                        TurnContext(row.optString("topic"),row.optString("period"),
+                            (0 until minOf(2,clues?.length() ?: 0)).map { clues!!.optString(it) })
+                    },
                     scope = scope,
                     limits = AgentLimits(),
                     messages = messages.ifEmpty { listOf(goal) },

@@ -15,6 +15,8 @@ class DropZoneApplication : Application() {
     internal val container by containerDelegate
     override fun onTrimMemory(level:Int) {
         super.onTrimMemory(level)
-        if(level>=TRIM_MEMORY_RUNNING_LOW && containerDelegate.isInitialized() && !container.ai.foregroundBusy)container.ai.releaseMemory()
+        // UI_HIDDEN 只表示切到后台。不要让普通切屏中断图片描述。
+        if (level != TRIM_MEMORY_UI_HIDDEN && level >= TRIM_MEMORY_RUNNING_LOW && containerDelegate.isInitialized())
+            container.ai.releaseMemory()
     }
 }

@@ -20,7 +20,8 @@ internal interface LocalEmbeddingGateway {
     suspend fun image(bytes: ByteArray): FloatArray
 }
 
-internal data class VisualObservation(val description: String, val uncertainties: List<String>)
+internal data class VisualObservation(val description: String, val uncertainties: List<String>,
+    val entities: List<String> = emptyList(), val facts: List<String> = emptyList())
 
 internal interface LocalVisionGateway {
     suspend fun describe(image: ByteArray): VisualObservation

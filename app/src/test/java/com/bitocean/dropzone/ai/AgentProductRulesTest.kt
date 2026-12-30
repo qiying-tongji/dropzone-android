@@ -32,6 +32,26 @@ class AgentProductRulesTest {
     }
     private fun item()=Memory(1,"photo","晚餐","今天吃了牛肉拉面","content://synthetic", "2026-05-12",
         "美食","菜单：牛肉拉面","ready",false,false,"食物","",photoKey="元数据".repeat(200))
+
+    @Test fun scopeAndSourcePrecedeRankCutoffAndAgentKeepsTheNewOrder() = runBlocking {
+        val rows = (1L..4L).map { item().copy(id=it, kind=if(it==2L) "text" else "photo") }
+        val repo = object : MemoryRepository {
+            override fun snapshot() = MemorySnapshot(rows, emptyMap())
+            override fun readable(item: Memory) = true
+        }
+        val operations = object : SearchOperations {
+            override suspend fun search(request: SearchRequest): SearchResult {
+                assertEquals(listOf(3L,4L), rows.filter(requireNotNull(request.accepts)).map { it.id })
+                val scores = mapOf(1L to 1.0, 2L to 0.99, 3L to 0.70, 4L to 0.75)
+                return SearchResult(rows.map { com.bitocean.dropzone.Search.Match(it,"",0) }, emptyMap(),
+                    com.bitocean.dropzone.VisualSearchState(), ai=AiSearchStatus("",scores=scores))
+            }
+            override fun setVisualEnabled(enabled: Boolean) = Unit
+        }
+        val hits = SearchAgentMemorySource(operations,repo).search(AgentQuery("晚餐","photo"),
+            AgentScope(setOf("2","3","4"),"v"))
+        assertEquals(listOf("4","3"), hits.map { it.ref.id })
+    }
     @Test fun metadataDoesNotCrowdOutBodyOcrOrFreshVisualObservation() {
         val text=AgentEvidenceText.build(item(),"我吃过的美食",1200,"图片可见一碗牛肉拉面")
         assertTrue(text.contains("正文：今天吃了牛肉拉面"))

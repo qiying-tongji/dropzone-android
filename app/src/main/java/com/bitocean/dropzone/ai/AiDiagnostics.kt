@@ -28,6 +28,7 @@ internal object AiDiagnostics {
         if(error is AiStageException) return error.failure
         val type = error.javaClass.simpleName
         val category = when {
+            error is ModelBudgetException -> "设备资源限制"
             error is ModelContractException -> "输出契约错误"
             type == "JSONException" -> "JSON契约错误"
             error is kotlinx.coroutines.TimeoutCancellationException -> "超时"
@@ -39,6 +40,7 @@ internal object AiDiagnostics {
         // 只映射已知字段/约束，禁止把可能含模型原文的 JSONException.message 直接保存。
         val message=error.message.orEmpty()
         val code=when {
+            error is ModelBudgetException -> error.reason
             error is ModelContractException -> error.code
             "No value for description" in message -> "MISSING_DESCRIPTION"
             "No value for uncertainties" in message -> "MISSING_UNCERTAINTIES"

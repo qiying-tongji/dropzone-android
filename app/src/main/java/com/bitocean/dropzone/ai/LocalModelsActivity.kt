@@ -74,7 +74,13 @@ class LocalModelsActivity : ComponentActivity() {
                 if (!binding) operation { feature.setDescriptionsForUsers(enabled) }
             }
         }
-        modelCards(column,feature.downloads,localSwitch,descriptionSwitch)
+        column.addView(TextView(this).apply {
+            text = "本机能力 · ${feature.tier.label}\n${feature.tierNotice}"
+            textSize = 14f
+            setTextColor(0xff645f56.toInt())
+            setPadding(0,padding/2,0,padding/2)
+        })
+        modelCards(column,feature.downloads,localSwitch,descriptionSwitch,feature.tier)
 
         status = TextView(this).apply { setPadding(0, 18, 0, 18) }; column.addView(status)
         val usage = TextView(this).apply { textSize = 14f; setTextColor(0xff645f56.toInt()) }
@@ -124,7 +130,8 @@ class LocalModelsActivity : ComponentActivity() {
         })
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                merge(feature.runtime.state.map { Unit }, feature.changes.map { Unit }).collect { render() }
+                merge(feature.runtime.state.map { Unit }, feature.changes.map { Unit },
+                    feature.downloads.state.map { Unit }).collect { render() }
             }
         }
     }
@@ -169,15 +176,17 @@ class LocalModelsActivity : ComponentActivity() {
         binding = true
         localSwitch.isChecked = feature.enabled
         descriptionSwitch.isChecked = feature.descriptions
-        localSwitch.isEnabled = !working && feature.runtime.present(ModelKind.Embedding)
-        descriptionSwitch.isEnabled = !working && feature.enabled && feature.runtime.present(ModelKind.Generation)
+        localSwitch.isEnabled = !working && feature.tier.supports(ModelKind.Embedding) && feature.runtime.present(ModelKind.Embedding)
+        descriptionSwitch.isEnabled = !working && feature.chatReady
         descriptionSwitch.alpha = if(descriptionSwitch.isEnabled) 1f else 0.45f
         binding = false
         val runtime = feature.runtime.state.value
         val message = when {
             working -> getString(R.string.ai_preparing)
+            feature.tier == AiTier.Fields -> "已保留原有资料和设置。"
             !feature.enabled && feature.runtime.present(ModelKind.Embedding) -> "打开智能搜索，就能按画面内容查找照片。"
             !feature.enabled -> getString(R.string.ai_local_off)
+            runtime.phase == "paused" -> runtime.message
             runtime.phase == "error" && runtime.message.contains("存储空间不足") -> getString(R.string.ai_storage_shortage)
             runtime.phase == "error" -> getString(R.string.ai_runtime_failed)
             runtime.phase == "generating" || runtime.phase == "busy" -> getString(R.string.ai_processing)

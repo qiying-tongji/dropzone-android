@@ -9,15 +9,19 @@ internal class SearchAgentMemorySource(private val search:SearchOperations,priva
     private val photoDescription:(suspend (Memory)->String)? = null):AgentMemorySource {
     override suspend fun search(query:AgentQuery,scope:AgentScope):List<AgentEvidence> {
         val day=query.date?.let(LocalDate::parse)
-        val result=search.search(SearchRequest(query.text,dates=day?.let{it..it},ignoreParsedDate=day!=null))
-        val selected=CandidatePolicy.select(result.hits.map {
+        fun accepts(item: Memory) = !item.hidden && item.id.toString() in scope.ids &&
+            (query.source == null || query.source in sourceKeys(item))
+        val result=search.search(SearchRequest(query.text,dates=day?.let{it..it},ignoreParsedDate=day!=null,
+            accepts = ::accepts))
+        // 即使替换检索实现没有执行过滤，也不能让范围外的高分项决定分差。
+        val allowed = result.hits.filter { accepts(it.item) && accepts(it.source) }.associateBy { it.item.id }
+        val selected=CandidatePolicy.select(allowed.values.map {
             val score=result.ai?.scores?.get(it.item.id) ?: 1.0
             ScoredCandidate(it.item.id,score,result.ai?.duplicateKeys?.get(it.item.id).orEmpty(),
                 result.ai?.ranks?.get(it.item.id) ?: score)
         })
-        return result.hits.filter { it.item.id in selected }.map { it.item }.filter {
-            eligible(it,scope) && (query.source == null || query.source in sourceKeys(it))
-        }.map { item ->
+        // 保留重排顺序，否则提示词截断时会优先留下旧排名。
+        return selected.map { allowed.getValue(it).item }.filter { eligible(it,scope) }.map { item ->
             val description=if(item.kind=="photo")photoDescription?.invoke(item).orEmpty() else ""
             evidence(item,600,query.text,description)
         }

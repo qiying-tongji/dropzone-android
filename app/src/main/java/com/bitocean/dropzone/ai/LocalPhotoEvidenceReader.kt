@@ -7,10 +7,11 @@ import kotlinx.coroutines.CancellationException
 internal class LocalPhotoEvidenceReader(private val feature: AiFeature) {
     // 已有描述只有在当前像素指纹一致时进入召回证据，不将过期描述当作当前图片内容。
     suspend fun cached(item:Memory):String {
-        return existing(item)
+        return VisualDescription.evidence(verified(item))
     }
-    fun existing(item:Memory):String {
-        val description=feature.index.description(item.id)
+    fun existing(item:Memory):String = VisualDescription.detail(verified(item))
+    private fun verified(item:Memory):String {
+        val description=feature.index.storedDescription(item.id)
         if(description.isBlank())return ""
         return try {
             if(feature.index.imageFingerprint(item.id)==feature.images.fingerprint(feature.images.read(item))) description else ""
@@ -26,11 +27,12 @@ internal class LocalPhotoEvidenceReader(private val feature: AiFeature) {
             check(feature.enabled && feature.images.fingerprint(feature.images.read(item)) == pixels) { "图片或权限已变化" }
         }
         validate()
-        val existing=if(feature.index.imageFingerprint(item.id)==pixels) feature.index.description(item.id) else ""
+        val existing=if(feature.index.imageFingerprint(item.id)==pixels)
+            VisualDescription.evidence(feature.index.storedDescription(item.id)) else ""
         if(existing.isNotBlank())return "已有AI描述（未经人工核实）：$existing"
         if(!feature.descriptions) {
             return if(feature.index.imageFingerprint(item.id) == pixels)
-                feature.index.description(item.id).ifBlank { "未进行视觉复核，不应推断画面内容" }
+                VisualDescription.evidence(feature.index.storedDescription(item.id)).ifBlank { "未进行视觉复核，不应推断画面内容" }
             else "未进行视觉复核，不应推断画面内容"
         }
         val generation=feature.index.generation(item.id)
@@ -43,7 +45,12 @@ internal class LocalPhotoEvidenceReader(private val feature: AiFeature) {
         }
         validate()
         // 通用描述与问题无关，绑定代次/像素后增量保存；后台任务可复用，不重复识别。
-        if(generation!=null && feature.index.cacheDescription(item,generation,pixels,result.description))feature.changed()
-        return result.description + "\n不确定项：" + result.uncertainties.joinToString("；")
+        val encoded = VisualDescription.encode(result)
+        if(generation!=null && feature.index.cacheDescription(item,generation,pixels,encoded)) {
+            // 前台补全描述后需要更新文本向量，即使之前的后台工作已经结束。
+            feature.schedule()
+            feature.changed()
+        }
+        return VisualDescription.evidence(encoded)
     }
 }

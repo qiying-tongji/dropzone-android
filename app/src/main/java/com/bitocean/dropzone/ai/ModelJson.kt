@@ -82,7 +82,11 @@ internal object ModelJson {
 
     fun visual(raw: String): VisualObservation {
         val json = objectValue(raw)
-        fields(json, setOf("description", "uncertainties"))
-        return VisualObservation(text(json, "description"), strings(json, "uncertainties") + "模型观察未经人工核实")
+        // 旧版两字段输出仍合法。可选字段一旦出现，必须是字符串数组。
+        val extras = setOf("entities","facts").filter { json.has(it) }
+        fields(json, setOf("description", "uncertainties") + extras)
+        fun optional(name: String) = if (name in extras) strings(json,name) else emptyList()
+        return VisualObservation(text(json,"description"),strings(json,"uncertainties"),
+            optional("entities"),optional("facts"))
     }
 }

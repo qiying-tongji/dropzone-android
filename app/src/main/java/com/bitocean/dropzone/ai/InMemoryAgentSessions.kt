@@ -15,14 +15,17 @@ internal open class InMemoryAgentSessions : AgentSessions {
     }
 
     @Synchronized override fun get(id: String): AgentSession = requireNotNull(sessions[id])
-    @Synchronized open fun setTurn(id:String,goal:String,messages:List<String>) {
-        val old=get(id);check(old.checkpoint.status!=AgentStatus.Running)
-        sessions[id]=old.copy(goal=goal,messages=messages.takeLast(4))
-    }
-    @Synchronized open fun refreshScope(id:String,scope:AgentScope) {
-        val old=get(id)
-        check(old.checkpoint.status!=AgentStatus.Running)
-        sessions[id]=old.copy(scope=scope)
+    // 一次性替换目标、授权范围和检查点，不持久化半更新的追问。
+    @Synchronized open fun follow(old: AgentSession, text: String, scope: AgentScope, prior: String) {
+        check(get(old.id) === old && old.checkpoint.status in
+            setOf(AgentStatus.Completed, AgentStatus.Limited, AgentStatus.WaitingUser))
+        require(text.isNotBlank() && text.length <= 8000)
+        val turn = (old.turn ?: TurnContext.from(old.goal)).next(text)
+        val history = listOfNotNull(prior.takeIf { it.isNotBlank() }?.let {
+            "上一轮助手：" + SearchDocumentBuilder.bound(it,240)
+        }, text)
+        sessions[old.id] = old.copy(goal=turn.goal(text), turn=turn, messages=history, scope=scope,
+            generation=old.generation+1, checkpoint=AgentCheckpoint())
     }
 
     @Synchronized override fun isActive(token: AgentRunToken): Boolean = sessions[token.sessionId]?.let {

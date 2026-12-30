@@ -95,14 +95,17 @@ internal class AgentConversationTask(private val saved: SavedStateHandle,
                     else -> "本轮检索已停止。可以补充条件继续拾取。"
                 }
                 val refs=(answer?.sources ?: result.evidence.map { it.ref }.take(3)).distinct()
-                val valid=if(withContext(io) { backend.valid(refs) }) refs else emptyList()
+                // 生成完成和页面发布之间仍可能撤权。正文和来源必须一起失效，避免保存无依赖的旧回答。
+                val stale=refs.isNotEmpty() && !withContext(io) { backend.valid(refs) }
+                val valid=if(stale) emptyList() else refs
                 val sources=if(answer!=null) valid else emptyList()
                 val candidates=if(answer==null) valid else emptyList()
                 ensureActive()
                 if(generation!=token)return@launch
                 mutable.value = state.value.copy(running = false, message = null,
                     lines = (state.value.lines + ConversationLine(false,
-                        content + if(candidates.isNotEmpty()) " 下方是尚待确认的相关候选。" else "", sources,
+                        if (stale) "资料发生变化或不可访问，请重新拾取。"
+                        else content + if(candidates.isNotEmpty()) " 下方是尚待确认的相关候选。" else "", sources,
                         dependencies = valid,candidates=candidates)).takeLast(20))
                 withContext(io) { backend.save(ConversationThread(id, state.value.lines)) }
             } catch (cancelled: CancellationException) {

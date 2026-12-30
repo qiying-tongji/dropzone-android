@@ -19,6 +19,8 @@ internal object QueryConditionParser {
         "水边", "花朵", "山峰", "树林", "站台", "尖顶", "落日", "剪影", "积雪", "河水")
     private const val MaxConditions = 4
 
+    fun visualModifier(term: String) = term in compoundTerms || term in attributePrefixes || term in keepPhrases
+
     fun parse(text: String): QueryConditions {
         val cleaned = clean(text)
         if (cleaned.isEmpty() || cleaned.none { it.isLetterOrDigit() })

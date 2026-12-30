@@ -115,5 +115,6 @@ internal data class AgentSession(
     val limits: AgentLimits,
     val messages: List<String>,
     val generation: Long = 0,
-    val checkpoint: AgentCheckpoint = AgentCheckpoint()
+    val checkpoint: AgentCheckpoint = AgentCheckpoint(),
+    val turn: TurnContext? = null
 )

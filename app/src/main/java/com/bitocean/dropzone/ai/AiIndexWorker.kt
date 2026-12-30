@@ -26,7 +26,7 @@ class AiIndexWorker(context:Context,parameters:WorkerParameters):CoroutineWorker
                 .addTag("local-ai")
                 .build()
             WorkManager.getInstance(applicationContext).enqueueUniqueWork(
-                "local-ai-index", ExistingWorkPolicy.REPLACE, request
+                "local-ai-index", ExistingWorkPolicy.APPEND_OR_REPLACE, request
             )
         }
         if(!activeSession())return@withContext Result.success()
@@ -35,12 +35,18 @@ class AiIndexWorker(context:Context,parameters:WorkerParameters):CoroutineWorker
             val snapshot=feature.memories.snapshot()
             feature.index.prepare(snapshot.items,feature.descriptions,inputData.getBoolean("force",false) && runAttemptCount==0)
             var processed = 0
-            repeat(24) {
+            var descriptions = 0
+            var pauseDescriptions = false
+            while (processed < IndexBatchPolicy.batchSize) {
                 ensureActive()
                 if(!activeSession())return@withContext Result.success()
                 if(feature.foregroundBusy)return@withContext Result.retry()
-                val preferred=when(processed%6) { 0,1 -> "image";2,3 -> "describe";else -> "text" }
-                val job=feature.index.claim(preferred) ?: return@repeat
+                val preferred = IndexBatchPolicy.stage(processed)
+                val hints = if (IndexBatchPolicy.useHints(processed)) feature.indexHints.active() else emptyList()
+                // 即使只剩慢速描述任务，也避免单次 Worker 连续发起 24 次视觉推理。
+                val canDescribe = feature.descriptions && !pauseDescriptions && descriptions < IndexBatchPolicy.descriptionLimit
+                val job = feature.index.claim(preferred, hints, canDescribe) ?: break
+                if (job.stage == "describe") descriptions++
                 processed++
                 try {
                   coroutineScope {
@@ -95,7 +101,7 @@ class AiIndexWorker(context:Context,parameters:WorkerParameters):CoroutineWorker
                             ensureActive()
                             check(feature.images.fingerprint(feature.images.read(item))==feature.images.fingerprint(bytes)) { "ImageChanged" }
                             if(activeSession() && feature.descriptions && feature.memories.readable(item))
-                                feature.index.publishDescription(job,item,observation.description)
+                                feature.index.publishDescription(job,item,VisualDescription.encode(observation))
                         }
                     }
                     } finally { heartbeat.cancelAndJoin() }
@@ -106,12 +112,21 @@ class AiIndexWorker(context:Context,parameters:WorkerParameters):CoroutineWorker
                 }
                 catch(failure:Exception) {
                     val diagnostic=AiDiagnostics.failure("index.${job.stage}",failure)
+                    if (diagnostic.code == DeviceAiPolicy.TEMPORARY) {
+                        feature.index.deferForMemory(job)
+                        feature.changed()
+                        // 生成模型暂时放不下时，仍可尝试较小的向量模型。
+                        if (job.stage != "describe") return@withContext Result.retry()
+                        pauseDescriptions = true
+                        continue
+                    }
                     feature.index.fail(job,"${diagnostic.stage}:${diagnostic.type}:${diagnostic.code}")
                 }
                 feature.changed()
                 yield()
             }
-            if(feature.index.pending()) {
+            if(feature.index.pending(feature.descriptions)) {
+                if (pauseDescriptions && processed < IndexBatchPolicy.batchSize) return@withContext Result.retry()
                 // 积压较大时直接接续下一批，避免仅依赖重试退避导致长期“待处理”。
                 if (processed > 0) { enqueueNextBatch(); Result.success() }
                 else Result.retry()

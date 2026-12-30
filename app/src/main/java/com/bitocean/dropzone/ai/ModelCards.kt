@@ -9,7 +9,8 @@ import android.view.Gravity
 import android.view.View
 import com.bitocean.dropzone.styleToggle
 
-internal fun LocalModelsActivity.modelCards(root: LinearLayout, downloads: ModelDownloads, basicSwitch: Switch, descriptionSwitch: Switch) {
+internal fun LocalModelsActivity.modelCards(root: LinearLayout, downloads: ModelDownloads, basicSwitch: Switch,
+                                           descriptionSwitch: Switch, tier: AiTier) {
     fun dp(v:Int) = (resources.displayMetrics.density*v).toInt()
     fun label(title:String,size:Int) = TextView(this).apply {
         text = title
@@ -26,6 +27,7 @@ internal fun LocalModelsActivity.modelCards(root: LinearLayout, downloads: Model
     val space = label("",14)
     for (kind in ModelKind.values()) {
         val basic = kind == ModelKind.Embedding
+        val supported = tier.supports(kind)
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16),dp(12),dp(16),dp(12))
@@ -37,9 +39,13 @@ internal fun LocalModelsActivity.modelCards(root: LinearLayout, downloads: Model
         }
         root.addView(box,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(10) })
         box.addView(label(if(basic) "基础搜索" else "照片描述与对话",18).apply {
-            setTypeface(typeface,1)
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
         })
-        box.addView(label(if(basic) "388 MB  ·  按内容查找照片和文字，不含对话" else "2.48 GB  ·  下载后可对话，需先开启智能搜索",14))
+        box.addView(label(when {
+            !supported -> "本机暂不支持此模型，已下载的文件可自行移除。"
+            basic -> "388 MB  ·  按内容查找照片和文字，不含对话"
+            else -> "2.48 GB  ·  下载后可对话，需先开启智能搜索"
+        },14))
         val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         box.addView(row)
         val status = label("",14)
@@ -76,6 +82,7 @@ internal fun LocalModelsActivity.modelCards(root: LinearLayout, downloads: Model
                 val size = downloads.partial(kind).length()
                 remove.visibility = if (!state.busy && (ready || size > 0)) View.VISIBLE else View.GONE
                 status.text = when {
+                    !supported -> if (ready) "已下载，未启用" else "不可用"
                     ready -> toggle.contentDescription
                     active -> state.label
                     size > 0 -> "已暂停 · "+Formatter.formatShortFileSize(this@modelCards,size)
@@ -87,8 +94,8 @@ internal fun LocalModelsActivity.modelCards(root: LinearLayout, downloads: Model
                     size > 0 -> "继续下载"
                     else -> "下载"
                 }
-                toggle.visibility = if(ready) View.VISIBLE else View.GONE
-                button.visibility = if(ready) View.GONE else View.VISIBLE
+                toggle.visibility = if(ready && supported) View.VISIBLE else View.GONE
+                button.visibility = if(ready || !supported) View.GONE else View.VISIBLE
                 button.isEnabled = !ready && (!state.busy || active)
                 button.alpha = if(button.isEnabled) 1f else 0.45f
                 wifi.isEnabled = !state.busy
@@ -102,5 +109,5 @@ internal fun LocalModelsActivity.modelCards(root: LinearLayout, downloads: Model
     wifiRow.addView(wifi)
     root.addView(wifiRow)
     root.addView(space)
-    root.addView(label("使用照片描述与对话时，请额外留出约 3 GB 空间。",13))
+    if (tier == AiTier.Assistant) root.addView(label("使用照片描述与对话时，请额外留出约 3 GB 空间。",13))
 }

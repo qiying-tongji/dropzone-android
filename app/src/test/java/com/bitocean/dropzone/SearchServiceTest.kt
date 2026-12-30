@@ -14,6 +14,13 @@ class SearchServiceTest {
     private val visual = FakeVisual()
     private val service = SearchService(repo, visual, testTokenizer) { LocalDate.of(2026, 1, 5) }
 
+    @Test fun scopedSnapshotCannotMatchThroughAnExcludedAttachment() = runTest {
+        assertTrue(service.search(SearchRequest("票根", accepts = { it.id == 2L })).hits.isEmpty())
+        val scoped = service.search(SearchRequest("票根", accepts = { it.id == 1L }))
+        assertEquals(listOf(1L), scoped.hits.map { it.item.id })
+        assertTrue(scoped.events[1L].isNullOrEmpty())
+    }
+
     @Test fun releaseOrMissingModelKeepsTextOrder() = runTest {
         val result = service.search(SearchRequest("票根"))
         assertEquals(listOf(1L, 2L), result.hits.map { it.item.id })

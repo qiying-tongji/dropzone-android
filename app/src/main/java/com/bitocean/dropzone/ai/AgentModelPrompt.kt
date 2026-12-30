@@ -17,10 +17,10 @@ internal object AgentModelPrompts {
     private fun build(context: AgentContext, answer: Boolean, correction: Boolean, errorCode: String? = null): AgentModelPrompt {
         val instruction = "只回答current_question；历史仅用于解释指代，不要回答旧问题。" + if (answer) {
             (if (correction) "上次输出格式或引用编号不合法，请重新生成。" else "") +
-                "只依据 evidence 回答，事实与建议分开，缺少条件明确说明。" +
+                "只依据 evidence 回答，事实与建议分开。找图须同图满足全部条件，不能拼接不同照片；未提及不等于不存在。" +
                 "只概览最相关的少量资料，不必用完候选，不声称涵盖全部经历或仅凭食物照片断言用户吃过。" +
                 "只输出JSON：{\"answer\":\"中文答案\",\"sources\":[\"E1\"]}。" +
-                "sources仅可复制实际支持答案的evidence.id，禁止用source_name或自编编号。资料不相关则输出status=insufficient且sources=[]。\n"
+                "sources仅用支持答案的evidence.id。证据不足输出{\"answer\":\"无法确认\",\"status\":\"insufficient\",\"sources\":[]}。\n"
         } else {
             (if (correction) "上次参数错误为$errorCode，请按字段类型重新调用。" else "") +
             "先检索和阅读资料。observations是已完成的工具结果；read_done=true表示已阅读，不要重复读。" +
@@ -35,7 +35,9 @@ internal object AgentModelPrompts {
         }.take(if(answer && simple)3 else 6).toMutableList()
         var textBytes = if (answer) 600 else 400
         val json = JSONObject().put("goal", SearchDocumentBuilder.bound(context.goal, 500))
-            .put("current_question",SearchDocumentBuilder.bound(context.goal,400))
+            .put("current_question",SearchDocumentBuilder.bound(
+                if (context.goal.startsWith("当前追问：")) context.messages.lastOrNull() ?: context.goal
+                else context.goal,400))
             .put("messages", JSONArray(context.messages.takeLast(2).map { SearchDocumentBuilder.bound(it, 120) }))
         while (true) {
             val citations = evidence.mapIndexed { index, item -> "E${index + 1}" to item.ref }.toMap()

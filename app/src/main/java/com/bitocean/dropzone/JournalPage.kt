@@ -36,7 +36,7 @@ internal fun MainActivity.journalPage(after:(Long)->Unit) {
         doAfterTextChanged { write(it.toString()) }
     }
     val title=input(initial.title,"标题（可选）",22){editorModel.update(draft().copy(title=it))}.apply {
-        setSingleLine();setTypeface(typeface,1)
+        setSingleLine();setTypeface(typeface, android.graphics.Typeface.BOLD)
     }
     val date=txt(form,initial.date.ifBlank{"选择日期"}+"  ▾",14,false,blue,Gravity.CENTER_VERTICAL).apply{minHeight=dp(48)}
     date.setOnClickListener {

@@ -63,6 +63,13 @@ internal class MemoryAgent(
             val remaining = session.limits.elapsedMillis - previousElapsed
             if (remaining <= 0) throw Stopped(AgentStop.Timeout)
             withTimeout(remaining) {
+                // 上轮指定的图片已不可用时，不扩展到全库，也不让模型凭旧对话推断。
+                if (session.turn != null && session.scope.ids.isEmpty()) {
+                    state = state.copy(status=AgentStatus.WaitingUser, stop=AgentStop.AskedUser,
+                        question="当前范围内没有可用资料，请核对授权或重新选择照片。",answer=null)
+                    save()
+                    return@withTimeout
+                }
                 while (true) {
                     fresh()
                     if (state.counters.decisions >= session.limits.decisions) {
@@ -74,10 +81,13 @@ internal class MemoryAgent(
                     progress(AgentProgress(AgentStep.Deciding))
                     val budgetReserve=minOf(75_000L,session.limits.elapsedMillis*2/3)
                     val hasRead=state.observations.any { it.action=="read" && it.evidence.isNotEmpty() }
+                    val direct = if (bootstrapSearch && state.observations.isNotEmpty())
+                        AgentRequestPolicy.directAction(session.goal, state.evidence, state.observations) else null
                     val decision = when {
                         bootstrapSearch && state.counters.decisions==1 && state.observations.isEmpty() ->
-                            AgentDecision.Search(AgentQuery(SearchDocumentBuilder.bound(session.goal,400)))
-                        bootstrapSearch && AgentRequestPolicy.canSummarize(session.messages.last(),state.evidence,state.observations) -> AgentDecision.Finish
+                            AgentDecision.Search(AgentQuery(SearchDocumentBuilder.bound(
+                                session.turn?.query()?.ifBlank { session.goal } ?: session.goal,400)))
+                        direct != null -> direct
                         hasRead && session.limits.elapsedMillis-elapsed()<=budgetReserve -> AgentDecision.Finish
                         else -> AiDiagnostics.trace(stage) { model.decide(context()) }
                     }
@@ -94,12 +104,22 @@ internal class MemoryAgent(
                             return@withTimeout
                         }
                         AgentDecision.Finish -> {
+                            val material = VisualEvidencePolicy.forAnswer(context())
+                            if (material.evidence.isEmpty() && (bootstrapSearch || state.evidence.isNotEmpty())) {
+                                // 无证据或仅部分符合时不调用生成模型，不声称整座图库都不存在。
+                                val question = if (state.evidence.isEmpty()) "这次没有找到相关资料。能补充时间或地点吗？"
+                                    else "找到了相似资料，但还不能确认同一张照片满足全部条件。能补充拍摄时间、地点或其他线索吗？"
+                                state = state.copy(status = AgentStatus.WaitingUser, stop = AgentStop.AskedUser,
+                                    question = question, answer = null)
+                                save()
+                                return@withTimeout
+                            }
                             if (state.counters.compose >= 1) throw Stopped(AgentStop.ComposeLimit)
                             state = state.copy(counters = state.counters.copy(compose = 1))
                             save()
                             stage = "agent.compose"
-                            progress(AgentProgress(AgentStep.Composing,state.evidence.size))
-                            val answer = AiDiagnostics.trace(stage) { model.compose(context()) }
+                            progress(AgentProgress(AgentStep.Composing,material.evidence.size))
+                            val answer = AiDiagnostics.trace(stage) { model.compose(material) }
                             active()
                             fresh()
                             if(answer.insufficient) {
@@ -107,12 +127,20 @@ internal class MemoryAgent(
                                 state=state.copy(status=AgentStatus.WaitingUser,stop=AgentStop.AskedUser,question=answer.text,answer=null)
                                 save();return@withTimeout
                             }
-                            val known = state.evidence.map { it.ref }.toSet()
+                            val known = material.evidence.map { it.ref }.toSet()
                             if (answer.text.isBlank() || answer.text.length > 8_000 ||
                                 answer.sources.size > session.limits.maxEvidence ||
                                 answer.sources.any { it !in known } ||
                                 (state.evidence.isNotEmpty() && answer.sources.isEmpty())) {
                                 throw Stopped(AgentStop.InvalidAction)
+                            }
+                            // 引用编号合法仍可能编造号码或时间，只在本次引用的资料中核对。
+                            if (!AnswerEvidencePolicy.supports(material, answer)) {
+                                state = state.copy(status = AgentStatus.WaitingUser, stop = AgentStop.AskedUser,
+                                    question = "现有来源无法核实回答中的号码或时间。能补充更清晰的资料或其他线索吗？",
+                                    answer = null)
+                                save()
+                                return@withTimeout
                             }
                             state = state.copy(status = AgentStatus.Completed, stop = AgentStop.Finished,
                                 answer = answer.copy(sources = answer.sources.distinct()))
@@ -189,7 +217,10 @@ internal class MemoryAgent(
                                 val oldRefs = state.evidence.map { it.ref }.toSet()
                                 val previouslyRead = state.observations.filter { it.action == "read" }
                                     .flatMap { it.evidence }.map { it.ref }.toSet()
-                                val merged = (state.evidence + valid).associateBy { it.ref.id }.values
+                                // 后续检索的短摘要不能覆盖已经读过的同版本正文。
+                                val updates = if (decision is AgentDecision.Search)
+                                    valid.filterNot { it.ref in previouslyRead } else valid
+                                val merged = (state.evidence + updates).associateBy { it.ref.id }.values
                                     .take(session.limits.maxEvidence)
                                 // 首次成功阅读已有命中也是进展；无结果或重复动作仍受无进展限额保护。
                                 val madeProgress = merged.any { it.ref !in oldRefs } ||

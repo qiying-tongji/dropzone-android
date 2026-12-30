@@ -25,17 +25,29 @@ internal class AiFeature(private val context: Context, val store: Store, val pho
     private val keyEnabled="enabled"
     private val keyDescriptions="descriptions"
     private val keySession="session_token"
-    val runtime=ModelRuntimeManager(ModelArtifacts(File(context.filesDir,"local_models")),File(context.cacheDir,"local_models").apply{mkdirs()})
+    val resources = DeviceResources(context)
+    val tier get() = resources.tier
+    val runtime=ModelRuntimeManager(ModelArtifacts(File(context.filesDir,"local_models")),File(context.cacheDir,"local_models").apply{mkdirs()},
+        memory = resources::memory, tier = tier)
     val embedding=LiteRtEmbeddingGateway(runtime)
     val vision=LiteRtVisionGateway(runtime)
     val index=SqliteAiIndexRepository(store)
+    val indexHints = RecentIndexHints()
     val images=AiImagePreprocessor(context,photos)
     val memories=SqliteMemoryRepository(store,photos)
     private val scope=CoroutineScope(SupervisorJob()+Dispatchers.IO)
     private val revision=MutableStateFlow(0L)
     val changes=revision.asStateFlow()
-    val enabled get()=preferences.getBoolean(keyEnabled,false)
-    val descriptions get()=preferences.getBoolean(keyDescriptions,false)
+    // 设备能力限制只影响当前可用功能，保留用户之前的授权选择。
+    val enabled get()=tier.supports(ModelKind.Embedding) && preferences.getBoolean(keyEnabled,false)
+    val descriptions get()=tier.supports(ModelKind.Generation) && preferences.getBoolean(keyDescriptions,false)
+    val chatReady get() = enabled && tier.supports(ModelKind.Generation) &&
+        runtime.present(ModelKind.Embedding) && runtime.present(ModelKind.Generation)
+    val tierNotice get() = when (tier) {
+        AiTier.Fields -> "根据本机内存或进程架构，当前仅提供资料搜索，可按关键词、时间和类型查找。"
+        AiTier.Semantic -> "本机可按画面和文字搜索。为控制内存占用，暂不开启图片描述与对话。"
+        AiTier.Assistant -> "本机可使用语义搜索与对话。可用内存不足时模型会暂停，资料搜索仍可用。"
+    }
     fun sessionToken(): Long = preferences.getLong(keySession,0L)
     init {
         AiDiagnosticStore.attach(context)
@@ -58,11 +70,13 @@ internal class AiFeature(private val context: Context, val store: Store, val pho
             PeriodicWorkRequestBuilder<AiIndexWorker>(24,TimeUnit.HOURS).setInputData(workDataOf("force" to true,"session_token" to token)).addTag("local-ai").build())
     }
     fun setEnabled(value: Boolean) {
+        require(!value || tier.supports(ModelKind.Embedding))
         require(!value || runtime.present(ModelKind.Embedding)) { "请先导入图文向量模型" }
         val editor=preferences.edit().putBoolean(keyEnabled,value)
         if(!value)editor.putLong(keySession,sessionToken()+1)
         editor.apply()
         if(value)schedule() else {
+            indexHints.clear()
             resetCaches()
             WorkManager.getInstance(context).cancelAllWorkByTag("local-ai")
             runtime.cancelGeneration()
@@ -71,10 +85,15 @@ internal class AiFeature(private val context: Context, val store: Store, val pho
         changed()
     }
     fun setDescriptions(value: Boolean) {
+        require(!value || tier.supports(ModelKind.Generation))
         require(!value || runtime.present(ModelKind.Generation)) { "请先导入视觉/生成模型" }
         preferences.edit().putBoolean(keyDescriptions,value).apply()
-        if(!value) scope.launch { index.removeDescribeJobs() }
-        if(enabled)schedule(force=true)
+        if(!value) {
+            indexHints.clear()
+            scope.launch { if (!descriptions) index.removeDescribeJobs() }
+        }
+        // 切换描述只改变待办阶段，不重排整座相册的图像复核。
+        if(enabled)schedule()
         changed()
     }
     suspend fun setEnabledForUsers(value: Boolean) {
@@ -93,7 +112,11 @@ internal class AiFeature(private val context: Context, val store: Store, val pho
         withContext(Dispatchers.IO){index.clear()}
         changed()
     }
-    fun releaseMemory() { resetCaches();runtime.cancelGeneration();scope.launch { runtime.unload() } }
+    // 系统回收请求只清缓存并排队释放，正在生成的任务可正常收尾。
+    fun releaseMemory() {
+        resetCaches()
+        scope.launch { if (!foregroundBusy) runtime.unload() }
+    }
     private suspend fun ensureLocalModelReady(kind: ModelKind) {
         if (runtime.present(kind)) return
         val target = ModelCatalog.get(kind)

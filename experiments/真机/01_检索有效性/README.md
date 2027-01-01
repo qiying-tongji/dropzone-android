@@ -1,6 +1,6 @@
 # 01 · 检索有效性（阶段 19）
 
-按 [真机配置](../README.md) 准备设备。沿用 [运行脚本](../../../scripts/poc/lifestyle/run.py) 和 [Android 测试入口](../../../app/src/androidTest/java/com/bitocean/dropzone/LifestylePocTest.kt)。[结果占位](results/README.md) 当前待测。
+按 [真机配置](../README.md) 准备设备。沿用 [运行脚本](../../../scripts/poc/lifestyle/run.py) 和 [Android 测试入口](../../../app/src/androidTest/java/com/bitocean/dropzone/LifestylePocTest.kt)。[V2364A 首轮实测结果](results/README.md)。
 
 同一批 JPEG 分别通过基础检索和图文混合检索。两组均使用 ML Kit OCR 与标签，hybrid 额外启用 EmbeddingGemma 2 和条件重排。两组均关闭 VLM 描述。先跑 contrast，之后在私有环境可用时另跑 private。
 

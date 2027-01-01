@@ -1,6 +1,6 @@
 # 04 · 端侧可行性（阶段 22）
 
-按 [真机配置](../README.md) 准备设备。沿用 [运行脚本](../../../scripts/poc/lifestyle/run.py) 和 [Android 测试入口](../../../app/src/androidTest/java/com/bitocean/dropzone/LifestylePocTest.kt)。[结果占位](results/README.md) 当前待测。
+按 [真机配置](../README.md) 准备设备。沿用 [运行脚本](../../../scripts/poc/lifestyle/run.py) 和 [Android 测试入口](../../../app/src/androidTest/java/com/bitocean/dropzone/LifestylePocTest.kt)。[V2364A 局部采样，完整测试待补](results/README.md)。
 
 同机同亮度、供电及后台状态。每种模式至少三轮，变换运行顺序，待温度恢复再开始。先记录应用空闲基线。另开一个 PowerShell 窗口，重新赋值 $sn。使用 [性能采样器](../../../scripts/poc/edge/perf.py) 读取主进程内存与电池温度。
 

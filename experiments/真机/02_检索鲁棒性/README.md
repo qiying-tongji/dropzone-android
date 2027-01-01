@@ -1,6 +1,6 @@
 # 02 · 检索鲁棒性（阶段 20）
 
-按 [真机配置](../README.md) 准备设备。沿用 [运行脚本](../../../scripts/poc/lifestyle/run.py) 和 [Android 测试入口](../../../app/src/androidTest/java/com/bitocean/dropzone/LifestylePocTest.kt)。[结果占位](results/README.md) 当前待测。
+按 [真机配置](../README.md) 准备设备。沿用 [运行脚本](../../../scripts/poc/lifestyle/run.py) 和 [Android 测试入口](../../../app/src/androidTest/java/com/bitocean/dropzone/LifestylePocTest.kt)。[V2364A 首轮实测结果](results/README.md)。
 
 直接复用 [实验 01](../01_检索有效性/README.md) 的两份真机记录，不重复推理。按 [配对清单](../../../PoC%20Evaluation/lifestyle/contrast/pairs.json) 检查 15 组基础、正向和排除条件。
 

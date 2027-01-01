@@ -1,0 +1,61 @@
+{
+  "commit": "b7141a5",
+  "date": "2026-12-31",
+  "smoke": false,
+  "profile": "contrast",
+  "device": {
+    "model": "V2364A",
+    "abi": "arm64-v8a",
+    "sdk": "36",
+    "android": "16",
+    "soc": "SM7550",
+    "platform": "physical",
+    "ram_kib": 15625408,
+    "cores": "0-7",
+    "screen": "Physical size: 1260x2800\r\nOverride size: 1080x2400",
+    "apk": "ef5206a91a1526a8bc453b669ce3399cc1fb858c5b281348318ad6af36666f91",
+    "apk.test": "8380807e556c7bd101b5fb70d8124526c877e6747cbbd9ccb4a72e4466c3ebc4"
+  },
+  "dataset": "20497633b3c4e36aa46175f420c43dfcf0e70d92f93a9327fcee06228b3a79f2",
+  "queries": "0912766a33418cea76856977c5a7b48220b300f64218e2d6be88a16bd8f28956",
+  "truth": "c456ca7d786c47b60f7d9236b448135e19d784857afdfd28cdce0d2abd253596",
+  "pairs": "91452ef20a8b78da78e2c5de772220ec1b9ef5753ca5f04bd344ec2a95afb5e6",
+  "results": [
+    {
+      "mode": "field",
+      "questions": 87,
+      "errors": 0,
+      "index_ms": 60675,
+      "images_per_min": 316.44,
+      "p50_ms": 20,
+      "p95_ms": 33,
+      "hit5": 0.3485,
+      "hit5_n": 66,
+      "recall5": 0.2499,
+      "mrr5": 0.3144,
+      "p5": 0.1576,
+      "empty_ok": 1.0,
+      "empty_ok_n": 7,
+      "paired_success": 0.0,
+      "violation_rate": null
+    },
+    {
+      "mode": "hybrid",
+      "questions": 87,
+      "errors": 0,
+      "index_ms": 550351,
+      "images_per_min": 34.887,
+      "p50_ms": 326,
+      "p95_ms": 663,
+      "hit5": 0.7879,
+      "hit5_n": 66,
+      "recall5": 0.5037,
+      "mrr5": 0.6311,
+      "p5": 0.3091,
+      "empty_ok": 0.0,
+      "empty_ok_n": 7,
+      "paired_success": 0.0,
+      "violation_rate": 0.24489795918367346
+    }
+  ]
+}
